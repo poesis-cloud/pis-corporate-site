@@ -26,11 +26,13 @@ const block = variant === 'platform' ? 'think-capability' : 'think-consequence';
   <span class={`${block}__head`}>
     <span class={`${block}__icon`}><Icon name={cardTypeIcons[card.type]} size={16} /></span>
     <span class={`${block}__step`}>{cardTypeLabels[card.type]}</span>
-    {card.availability ? <span class:list={['service-availability', { 'service-availability--planned': card.availability === 'Planned' }]} data-service-availability={card.availability}><Icon name={card.availability === 'Planned' ? 'clock' : 'check-badge'} size={14} />{card.availability}</span> : <DeliveryStatus state={card.status} />}
+    <DeliveryStatus state={card.status} />
   </span>
   <Heading>{card.href ? <a href={card.href}>{card.heading}</a> : card.heading}</Heading>
   {card.hook && <p class="catalog-hook">{card.hook}</p>}
   {card.bodyHtml ? <p set:html={card.body} /> : <p>{card.body}</p>}
+  {/* What a resource shows beyond the anatomy of every card: the timeline of a roadmap. */}
+  <slot />
   {card.tags.length ? (
     <ul class="catalog-tags" aria-label={`${card.heading} themes`}>
       {card.tags.map((tag) => <li>{tag}</li>)}
@@ -39,7 +41,4 @@ const block = variant === 'platform' ? 'think-capability' : 'think-consequence';
   {card.relations?.length ? <ItemRelations groups={card.relations} /> : null}
 </li>
 
-<style>
-  .service-availability { display: inline-flex; align-items: center; gap: .3em; color: var(--status-delivered); font-size: .75rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; white-space: nowrap; }
-  .service-availability--planned { color: var(--status-planned); }
-</style>
+

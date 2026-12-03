@@ -1,0 +1,123 @@
+---
+/**
+ * DocsLayout — a page of the documentation, inside the site (Clément Cazaud, 29 November 2026: the documentation
+ * joins poesis.cloud, under /docs/, with the navigation of a documentation and nothing else changed): the header,
+ * the footer, the theme and the consent of every page, and between them three columns.
+ *   - The menu of the documentation: which solution's documentation is read, by its acronym, its full name said
+ *     when pointed at (SAF by default), then the pages of that documentation in sections: its own pages, then each
+ *     named section, "Products" last (Clément Cazaud, the same day: the acronyms only, the documentation of the
+ *     products in a section of their own). Its search is in the bar of the trail, at its right, as the searches of
+ *     Knowledge and of Insights are (30 November 2026).
+ *   - The page: the Markdown, the link to edit its file on GitHub and the pages before and after it. Where it is
+ *     is said in the bar under the header, the one of Knowledge and of Insights (Clément Cazaud, 30 November 2026;
+ *     BaseLayout.astro, KnowledgeTrail.astro), from "Poesis" and "Docs" to the page.
+ *   - "On this page": its sections, the one being read marked.
+ * On a narrow screen the menu, with the search, folds under a button, and "On this page" goes above the page.
+ */
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import DocsMenu from '../components/DocsMenu.astro';
+import Icon from '../components/Icon.astro';
+import { docsSite, documentTitle, leadOf, menuLabel, neighboursOf, sectionsOf, solutionName, solutionOf, splitTitle, trailOf, type DocsPage } from '../data/docs.ts';
+import '../styles/docs.css';
+
+interface Props {
+  page: DocsPage;
+  headings: MarkdownHeading[];
+  /** Structured data of the page, if any (schema.org objects). */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { page, headings, jsonLd = [] } = Astro.props;
+const { home, solutions, general } = await docsSite();
+const solution = solutionOf(page);
+const trail = trailOf(page);
+const { previous, next } = await neighboursOf(page);
+/** In the menu, a page left out of it is stood for by its parent. */
+let current: DocsPage = page;
+while (current.hidden && current.parent) current = current.parent;
+const crumbLabel = (part: DocsPage) => (part === home ? 'Docs' : part === solution ? splitTitle(part.title).code : menuLabel(part));
+const crumbs = trail.map((part) => ({ label: crumbLabel(part), href: part === page ? undefined : part.href }));
+/** In the pager, a page is named as in the menu, the page of a solution or of the root by its title. */
+const pagerLabel = (part: DocsPage) => (part === solution || part === home ? part.title : menuLabel(part));
+const outline = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const menuSections = solution ? sectionsOf(solution) : [];
+const sectionId = (name: string) => `docs-section-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<BaseLayout title={documentTitle(page)} description={leadOf(page.entry.body ?? '')} pageType="Documentation" breadcrumbs={crumbs} jsonLd={jsonLd} editSource={page.source}>
+  <div class="docs" data-docs>
+    <div class="docs-bar">
+      <button class="docs-bar__menu" type="button" aria-expanded="false" aria-controls="docs-menu" data-docs-menu-toggle hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        <span>Menu</span>
+      </button>
+    </div>
+
+    <aside class="docs-sidebar" id="docs-menu" aria-label="Documentation menu" data-docs-menu>
+      <nav class="solution-switch" aria-label="Solutions">
+        <ul>
+          {solutions.map((entry) => {
+            const { code, name } = solutionName(entry);
+            return <li><a href={entry.href} aria-current={entry === page ? 'page' : entry === solution ? 'true' : undefined}><span class="solution-switch__code">{code}</span><span class="solution-switch__name">{name}</span></a></li>;
+          })}
+        </ul>
+      </nav>
+      <nav class="docs-nav" aria-label={solution ? `${splitTitle(solution.title).code} documentation` : 'Documentation'} data-docs-nav>
+        {solution ? (
+          menuSections.map((section, index) => (
+            <>
+              {section.name && <p class="docs-nav__heading" id={sectionId(section.name)}>{section.name}</p>}
+              <DocsMenu pages={section.pages} current={current} overview={index === 0 ? solution : undefined} labelledby={section.name ? sectionId(section.name) : undefined} />
+            </>
+          ))
+        ) : (
+          <>
+            <DocsMenu pages={general.slice(1)} current={current} overview={home} />
+            <p class="docs-nav__heading" id="docs-section-solutions">Solutions</p>
+            <ul class="docs-nav__list" aria-labelledby="docs-section-solutions">
+              {solutions.map((entry) => <li><a class="docs-nav__link" href={entry.href}>{entry.title}</a></li>)}
+            </ul>
+          </>
+        )}
+        {solution && (
+          <p class="docs-sidebar__more">
+            <a href={home.href}>All documentation</a>
+          </p>
+        )}
+      </nav>
+    </aside>
+
+    <div class="docs-main">
+      {outline.length > 1 && (
+        <details class="docs-toc docs-toc--inline">
+          <summary>On this page</summary>
+          <ul>{outline.map((heading) => <li class={`is-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+        </details>
+      )}
+
+      <article class="docs-content" data-docs-body>
+        <slot />
+      </article>
+
+      <footer class="docs-page-footer">
+        {(previous || next) && (
+          <nav class="docs-pager" aria-label="Previous and next pages">
+            {previous && <a class="docs-pager__link docs-pager__link--previous" href={previous.href} rel="prev"><span class="docs-pager__hint"><Icon name="arrow-right" size={14} /> Previous</span><span class="docs-pager__title">{pagerLabel(previous)}</span></a>}
+            {next && <a class="docs-pager__link docs-pager__link--next" href={next.href} rel="next"><span class="docs-pager__hint">Next <Icon name="arrow-right" size={14} /></span><span class="docs-pager__title">{pagerLabel(next)}</span></a>}
+          </nav>
+        )}
+      </footer>
+    </div>
+
+    {outline.length > 1 && (
+      <nav class="docs-toc docs-toc--aside" aria-labelledby="docs-toc-title" data-docs-toc>
+        <p class="docs-toc__title" id="docs-toc-title">On this page</p>
+        <ul>{outline.map((heading) => <li class={`is-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/docs.ts';
+</script>

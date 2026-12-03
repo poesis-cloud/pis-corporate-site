@@ -1,0 +1,174 @@
+/* ============================================================================
+   Poesis — Graphite, a skin kept aside (src/styles/designs/, README "Designs").
+   Not imported by the site: Instrument is its design. To draw the site in it,
+   import this file in BaseLayout.astro in place of instrument.css and write
+   "graphite" as the design of the page.
+
+   The product page many sites in tech have (compared with Instrument on
+   29 November 2026). Geist, filled cards with soft corners and a lit top
+   edge, labels as grey tags, the teal kept for what acts. It brings its
+   typefaces (Geist, Geist Mono), which the site keeps installed for it.
+   ========================================================================== */
+
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@import "./compact.css";
+
+:root[data-design="graphite"] {
+  --font-display: "Geist Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, .35);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  --shadow-glow: none;
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .15);
+  --surface: #0d1118;
+  --surface-2: #141925;
+  --card-bg: #0e121a;
+  --card-bg-hover: #141a26;
+  --card-border: rgba(255, 255, 255, .09);
+  --card-border-hover: rgba(255, 255, 255, .22);
+  --grid-line: rgba(255, 255, 255, .022);
+  /* The top edge of a card catches the light: the one depth of the design. */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+:root[data-design="graphite"] .site-header {
+  background: rgba(7, 10, 18, .86);
+}
+
+:root[data-design="graphite"] .band {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-design="graphite"] .band--raised {
+  background: rgba(13, 17, 24, .8);
+}
+
+/* Type: one family, set close; its mono for what is labelled. */
+:root[data-design="graphite"] :is(h1, h2) {
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+:root[data-design="graphite"] :is(h3, h4) {
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
+
+:root[data-design="graphite"] .masthead__accent {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--accent);
+}
+
+/* A label: a grey tag with a dot in the colour of the site. */
+:root[data-design="graphite"] .eyebrow,
+:root[data-design="graphite"] .band-head p.eyebrow {
+  width: fit-content;
+  gap: .45rem;
+  padding: .22rem .65rem .22rem .55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+}
+
+:root[data-design="graphite"] .eyebrow::before {
+  flex: none;
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* What a label carries beside its words (the status of a product) is read on the tag too. */
+:root[data-design="graphite"] .eyebrow * {
+  color: inherit;
+}
+
+:root[data-design="graphite"] .masthead__eyebrow {
+  margin-inline: auto;
+}
+
+/* Buttons: the main one filled with the colour of the site, its top edge lit; the other a filled grey. */
+:root[data-design="graphite"] .btn {
+  font-weight: 500;
+  letter-spacing: -.005em;
+}
+
+:root[data-design="graphite"] .btn-primary {
+  background: var(--accent);
+  color: #04141a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+:root[data-design="graphite"] .btn-primary:hover {
+  background: #5eead4;
+  filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+:root[data-design="graphite"] .btn-ghost {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: var(--edge);
+}
+
+:root[data-design="graphite"] .btn-ghost:hover {
+  border-color: rgba(255, 255, 255, .3);
+  background: #1a2130;
+}
+
+/* Cards: filled, a soft corner, the top edge lit. */
+:root[data-design="graphite"] :is(.kc-entry, .path5, .component, .ins-feature, .ins-thesis, .ins-pager__link, .think-therapy__grid > li, .deck__face, .card) {
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--edge);
+}
+
+:root[data-design="graphite"] :is(.kc-entry, .ins-thesis, .ins-pager__link):hover {
+  border-color: var(--card-border-hover);
+  background: var(--card-bg-hover);
+}
+
+:root[data-design="graphite"] .deck__face {
+  border-radius: var(--radius-lg);
+}
+
+:root[data-design="graphite"] :is(.deck__card, .deck__proxy) {
+  border-color: var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--edge);
+}
+
+/* The name of a card, in a mono a hair wider than the site's: its letters a little closer, so that its longest word
+   still holds on a line. */
+:root[data-design="graphite"] .deck__name {
+  letter-spacing: .04em;
+}
+
+:root[data-design="graphite"] .deck__card:hover,
+:root[data-design="graphite"] .deck__card:focus-visible {
+  border-color: color-mix(in srgb, var(--suit) 70%, transparent);
+  background: var(--card-bg-hover);
+  box-shadow: var(--edge);
+}
+
+:root[data-design="graphite"] .masthead__phase {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+}

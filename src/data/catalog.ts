@@ -1,6 +1,6 @@
-import { affordanceStatus, capabilityStatus, PLATFORM_TYPE_LABEL, platformQualityRefs, platformSolutions, productStatus, solutionHref, solutionStatus } from './poesis-platform.ts';
+import { affordanceStatus, capabilityStatus, PLATFORM_TYPE_LABEL, platformQualityRefs, platformSolutions, productHref, productStatus, solutionHref, solutionStatus } from './poesis-platform.ts';
 import { qualityCategories, qualitiesPublishedBy, qualityHref, qualitySubject, type Quality } from './qualities.ts';
-import { affordanceHref, capabilityHref, featureHref, usageFeatures, usageCapabilities, usageAffordances, useCases, usageValues, poesisUsage, useCaseStatus, useCasesForItem, useCasesForPain, useCasesForValue, useCasesForProduct, useCasesForSolution, valueHref, valueStatus, type RelationGroup, type RelationPreview, type UseCase, type UsageItem } from './usage.ts';
+import { actorHref, painHref, useCaseHref, affordanceHref, capabilityHref, featureHref, usageFeatures, usageCapabilities, usageAffordances, useCases, usageValues, poesisUsage, useCaseStatus, useCasesForItem, useCasesForPain, useCasesForValue, useCasesForProduct, useCasesForSolution, valueHref, valueStatus, type RelationGroup, type RelationPreview, type UseCase, type UsageItem } from './usage.ts';
 import { homepagePainGroups } from './pains.ts';
 import { catalogTypes, catalogHref, type CatalogType, type CatalogSnapshot, type CatalogSource } from './catalog-query.ts';
 
@@ -143,15 +143,15 @@ function sourceType(source: string): RelationSourceType {
 function relationPreview(type: CatalogType, slug: string): RelationPreview {
   if (type === 'actors') {
     const actor = poesisUsage.actorTypes.find((candidate) => candidate.slug === slug);
-    if (actor) return { label: actor.name, href: `/catalog/actors#${actor.slug}` };
+    if (actor) return { label: actor.name, href: actorHref(actor) };
   }
   if (type === 'pains') {
     const pain = poesisUsage.pains.find((candidate) => candidate.slug === slug);
-    if (pain) return { label: pain.pain, href: `/catalog/pains#${pain.slug}` };
+    if (pain) return { label: pain.pain, href: painHref(pain) };
   }
   if (type === 'usage') {
     const useCase = useCases.find((candidate) => candidate.slug === slug);
-    if (useCase) return { label: useCase.name, href: `/usage/${useCase.slug}`, state: useCaseStatus(useCase) };
+    if (useCase) return { label: useCase.name, href: useCaseHref(useCase), state: useCaseStatus(useCase) };
   }
   if (type === 'values') {
     const value = usageValues.find((candidate) => candidate.slug === slug);
@@ -179,7 +179,7 @@ function relationPreview(type: CatalogType, slug: string): RelationPreview {
   }
   if (type === 'products') {
     const entry = platformProducts.find((candidate) => candidate.slug === slug);
-    if (entry) return { label: entry.product.name, href: `${solutionHref(entry.solution)}/products/${entry.product.slug}`, state: productStatus(entry.product) };
+    if (entry) return { label: entry.product.name, href: productHref(entry.solution, entry.product), state: productStatus(entry.product) };
   }
   throw new Error(`Unknown ${type} relationship target: ${slug}`);
 }

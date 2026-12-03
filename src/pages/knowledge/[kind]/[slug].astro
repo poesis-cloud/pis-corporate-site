@@ -1,0 +1,74 @@
+---
+/**
+ * The page of a resource no page of the platform holds: an actor type, a pain point, a value of no solution or
+ * product (Clément Cazaud, 29 November 2026: the views of each type fold into the Knowledge Catalog, and Knowledge holds
+ * that catalog and the page of each of its resources). They were cards of the catalog views until then.
+ *
+ * As every resource page: its hero says what the resource is, without a link; each section under it is a kind of
+ * resource it relates to (catalogRelations, src/data/catalog.ts), each entry leading to its page, and the whole of them
+ * to the Knowledge Catalog narrowed to them.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DeliveryStatus from '../../../components/DeliveryStatus.astro';
+import Icon from '../../../components/Icon.astro';
+import { actorCard, cardTypeIcons, cardTypeLabels, painCard, valueCard, type CatalogCard } from '../../../data/catalog-card.ts';
+import { poesisUsage, usageValues, valueAnchor, valueAliases, valueHasPage, valuePageSlug } from '../../../data/usage.ts';
+import '../../../styles/knowledge.css';
+
+export function getStaticPaths() {
+  return [
+    ...poesisUsage.actorTypes.map((actor) => ({ params: { kind: 'actors', slug: actor.slug }, props: { card: actorCard(actor), anchors: [] as string[] } })),
+    ...poesisUsage.pains.map((pain) => ({ params: { kind: 'pains', slug: pain.slug }, props: { card: painCard(pain), anchors: [] as string[] } })),
+    ...usageValues.filter(valueHasPage).map((value) => ({ params: { kind: 'values', slug: valuePageSlug(value) }, props: { card: valueCard(value), anchors: [...new Set([valueAnchor(value), ...valueAliases(value)])] } })),
+  ];
+}
+
+const { card, anchors } = Astro.props as { card: CatalogCard; anchors: string[] };
+const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const summary = card.bodyHtml ? plain(card.body) : card.body;
+const description = summary.length > 160 ? `${summary.slice(0, 157).replace(/\s+\S*$/, '')}…` : summary;
+const sectionId = (label: string, index: number) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${index + 1}`;
+---
+{/* The title of the page is its heading without the full stop of a sentence (a pain point is one). */}
+<BaseLayout title={card.heading.replace(/\.\s*$/, '')} description={description} pageType={cardTypeLabels[card.type]}>
+  <section class="section kr-hero">
+    <div class="container">
+      {/* Old links to the card of a value in its view land here. */}
+      {anchors.map((anchor) => <span id={anchor} class="claim-anchor" aria-hidden="true" />)}
+      <p class="eyebrow kr-hero__type"><Icon name={cardTypeIcons[card.type]} size={16} /> {cardTypeLabels[card.type]} <DeliveryStatus state={card.status} /></p>
+      <h1>{card.heading}</h1>
+      {card.hook && <p class="lead">{card.hook}</p>}
+      {card.bodyHtml ? <p class="kr-hero__body" set:html={card.body} /> : <p class="kr-hero__body">{card.body}</p>}
+      {card.tags.length > 0 && <ul class="catalog-tags" aria-label={`${card.heading} themes`}>{card.tags.map((tag) => <li>{tag}</li>)}</ul>}
+    </div>
+  </section>
+
+  {(card.relations ?? []).map((group, index) => (
+    <section class:list={['section', 'kr-relation', index % 2 === 0 && 'section--soft']} id={sectionId(group.label, index)} aria-labelledby={`${sectionId(group.label, index)}-title`}>
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">{group.qualifier}</p>
+          <h2 id={`${sectionId(group.label, index)}-title`}>{group.label} <span class="kc-section__count">{group.previews.length}</span></h2>
+        </div>
+        <ul class="kc-grid">
+          {group.previews.map((preview) => (
+            <li class="kc-entry">
+              {preview.state && <span class="kc-entry__meta"><DeliveryStatus state={preview.state} /></span>}
+              <h3 class="kc-entry__name"><a href={preview.href}>{preview.label}</a></h3>
+            </li>
+          ))}
+        </ul>
+        {group.href && <p class="kr-relation__more"><a href={group.href}>Query them in the Knowledge Catalog <Icon name="arrow-right" size={16} /></a></p>}
+      </div>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .kr-hero h1 { max-width: 30ch; font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.18; letter-spacing: 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .kr-hero__type { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .kr-hero__body { max-width: 68ch; color: var(--ink-soft); }
+  .kr-relation h2 { display: flex; align-items: baseline; gap: .5rem; font-size: 1.45rem; letter-spacing: 0; }
+  .kr-relation__more { margin: 1.25rem 0 0; }
+  .kr-relation__more a { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; }
+</style>

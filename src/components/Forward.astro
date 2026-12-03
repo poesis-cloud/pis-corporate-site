@@ -1,0 +1,39 @@
+---
+/**
+ * Forward — a former address, or the address of a type of resource, leads to its page (src/data/addresses.ts): by a
+ * script that keeps the query and the anchor of the link followed, and, without scripts only, by a refresh, which
+ * would otherwise race the script. Offered to no search engine; the canonical link names the page.
+ */
+interface Props {
+  target: string;
+  /** A former anchor that now names another page: where it leads. */
+  anchors?: Record<string, string>;
+}
+const { target, anchors = {} } = Astro.props;
+// The canonical link names the page, without the anchor a target may carry.
+const canonical = new URL(target.split('#')[0], Astro.site ?? 'https://poesis.cloud').href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Poesis</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <script is:inline define:vars={{ target, anchors }}>
+      var query = location.search.slice(1);
+      var anchor = decodeURIComponent(location.hash.slice(1));
+      // A target may name its own anchor (/pilot/#evidence): the query goes before it, and the anchor of the link
+      // followed, if any, wins.
+      var cut = target.indexOf('#');
+      var page = cut > -1 ? target.slice(0, cut) : target;
+      location.replace(anchor && Object.prototype.hasOwnProperty.call(anchors, anchor)
+        ? anchors[anchor]
+        : page + (query ? (page.indexOf('?') > -1 ? '&' : '?') + query : '') + (location.hash || (cut > -1 ? target.slice(cut) : '')));
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript>
+  </head>
+  <body>
+    <a href={target}>Poesis</a>
+  </body>
+</html>

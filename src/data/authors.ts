@@ -10,19 +10,19 @@ export const defaultAuthorId = 'clement-cazaud';
 export const authors: Record<string, Author> = {
   'clement-cazaud': {
     name: 'Clément Cazaud',
-    title: 'Chief Executive, Product & Architecture Officer',
+    title: 'CEO',
     avatar: '/clement-cazaud.jpg',
     linkedin: 'https://www.linkedin.com/in/clement-cazaud',
   },
   'brahim-ben-helal': {
     name: 'Brahim Ben Helal',
-    title: 'Chief Growth Officer',
+    title: 'CRO',
     avatar: '/brahim-ben-helal.jpg',
-    linkedin: 'https://www.linkedin.com/company/poesis-cloud',
+    linkedin: 'https://www.linkedin.com/in/brahim-ben-helal-50273856',
   },
   'hamza-abidi': {
     name: 'Hamza Abidi',
-    title: 'Chief Technology & Engineering Officer',
+    title: 'CTO',
     avatar: '/hamza-abidi.png',
     linkedin: 'https://www.linkedin.com/in/abidihamza',
   },

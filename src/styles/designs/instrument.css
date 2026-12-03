@@ -1,0 +1,665 @@
+/* ============================================================================
+   Poesis — Instrument, the design of the site (src/styles/designs/, README
+   "Designs"). Imported by BaseLayout.astro, which writes its name on the page.
+
+   Clément Cazaud, 29 November 2026: "keep Instrument"; "a bit less airy, as
+   many other sites in tech are; substantial"; "the grid must be discreet";
+   "two section delimiters: that looks wrong"; all flat, with the delimiter of
+   Instrument.
+
+   The harness as an instrument. Hairlines, square corners with crop marks,
+   IBM Plex (a face drawn for people and machines), labels in its mono,
+   nothing floats; the logo, the titles and the main button glow (30 November
+   2026). A page is one flat sheet: the grid is drawn on it and moves
+   with it, and a section opens on one hairline as wide as the text, its label
+   sitting on it. The teal and the sky, the decks of cards and the demo are
+   those of the system: what a card is, how it is picked, what the demo plays
+   do not change, only how they are drawn.
+
+   It is a skin: rules scoped to :root[data-design="instrument"], over the
+   system (global.css, site.css), which alone draws the former design, Deep
+   Field. It brings its typefaces and what the compact skins share. The light
+   theme is derived from these rules like every other
+   (scripts/light-theme.mjs).
+   ========================================================================== */
+
+@import "@fontsource-variable/ibm-plex-sans/wdth.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "./compact.css";
+
+:root[data-design="instrument"] {
+  --font-display: "IBM Plex Sans Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius: 2px;
+  --radius-lg: 2px;
+  --radius-pill: 2px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow: none;
+  --shadow-glow: none;
+  --line: rgba(255, 255, 255, .13);
+  --line-strong: rgba(255, 255, 255, .24);
+  --surface: #080c16;
+  --surface-2: #0b1120;
+  --card-bg: rgba(7, 10, 18, .72);
+  --card-bg-hover: rgba(45, 212, 191, .07);
+  --card-border: var(--line-strong);
+  --card-border-hover: var(--accent);
+  /* The grid of the site, discreet: seen when looked for, never before the page. */
+  --grid-line: rgba(255, 255, 255, .028);
+  /* Crop marks: the four corners of a panel, in the colour of the site, over its hairline. */
+  --tick: var(--accent);
+  --ticks:
+    linear-gradient(var(--tick), var(--tick)) top left / 11px 1px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) top left / 1px 11px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) top right / 11px 1px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) top right / 1px 11px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 11px 1px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) bottom left / 1px 11px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 11px 1px no-repeat border-box,
+    linear-gradient(var(--tick), var(--tick)) bottom right / 1px 11px no-repeat border-box;
+}
+
+/* Square, everywhere: a corner is a corner. Portraits keep their round. */
+:root[data-design="instrument"] *:not(.author-avatar, .ins-byline__avatar),
+:root[data-design="instrument"] *::before,
+:root[data-design="instrument"] *::after {
+  border-radius: 2px !important;
+}
+
+/* Nothing floats: depth is a line. A field keeps its halo of focus. What glows is said below, "The glow". */
+:root[data-design="instrument"] *:not(:focus-visible, :focus) {
+  box-shadow: none !important;
+}
+
+/* The ground is one sheet: the grid is drawn on the page and moves with it, instead of standing still behind it. */
+:root[data-design="instrument"] body {
+  position: relative;
+}
+
+:root[data-design="instrument"] body::before {
+  position: absolute;
+}
+
+:root[data-design="instrument"] .site-header {
+  background: #070a12;
+  backdrop-filter: none;
+  border-bottom-color: var(--line-strong);
+}
+
+/* Sections: flat, on the sheet. One thing separates two of them, the same everywhere (the bands of the pages that
+   present the offer, the sections of a resource of Knowledge, the closing call): a hairline as wide as the text, at
+   the top of the section it opens, its label sitting on it. No tone under one section in two, no line across the
+   screen. The hairline is where the section starts, so the section has no room above it: the room is under the one
+   before. */
+:root[data-design="instrument"] :is(.band--raised, .section--soft, .section--ink, .closing) {
+  border: 0;
+  background: transparent;
+}
+
+:root[data-design="instrument"] #main > :is(section, div) + :is(.band, .section, .closing) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+:root[data-design="instrument"] #main > :is(section, div) + :is(.band, .section, .closing) > .container {
+  padding-top: .85rem;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) top center / calc(100% - 2 * var(--rule-inset, var(--gutter))) 1px no-repeat;
+}
+
+/* A link to a section lands on it exactly (Clément Cazaud, 30 November 2026): the top of the section at the bottom
+   edge of the header, its hairline on the line of the header, so that the two are one line across the screen, with
+   no gap above the section and nothing of it hidden. The page stops a link 1rem under the header
+   (scroll-padding-top, site.css), which suits a heading inside a text; a section takes that rem back. */
+:root[data-design="instrument"] #main > :is(section, div) + :is(.band, .section, .closing) {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) - 1rem);
+}
+
+/* The same in the documentation (Clément Cazaud, 2 December 2026): a link to a section lands its line on the line of the
+   bar of the trail, the two one line under the header. A section with no line, the first under the title, keeps the rem
+   under the bar. */
+:root[data-design="instrument"] .docs-content h2 { scroll-margin-top: calc(env(safe-area-inset-top, 0px) - 1rem); }
+:root[data-design="instrument"] .docs-content :is(hr, h1) + h2 { scroll-margin-top: 0; }
+
+/* Type: one family, narrower for what is stated, its mono for what is labelled. */
+:root[data-design="instrument"] :is(h1, h2) {
+  font-stretch: 86%;
+  font-weight: 600;
+  letter-spacing: -.012em;
+}
+
+:root[data-design="instrument"] :is(h3, h4) {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-design="instrument"] .masthead__accent {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--accent);
+}
+
+/* A label: as written, in the mono, behind a lit square, as the name of a module on a panel. */
+:root[data-design="instrument"] .eyebrow,
+:root[data-design="instrument"] .band-head p.eyebrow {
+  gap: .55rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent-ink);
+}
+
+:root[data-design="instrument"] .eyebrow::before {
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  background: var(--accent);
+}
+
+/* Buttons: keys. The main one is the colour of the site, flat; the other a hairline. The call of the menu drawn as a
+   quiet button is written as they are. */
+:root[data-design="instrument"] .btn,
+:root[data-design="instrument"] .nav-links a.nav-link--cta {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:root[data-design="instrument"] .btn-primary {
+  background: var(--accent);
+  color: #04141a;
+}
+
+:root[data-design="instrument"] .btn-primary:hover {
+  background: var(--accent-2);
+  filter: none;
+}
+
+:root[data-design="instrument"] .btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+:root[data-design="instrument"] .btn-ghost:hover {
+  border-color: var(--accent);
+  background: rgba(45, 212, 191, .07);
+}
+
+/* Panels: a hairline, crop marks at the corners, the ground showing through. */
+:root[data-design="instrument"] :is(.kc-entry, .path5, .offer-card, .component, .ins-feature, .ins-thesis, .ins-pager__link, .think-therapy__grid > li, .deck__face, .card) {
+  border: 1px solid var(--line-strong);
+  background: var(--ticks), var(--card-bg);
+}
+
+:root[data-design="instrument"] :is(.kc-entry, .ins-thesis, .ins-pager__link):hover {
+  border-color: var(--accent);
+  background: var(--ticks), var(--card-bg-hover);
+}
+
+/* The decks: the same cards, cut square, their suit a hairline; the one on the table marked at its corners. */
+:root[data-design="instrument"] :is(.deck__card, .deck__proxy) {
+  border-color: color-mix(in srgb, var(--suit) 55%, transparent);
+  background: rgba(45, 212, 191, .05);
+}
+
+:root[data-design="instrument"] .deck__card:hover {
+  background: rgba(45, 212, 191, .11);
+}
+
+:root[data-design="instrument"] .masthead__phase {
+  border-color: var(--line-strong);
+  background: transparent;
+  letter-spacing: .04em;
+}
+
+/* The solution, drawn with what the rest of the site is drawn with (Clément Cazaud, 30 November 2026: "make the
+   style of elements in this section match the design system"). Three things, no more:
+     - a frame, for what holds the boxes and is not SAF's (the AI assistant, its agent runtime): one solid hairline,
+       no tone under it. The plugin's frame alone is in small close dashes (Clément Cazaud, 30 November 2026), drawn
+       by site.css. Between a frame and what it holds, and between a frame and the frame holding it, the same room,
+       --frame-pad;
+     - a box, for what SAF's are made of, all of the same form (Clément Cazaud, 30 November 2026): its name, then a
+       heading in a band, then its rows from edge to edge, each behind a chevron: the constituents of the
+       organization, the features of the harness, the context tools of the workspace, each with its artifacts under it;
+       and, numbered in the order of a session, the hooks of the harness of the agent runtime, whose box is not SAF's and
+       has neither their coloured edge nor their marks. What a command invokes is lit as a row;
+     - a link: drawn over the boxes by src/scripts/solution-flow.ts; the plain lines below stand in for it without
+       scripts.
+   What the drawing shows and what the replay plays do not change. The room of a nesting, --frame-pad, is site.css's. */
+:root[data-design="instrument"] :is(.components--runtime, .grounding) {
+  --panel-pad: 1rem;
+}
+
+/* A frame. The AI assistant is the window of the use cases, seen from behind: its ground and its bar are the window's
+   (site.css, "app windows"). The plugin's frame and the agent runtime's: a hairline, their names inside (site.css). */
+:root[data-design="instrument"] .components--runtime .runtime {
+  border: 1px solid var(--line-strong);
+}
+
+:root[data-design="instrument"] .components--runtime .runtime {
+  padding: 0 var(--frame-pad) var(--frame-pad);
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__head {
+  margin: 0 calc(-1 * var(--frame-pad)) var(--frame-pad);
+}
+
+/* The agent runtime: its frame and its name drawn as the plugin's (site.css), then the hook that fires (site.css). Its
+   harness and its hooks stood in a box of their own until 2 December 2026. */
+
+/* A panel: no room of its own, its parts bring theirs, so that a band and a row reach its edges. */
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component {
+  gap: 0 .6rem;
+  padding: 0;
+}
+
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component > svg {
+  margin: .9rem 0 .9rem var(--panel-pad);
+}
+
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__product {
+  align-self: center;
+  margin: .9rem var(--panel-pad) .9rem 0;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+/* The heading of its table, in a band: "Features", "Artifacts". */
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__label {
+  margin: 0;
+  padding: .5rem var(--panel-pad) .45rem;
+  border-block: 1px solid var(--line-strong);
+  background: var(--band);
+  font: 600 var(--text-xs)/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+/* In the drawing of the solution the bands take the colour of the frame of the window (Clément Cazaud, 3 December
+   2026: "the ground of hooks, constituents, features and your context tools the same"). */
+:root[data-design="instrument"] .components--runtime .component .component__label {
+  background: var(--window-frame);
+}
+
+/* The card of the agent runtime, written down the rail (site.css): its band, a line on each side of it across the rail,
+   as the band of a card has above and under it. */
+:root[data-design="instrument"] .components--runtime .runtime__host > .component__label {
+  padding: var(--panel-pad) .45rem;
+  border-block: 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* A feature: a row behind a chevron. */
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__features {
+  gap: 0;
+  margin: 0;
+}
+
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp {
+  position: relative;
+  padding: .36rem var(--panel-pad) .36rem calc(var(--panel-pad) + 1.3rem);
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp:first-child {
+  border-top: 0;
+}
+
+:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp::before {
+  content: "";
+  position: absolute;
+  top: calc(.36rem + .7em - .4rem);
+  left: var(--panel-pad);
+  width: .8rem;
+  height: .8rem;
+  background: var(--muted);
+  -webkit-mask: var(--chevron) center / contain no-repeat;
+  mask: var(--chevron) center / contain no-repeat;
+}
+
+:root[data-design="instrument"] .components--runtime .component .arch-comp.is-invoked {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+:root[data-design="instrument"] .components--runtime .component .arch-comp.is-invoked::before {
+  background: var(--accent);
+}
+
+/* The workspace: its context tools, rows from edge to edge as features are, a tool behind a chevron; its artifacts under
+   it, along a thread from the chevron. */
+:root[data-design="instrument"] .components--runtime .tools__row {
+  position: relative;
+  padding: .36rem var(--panel-pad) .36rem calc(var(--panel-pad) + 1.3rem);
+  border-top: 1px solid var(--line);
+}
+
+:root[data-design="instrument"] .components--runtime .tools__tool:first-child > .tools__row {
+  border-top: 0;
+}
+
+:root[data-design="instrument"] .components--runtime .tools__row::before {
+  content: "";
+  position: absolute;
+  top: calc(.36rem + .7em - .4rem);
+  left: var(--panel-pad);
+  width: .8rem;
+  height: .8rem;
+  background: var(--muted);
+  -webkit-mask: var(--chevron) center / contain no-repeat;
+  mask: var(--chevron) center / contain no-repeat;
+}
+
+:root[data-design="instrument"] .components--runtime .tools__tool.is-written > .tools__row::before {
+  background: var(--accent);
+}
+
+:root[data-design="instrument"] .components--runtime .tools__tool.is-read > .tools__row::before {
+  background: var(--accent-2);
+}
+
+:root[data-design="instrument"] .components--runtime .tools__artifacts {
+  margin: 0 var(--panel-pad) 0 calc(var(--panel-pad) + .38rem);
+  padding: .05rem 0 .45rem;
+  border-left: 1px solid var(--line);
+}
+
+:root[data-design="instrument"] .components--runtime .tools__artifact {
+  padding: .1rem 0 .1rem 1.6rem;
+  text-indent: -.65rem;
+}
+
+/* The grounding (site.css): its indicators as the rows of a box, from edge to edge, one hairline between two; the figure
+   lit as the titles are. */
+:root[data-design="instrument"] .grounding .grounding__figure {
+  padding: .75rem var(--panel-pad);
+  border-top: 1px solid var(--line);
+}
+
+:root[data-design="instrument"] .grounding .grounding__figure:first-child {
+  border-top: 0;
+}
+
+:root[data-design="instrument"] .grounding .grounding__value {
+  text-shadow: 0 0 14px var(--glow-faint);
+}
+
+/* The plain lines a page without scripts shows in place of the drawing (src/scripts/solution-flow.ts draws the flows as
+   the hero draws its own, Clément Cazaud, 30 November 2026): a thin plain line shading from the sky to the teal, no
+   arrowhead, no box around its name; with scripts they step aside. The verdict on a write colours them, red or green. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line, .runtime__config-line) {
+  --dot-from: var(--accent-2);
+  --dot-to: var(--accent);
+  --along: 180deg;
+  --pulse: var(--accent-ink);
+  --route: var(--accent-ink);
+  border: 0;
+  background: none;
+  opacity: 1;
+}
+
+/* The commands cross the gap between the plugin and the agent runtime, from the rail to the plugin: a hairline. */
+:root[data-design="instrument"] .components--runtime .runtime__line {
+  height: 1px;
+  --along: 270deg;
+}
+
+:root[data-design="instrument"] .components--runtime .components__line {
+  width: 1px;
+}
+
+/* The dots: the colour of the link, seen through a mask of dots. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line, .runtime__config-line)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--along), var(--dot-from), var(--dot-to));
+  opacity: .75;
+}
+
+/* The route, lit while something passes. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line, .runtime__config-line)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: var(--route);
+  opacity: 0;
+  transform: none;
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+/* The capsule. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line) i {
+  width: 3px;
+  height: 10px;
+  background: var(--pulse);
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__line i {
+  width: 10px;
+  height: 3px;
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__link.is-sending .runtime__line::after {
+  animation: flow-route .85s ease-out;
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__link--commands.is-sending .runtime__line::after {
+  animation-delay: .3s;
+  animation-fill-mode: backwards;
+}
+
+:root[data-design="instrument"] .components--runtime .components__flow.is-landing .components__line::after {
+  animation: flow-route 1.1s ease-in-out;
+}
+
+/* What a write is told. */
+:root[data-design="instrument"] .components--runtime .runtime__link[data-verdict="no"] .runtime__line {
+  --dot-from: var(--verdict-no);
+  --dot-to: var(--verdict-no);
+  --pulse: var(--verdict-no);
+  --route: var(--verdict-no);
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__link[data-verdict="ok"] .runtime__line {
+  --dot-from: var(--accent);
+  --dot-to: var(--accent);
+  --pulse: var(--accent);
+  --route: var(--accent);
+}
+
+/* Across: the constituents of the organization declared to the harness, close dots with a tip at the harness, and, on
+   a wide screen, the reads and writes of the workspace. */
+:root[data-design="instrument"] .components--runtime .runtime__config-line {
+  height: 2px;
+  --along: 90deg;
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__config-line::before {
+  -webkit-mask: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 3.5px);
+  mask: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 3.5px);
+}
+
+:root[data-design="instrument"] .components--runtime .runtime__config-line::after {
+  inset: -3px -1px -3px auto;
+  width: 7px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  opacity: 1;
+  filter: none;
+}
+
+@media (min-width: 900px) {
+  :root[data-design="instrument"] .components--runtime .components__line {
+    width: auto;
+    height: 1px;
+    transform: translateY(-50%);
+    --along: 90deg;
+  }
+
+  :root[data-design="instrument"] .components--runtime .components__line i {
+    width: 10px;
+    height: 3px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* The card of the agent runtime written as a card is, where it lies under the plugin: its band as theirs. */
+  :root[data-design="instrument"] .components--runtime .runtime__host > .component__label {
+    padding: .5rem var(--panel-pad) .45rem;
+  }
+
+  :root[data-design="instrument"] .components--runtime .components__line {
+    transform: translateX(-50%);
+  }
+
+  /* Under the plugin, the agent runtime sends its commands up: the line stands, its capsule too. */
+  :root[data-design="instrument"] .components--runtime .runtime__line {
+    width: 1px;
+    height: auto;
+    transform: translateX(-50%);
+    --along: 0deg;
+  }
+
+  :root[data-design="instrument"] .components--runtime .runtime__line i {
+    width: 3px;
+    height: 10px;
+  }
+}
+
+/* What a link is called: its words beside it, no box, as quiet as a label, each link's alike (3 December 2026). The
+   command on its way is lit. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__label, .runtime__config-label, .components__artifact) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+/* The names of the links in the colour of the commands' (Clément Cazaud, 2 December 2026: "constituent declarations
+   and artifact I/O in the colour of the harness commands"). */
+:root[data-design="instrument"] .components--runtime :is(.runtime__label[data-command], .runtime__config-label, .components__artifact) {
+  color: var(--accent-ink);
+}
+
+/* The glow (Clément Cazaud, 30 November 2026: "glowing effects, for example on the logo, the icon and the brand; and
+   maybe also on H1, H2, H3 titles and primary CTA"). One light, the teal of the site, in three strengths: the logo
+   and the main button the most, then the title of a page, then the title of a section, then the title of a card.
+   It is a halo around the shape, never a shadow under it: the sheet stays flat. It does not move. */
+:root[data-design="instrument"] {
+  --glow: rgba(45, 212, 191, .55);
+  --glow-soft: rgba(45, 212, 191, .3);
+  --glow-faint: rgba(45, 212, 191, .16);
+}
+
+/* On a light ground a halo of the same strength would blur the dark letters: lighter, and written for the light
+   theme here, so that the build does not darken it into a shadow (scripts/light-theme.mjs). */
+:root[data-design="instrument"][data-theme="light"] {
+  --glow: rgba(45, 212, 191, .4);
+  --glow-soft: rgba(45, 212, 191, .2);
+  --glow-faint: rgba(45, 212, 191, .1);
+}
+
+/* The logo: the helix lit twice, close and wide; the name with a halo of its own. */
+:root[data-design="instrument"] .brand {
+  text-shadow: 0 0 2px var(--glow-soft), 0 0 14px var(--glow);
+}
+
+:root[data-design="instrument"] .brand-mark {
+  filter: brightness(0) invert(1) drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 18px var(--glow-soft));
+}
+
+:root[data-design="instrument"][data-theme="light"] .brand-mark {
+  filter: brightness(.5) saturate(1.6) contrast(1.2) drop-shadow(0 0 3px var(--glow-ink-soft)) drop-shadow(0 0 8px var(--glow-ink));
+}
+
+/* The slogan and the copyright under the logo, lit as its name (Clément Cazaud, 1 December 2026). */
+:root[data-design="instrument"] :is(.footer-tag, .footer-legal) {
+  text-shadow: 0 0 2px var(--glow-soft), 0 0 14px var(--glow);
+}
+
+:root[data-design="instrument"] .brand:hover {
+  text-shadow: 0 0 3px var(--glow), 0 0 20px var(--glow);
+}
+
+/* The titles. A page title in a hero too: the compact skins take the light of the former design off it, which won over
+   this rule on the dark ground, on 53 pages (Clément Cazaud, 2 December 2026: "make sure every page has the same
+   glow"). */
+:root[data-design="instrument"] .hero h1,
+:root[data-design="instrument"] h1 {
+  text-shadow: 0 0 28px var(--glow-soft), 0 0 2px var(--glow-faint);
+}
+
+:root[data-design="instrument"] h2 {
+  text-shadow: 0 0 24px var(--glow-soft), 0 0 2px var(--glow-faint);
+}
+
+:root[data-design="instrument"] h3 {
+  text-shadow: 0 0 16px var(--glow-faint);
+}
+
+/* On a light ground, a halo in the ink of the letters rather than in the teal, which did not stand out (Clément Cazaud,
+   2 December 2026: "on the light theme the glow is green and does not stand out"; then "try a dark glow on the light
+   theme, for the titles, the logo and the slogan"). The main button keeps its teal one. */
+:root[data-design="instrument"][data-theme="light"] {
+  --glow-ink: color-mix(in srgb, var(--ink) 30%, transparent);
+  --glow-ink-soft: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+:root[data-design="instrument"][data-theme="light"] :is(.brand, .footer-tag, .footer-legal) {
+  text-shadow: 0 0 1px var(--glow-ink-soft), 0 0 10px var(--glow-ink);
+}
+
+:root[data-design="instrument"][data-theme="light"] .brand:hover {
+  text-shadow: 0 0 2px var(--glow-ink), 0 0 14px var(--glow-ink);
+}
+
+:root[data-design="instrument"][data-theme="light"] h1 {
+  text-shadow: 0 0 22px var(--glow-ink-soft), 0 0 1px var(--glow-ink-soft);
+}
+
+:root[data-design="instrument"][data-theme="light"] h2 {
+  text-shadow: 0 0 18px var(--glow-ink-soft), 0 0 1px var(--glow-ink-soft);
+}
+
+:root[data-design="instrument"][data-theme="light"] h3 {
+  text-shadow: 0 0 12px var(--glow-ink-soft);
+}
+
+/* The main button: a halo around the key, brighter under the pointer. It overrides the flat rule above, which keeps
+   every other box without one. */
+:root[data-design="instrument"] .btn.btn-primary:not(:disabled, [aria-disabled="true"], .is-disabled) {
+  box-shadow: 0 0 0 1px var(--glow-soft), 0 0 18px var(--glow-soft) !important;
+}
+
+:root[data-design="instrument"] .btn.btn-primary:not(:disabled, [aria-disabled="true"], .is-disabled):hover {
+  box-shadow: 0 0 0 1px var(--glow), 0 0 26px var(--glow) !important;
+}
+
+/* Printed, nothing glows. */
+@media print {
+  :root[data-design="instrument"] :is(.brand, h1, h2, h3) {
+    text-shadow: none;
+  }
+
+  :root[data-design="instrument"] .btn.btn-primary {
+    box-shadow: none !important;
+  }
+}

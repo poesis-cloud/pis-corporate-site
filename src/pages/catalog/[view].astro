@@ -1,0 +1,73 @@
+---
+/**
+ * The former views of the catalog, /catalog/<type>, folded into the Knowledge Catalog on 29 November 2026 (Clément
+ * Cazaud: Knowledge holds the catalog and the page of each of its resources). Each address stays, and forwards: a link
+ * to one card of a view (its anchor) to the place of that resource, a view narrowed to the relations of a resource
+ * (?source=, and for the use cases ?actor= and ?pain=) to the catalog narrowed to them, and the view itself to the
+ * catalog narrowed to its type. Without scripts, a refresh leads to the catalog narrowed to the type.
+ */
+import { actorCard, affordanceCard, capabilityCard, featureCard, painCard, productCard, qualityCard, roadmapCard, solutionCard, useCaseCard, valueCard, type CatalogCard } from '../../data/catalog-card.ts';
+import { platformSolutions } from '../../data/poesis-platform.ts';
+import { poesisUsage, usageAffordances, usageCapabilities, usageFeatures, usageValues, useCases } from '../../data/usage.ts';
+import { categoryAnchor, qualities, qualityCategories } from '../../data/qualities.ts';
+
+export function getStaticPaths() {
+  const products = platformSolutions.flatMap((solution) => solution.products.map((product) => ({ solution, product })));
+  /** Each anchor of a card, its own and its former ones, to the place of its resource. */
+  const anchorsOf = (cards: CatalogCard[]) => Object.fromEntries(cards.flatMap((card) => [card.anchor, ...(card.aliases ?? [])].map((anchor) => [anchor, card.href!])));
+  const views: { view: string; type: string; anchors: Record<string, string> }[] = [
+    { view: 'actors', type: 'actor', anchors: anchorsOf(poesisUsage.actorTypes.map(actorCard)) },
+    { view: 'pains', type: 'pain', anchors: anchorsOf(poesisUsage.pains.map(painCard)) },
+    { view: 'usage', type: 'usage', anchors: anchorsOf(useCases.map(useCaseCard)) },
+    { view: 'values', type: 'value', anchors: anchorsOf(usageValues.map(valueCard)) },
+    { view: 'affordances', type: 'affordance', anchors: anchorsOf(usageAffordances.map(affordanceCard)) },
+    { view: 'capabilities', type: 'capability', anchors: anchorsOf(usageCapabilities.map(capabilityCard)) },
+    { view: 'features', type: 'feature', anchors: anchorsOf(usageFeatures.map(featureCard)) },
+    {
+      view: 'qualities',
+      type: 'quality',
+      anchors: {
+        ...anchorsOf(qualities.map(qualityCard)),
+        // A category of qualities: the catalog narrowed to the qualities, searched for its name.
+        ...Object.fromEntries(qualityCategories.map((category) => [categoryAnchor(category), `/knowledge/?${new URLSearchParams({ type: 'quality', q: category.name })}`])),
+      },
+    },
+    { view: 'solutions', type: 'solution', anchors: anchorsOf(platformSolutions.map(solutionCard)) },
+    { view: 'products', type: 'product', anchors: anchorsOf(products.map(productCard)) },
+    {
+      view: 'roadmaps',
+      type: 'roadmap',
+      anchors: {
+        // A roadmap is on the page of its product.
+        ...anchorsOf(products.map(({ solution, product }) => roadmapCard(solution, product))),
+        ...Object.fromEntries(platformSolutions.map((solution) => [`roadmaps-${solution.slug}`, `/knowledge/?type=roadmap&solution=${solution.slug}`])),
+      },
+    },
+  ];
+  return views.map(({ view, type, anchors }) => ({ params: { view }, props: { type, anchors } }));
+}
+
+const { type, anchors } = Astro.props as { type: string; anchors: Record<string, string> };
+const target = `/knowledge/?type=${type}`;
+const canonical = new URL(target, Astro.site ?? 'https://poesis.cloud').href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Knowledge Catalog</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <script is:inline define:vars={{ target, anchors }}>
+      var query = new URLSearchParams(location.search);
+      var anchor = decodeURIComponent(location.hash.slice(1));
+      var source = query.get('source') || (query.get('actor') ? 'actor:' + query.get('actor') : query.get('pain') ? 'pain:' + query.get('pain') : '');
+      location.replace(anchor && Object.prototype.hasOwnProperty.call(anchors, anchor) ? anchors[anchor] : source ? target + '&source=' + encodeURIComponent(source) : target);
+    </script>
+    {/* Without scripts only: a refresh would race the script, and could drop what it forwards. */}
+    <noscript><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript>
+  </head>
+  <body>
+    <a href={target}>The Knowledge Catalog</a>
+  </body>
+</html>

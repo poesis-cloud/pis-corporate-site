@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import UsageCases from '../../../../components/UsageCases.astro';
+import { useCasesForSolution } from '../../../../data/usage.ts';
+import ProductCards from '../../../../components/ProductCards.astro';
+import SolutionValueCards from '../../../../components/SolutionValueCards.astro';
+import SolutionCapabilityCards from '../../../../components/SolutionCapabilityCards.astro';
+import QualityList from '../../../../components/QualityList.astro';
+import { solutionQualities } from '../../../../data/qualities.ts';
+import { platformSolutions } from '../../../../data/poesis-platform.ts';
+
+const saf = platformSolutions.find((s) => s.slug === 'saf')!;
+---
+<BaseLayout
+  title="The Systemic Agentic Framework — governed agentic organizations, run locally"
+  description={saf.description}
+  pageType="Solution"
+>
+  <section class="hero hero--split">
+    <div class="container">
+      <p class="eyebrow">{saf.tags.join(' · ')} · Solution</p>
+      <h1>The Systemic Agentic Framework — governed agentic organizations, run locally.</h1>
+      <p class="lead">{saf.tagline}</p>
+      <div class="hero-promise">
+        <p>{saf.description}</p>
+        <p>Roles and workflows support local work. The three local-tool products use Apache-2.0.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The values</p>
+        <h2>Reviewable methods and explicit control boundaries.</h2>
+      </div>
+      <SolutionValueCards solution={saf} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The capabilities</p>
+        <h2>Local controls and method content, with planned human approval.</h2>
+      </div>
+      <SolutionCapabilityCards solution={saf} />
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The products</p>
+        <h2>Four products with distinct local and planned integration scopes.</h2>
+      </div>
+      <ProductCards solution={saf} />
+    </div>
+  </section>
+
+  <section id="qualities" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The qualities</p>
+        <h2>What runs locally, and what waits for a human.</h2>
+      </div>
+      <QualityList qualities={solutionQualities('saf')} />
+    </div>
+  </section>
+
+  <UsageCases cases={useCasesForSolution('saf')} title="Reviewed agentic delivery use cases" />
+</BaseLayout>

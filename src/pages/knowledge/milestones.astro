@@ -1,0 +1,24 @@
+---
+/**
+ * Milestones & Versions — the register every delivery statement of Poesis refers to: the clause, what a version and a
+ * milestone mean, the timeline of every product, how the versions depend on each other.
+ *
+ * A page of Knowledge since 30 November 2026 (Clément Cazaud: "drop milestones and versions from docs, they are only
+ * in knowledge"); it was a page of the documentation, /docs/milestones/, which forwards here. Its text is the Markdown
+ * it was (src/content/knowledge/milestones.md), with the timelines the site draws from the data of the platform where
+ * the text says so (scripts/docs-markdown.mjs). The roadmaps of the products and the note of every article lead to it
+ * (CLAUSE_URL, src/data/poesis-platform.ts).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Content, frontmatter } from '../../content/knowledge/milestones.md';
+import '../../styles/docs.css';
+---
+<BaseLayout title={frontmatter.title} description="What a version and a milestone mean in what Poesis says of its products, and the recorded and planned milestones of each product." pageType="Reference">
+  <section class="section">
+    <div class="container">
+      <article class="docs-content kr-register">
+        <Content />
+      </article>
+    </div>
+  </section>
+</BaseLayout>

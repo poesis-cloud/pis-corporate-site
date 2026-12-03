@@ -1,0 +1,57 @@
+---
+/**
+ * OutcomeDeck — the outcomes as a deck of cards (Clément Cazaud, 28 November 2026): "like playing
+ * cards: the visitor sees the colour, the icon; a click, and the card leaves the deck and lands on
+ * the table, where all it holds is shown; animated"; then, the same day, sober, not a game: a straight
+ * row, no fan, one colour for all. Eight classes (src/data/outcomes.ts): the row shows each by its icon
+ * and its name; the table, one card open: its pain point, its outcome, and its points, each without and
+ * with Poesis. Its two columns are headed "Pain points without Poesis" and "Outcomes with Poesis" (Clément Cazaud,
+ * 1 December 2026).
+ *
+ * The cards of the hand are tabs on the ARIA pattern, given by the script (src/scripts/outcome-deck.ts),
+ * which also moves the card from the row to the table. Without the script every face
+ * shows, one under the other, and the hand stays hidden. The page has a weight budget, so the markup is
+ * lean: each icon is in the page once, on its card of the hand, and the script copies it onto the face;
+ * the marks come from the styles. The table of points writes its roles out (1 December 2026): laid out as a grid, it
+ * lost its headers in Chromium, which read them as plain cells.
+ *
+ * What "without Poesis" compares with is written once, after the faces, and the script moves it to the foot of the card
+ * that is open (Clément Cazaud, 2 December 2026); without the script, it closes the faces shown one under the other.
+ */
+import Icon from './Icon.astro';
+import { outcomeSuits, withoutPoesis } from '../data/outcomes.ts';
+
+/** The longest word of a card's name, in letters: the names are sized so that it never breaks (src/styles/site.css). */
+const fit = Math.max(...outcomeSuits.flatMap((suit) => suit.name.split(/\s+/).map((word) => word.length)));
+---
+<div class="deck deck--concerns" data-deck style={`--fit:${fit}`}>
+  <div class="deck__hand" data-deck-hand aria-label="Classes of outcomes">
+    {outcomeSuits.map((suit) => (
+      <button class="deck__card" type="button" data-deck-card>
+        <span class="deck__glyph"><Icon name={suit.icon} size={34} /></span>
+        <span class="deck__name">{suit.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="deck__table" data-deck-table>
+    <p class="deck__hint" data-deck-hint>Pick a card.</p>
+    {outcomeSuits.map((suit) => (
+      <article class="deck__face" id={`outcome-${suit.key}`} data-deck-face>
+        <div class="deck__sum">
+          <h3 class="deck__title">{suit.name}</h3>
+          <p class="deck__no"><b>Pain points without Poesis</b> <strong>{suit.pain}</strong> {suit.painText}</p>
+          <p class="deck__ok"><b>Outcomes with Poesis</b> {suit.gain}{suit.gainExample && <span class="deck__example">{suit.gainExample}</span>}</p>
+        </div>
+        {/* The points, a table laid out as a grid (src/styles/site.css), which can make a browser forget it is one:
+            Chromium read its headers as plain cells (1 December 2026). Its roles are written out, so that a screen
+            reader hears each point with its sub-concern and its column; the first column is named "Concern", as on the
+            screen (Clément Cazaud, the same day: "Yes, fix them"). */}
+        <table class="deck__points" role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">Concern</th><th role="columnheader">Pain points without Poesis</th><th role="columnheader">Outcomes with Poesis</th></tr></thead>
+          <tbody role="rowgroup">{suit.points.map((point) => <tr role="row"><th role="rowheader">{point.name}</th><td role="cell">{point.without}</td><td role="cell">{point.with}</td></tr>)}</tbody>
+        </table>
+      </article>
+    ))}
+    <p class="deck__note" data-deck-footnote>{withoutPoesis}</p>
+  </div>
+</div>

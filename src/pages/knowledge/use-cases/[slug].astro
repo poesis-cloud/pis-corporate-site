@@ -1,0 +1,83 @@
+---
+/**
+ * Use case detail. The page states the case itself — name, goal, actor types —
+ * with explicit addressed pains, composing values and derived platform support.
+ *
+ * As every resource page (Clément Cazaud, 29 November 2026), its hero says what it is without a link, where it is
+ * being the trail above it; the actor types who perform it are a section, each leading to its page.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DeliveryStatus from '../../../components/DeliveryStatus.astro';
+import Icon from '../../../components/Icon.astro';
+import CatalogCard from '../../../components/CatalogCard.astro';
+import { affordanceHref, affordancesForUseCase, capabilitiesForUseCase, capabilityHref, featureHref, featuresForUseCase, painsForUseCase, poesisUsage, useCaseStatus, valuesForUseCase } from '../../../data/usage.ts';
+import { actorCard, painCard, valueCard } from '../../../data/catalog-card.ts';
+import { affordanceStatus, capabilityStatus, plannedClass } from '../../../data/poesis-platform.ts';
+export function getStaticPaths() { return poesisUsage.useCases.map((useCase) => ({ params: { slug: useCase.slug }, props: { useCase } })); }
+const { useCase } = Astro.props;
+const features = featuresForUseCase(useCase.slug);
+const capabilities = capabilitiesForUseCase(useCase.slug);
+const affordances = affordancesForUseCase(useCase.slug);
+const supportKind = features.length ? 'features' : capabilities.length ? 'capabilities' : affordances.length ? 'affordances' : undefined;
+const values = valuesForUseCase(useCase.slug);
+const pains = painsForUseCase(useCase.slug);
+const state = useCaseStatus(useCase);
+const actors = useCase.actorTypes.map((slug) => poesisUsage.actorTypes.find((actor) => actor.slug === slug)!);
+---
+<BaseLayout title={useCase.name} description={useCase.goal} pageType="Use case">
+  <section class="section usage-detail-intro">
+    <div class="container">
+      <p class="eyebrow">Use case {state && <DeliveryStatus state={state} />}</p>
+      <h1>{useCase.name}</h1><p class="lead">{useCase.goal}</p>
+      <p class="usage-actors">{actors.map((actor) => actor.name).join(' / ')}</p>
+    </div>
+  </section>
+  <section id="platform" class="section section--soft">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">The platform</p><h2>What serves this use case</h2></div>
+      {state === undefined ? <p>No platform coverage declared.</p> : supportKind === 'features' ? <div>
+        <h3>Features</h3>
+        <ul class="usage-flat-list">{features.map((entry) => <li data-usage-feature={entry.slug}><a href={featureHref(entry)}>{entry.product.name}: {entry.feature.name}</a> <DeliveryStatus state={entry.feature.delivery.state} /></li>)}</ul>
+      </div> : supportKind === 'capabilities' ? <div>
+        <h3>Capabilities</h3>
+        <ul class="usage-flat-list">{capabilities.map((entry) => <li data-usage-capability={entry.slug}><a href={capabilityHref(entry)}>{entry.solution.name}: {entry.capability.name}</a> <DeliveryStatus state={capabilityStatus(entry.solution, entry.capability)} /></li>)}</ul>
+      </div> : <div>
+        <h3>Affordances</h3>
+        <ul class="usage-flat-list">{affordances.map((entry) => <li data-usage-affordance={entry.slug}><a href={affordanceHref(entry)}>{entry.affordance.name}</a> <DeliveryStatus state={affordanceStatus(entry.affordance)} /></li>)}</ul>
+      </div>}
+    </div>
+  </section>
+  <section id="values" class="section">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">The values</p><h2>Values composed with this use case</h2></div>
+      {values.length === 0 && <p>No value composition recorded.</p>}
+      <ul class="think-consequence-list catalog-grid">{values.map((value) => <CatalogCard card={valueCard(value)} />)}</ul>
+    </div>
+  </section>
+  <section id="pains" class="section section--soft">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">The pains</p><h2>Pain points</h2></div>
+      {pains.length === 0 && <p>No addressed pain recorded.</p>}
+      <ul class="think-consequence-list catalog-grid">{pains.map((pain) => <CatalogCard card={painCard(pain)} />)}</ul>
+    </div>
+  </section>
+  <section id="actors" class="section">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Performed by</p><h2>Actor types</h2></div>
+      <ul class="think-consequence-list catalog-grid">{actors.map((actor) => <CatalogCard card={actorCard(actor)} />)}</ul>
+      <p class="usage-more"><a href="/knowledge/?type=usage">All use cases <Icon name="arrow-right" size={16} /></a></p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .usage-detail-intro h1 { max-width: 24ch; font-size: 2.5rem; line-height: 1.2; letter-spacing: 0; overflow-wrap: anywhere; }
+  .usage-actors { font-size: .85rem; color: var(--ink-soft); }
+  h2 { font-size: 1.55rem; letter-spacing: 0; }
+  h3 { font-size: 1.3rem; letter-spacing: 0; }
+  .usage-flat-list li { margin-bottom: .85rem; overflow-wrap: anywhere; }
+  .usage-flat-list { list-style: none; padding: 0; }
+  .usage-flat-list li { padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+  .usage-more { margin: 1.5rem 0 0; }
+  .usage-more a { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; }
+  @media (max-width: 640px) { .usage-detail-intro h1 { font-size: 2rem; } }
+</style>

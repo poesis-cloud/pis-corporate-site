@@ -1,4 +1,7 @@
-export const CLAUSE_URL = 'https://docs.poesis.cloud/milestones/';
+import { platformOverviewPath } from './knowledge.ts';
+import { productPath, solutionPath } from './addresses.ts';
+
+export const CLAUSE_URL = '/knowledge/milestones/';
 import catalog from './catalog/poesis-platform.json' with { type: 'json' };
 export type DeliveryState = 'planned' | 'partial' | 'delivered';
 export type Requirement = { ref: string } | { all: Requirement[] } | { any: Requirement[] };
@@ -37,7 +40,9 @@ export interface Solution {
 }
 
 /** The canonical solution route. Solutions no longer store a href to drift from. */
-export function solutionHref(solution: Pick<Solution, 'slug'>): string { return `/solutions/${solution.slug}`; }
+/** The page of a solution, and of a product under the solution that holds it (src/data/addresses.ts). */
+export function solutionHref(solution: Pick<Solution, 'slug'>): string { return solutionPath(solution.slug); }
+export function productHref(solution: Pick<Solution, 'slug'>, product: Pick<Product, 'slug'>): string { return productPath(solution.slug, product.slug); }
 export function milestoneStatus(product: Pick<Product, 'features'>, milestone: FeatureMilestone): DeliveryState {
   return commitmentStatus(product.features.filter((feature) => feature.milestone.version === milestone.version).map((feature) => feature.delivery.state));
 }
@@ -61,7 +66,7 @@ function product(owner: string, slug: string, name: string, currentVersion: stri
   return {
     slug, name, currentVersion, excerpt: tagline, tagline, description, features, qualities,
     valuesHeadline: 'Value delivered by the product', featuresHeadline: 'Implemented and planned features',
-    docs: [{ href: `https://docs.poesis.cloud/${owner}/${slug === 'specifications' ? '' : `${slug}/`}`, label: `${slug === 'specifications' ? 'GSM' : name} documentation` }, ...relatedDocs],
+    docs: [{ href: `/docs/${owner}/${slug === 'specifications' ? '' : `${slug}/`}`, label: `${slug === 'specifications' ? 'GSM' : name} documentation` }, ...relatedDocs],
     repos: repos.map((repo) => ({ href: `https://github.com/poesis-cloud/${repo}`, label: repo }))
   };
 }
@@ -103,9 +108,9 @@ export function subjectLabel(subject: string): string | undefined {
   return product ? `${solution.name} · ${product.name}` : undefined;
 }
 export function subjectHref(subject: string): string {
-  if (subject === 'platform') return '/';
+  if (subject === 'platform') return platformOverviewPath;
   const [owner, ...rest] = subject.split('/');
-  return rest.length ? `/solutions/${owner}/products/${rest[0]}` : `/solutions/${owner}`;
+  return rest.length ? productPath(owner, rest[0]) : solutionPath(owner);
 }
 export function capabilityRealizations(solution: Solution, capability: Capability): { product: Product; feature: Feature }[] {
   return capability.relations.features.map((reference) => { const [productSlug, featureSlug] = exactRef(reference, 2); const product = solution.products.find((candidate) => candidate.slug === productSlug); const feature = product?.features.find((candidate) => candidate.slug === featureSlug); if (!product || !feature) throw new Error(`Unknown feature: ${reference}`); return { product, feature }; });

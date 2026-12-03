@@ -1,6 +1,6 @@
 ---
-import Icon from './Icon.astro';
 import { commitmentStatus, deliveryLabels, type DeliveryState } from '../data/poesis-platform.ts';
+import { statusIconHref } from '../data/status-icons.ts';
 
 interface Props {
   state: DeliveryState | undefined;
@@ -11,11 +11,12 @@ interface Props {
 const { compact = false } = Astro.props;
 const state = commitmentStatus([Astro.props.state]);
 const label = deliveryLabels[state];
-const variants = { planned: { modifier: 'planned', icon: 'clock' }, partial: { modifier: 'progress', icon: 'spark' }, delivered: { modifier: 'implemented', icon: 'check-badge' } };
-const { modifier, icon } = variants[state];
+const modifiers = { planned: 'planned', partial: 'progress', delivered: 'implemented' };
+const modifier = modifiers[state];
 ---
 {Astro.props.state !== undefined && <span class={`delivery-status is-${modifier}`} data-delivery-status={state} title={label} aria-label={label}>
-  <Icon name={icon} size={14} />
+  {/* A symbol of /icons.svg, which the header of every page already loads (src/data/status-icons.ts). */}
+  <svg class="btn-icon" width="14" height="14" aria-hidden="true"><use href={statusIconHref(state)} /></svg>
   {!compact && <span>{label}</span>}
 </span>}
 

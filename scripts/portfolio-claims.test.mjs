@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parse } from 'parse5';
-import { services, serviceHref, validateServices } from '../src/data/services.ts';
-import { siteNavigation, footerNavigation } from '../src/data/site-navigation.ts';
+import { siteNavigation, footerNavigation, headerCta, navigationCta } from '../src/data/site-navigation.ts';
+import { archiveEntries, knowledgeContext, platformOverviewPath } from '../src/data/knowledge.ts';
 import { evaluateRequirement, productTimeline, platformSolutions, affordances, affordanceStatus, validatePortfolio, featureStatus, capabilityShipped, capabilityStatus, realizations, realizationStatus, realizationRequirements, operationalVerdictStatus, semanticEdges, solutionHref } from '../src/data/poesis-platform.ts';
 import { pains, painRelations } from '../src/data/pains.ts';
 import { commitmentStatus, deliveryLabels, productStatus, milestoneStatus } from '../src/data/poesis-platform.ts';
@@ -60,31 +60,55 @@ test('a shipped milestone the product already reached cannot be published as pla
     }
   }
 });
-const partnerships = siteNavigation.find((group) => group.label === 'Partnerships').sections.flatMap((section) => section.items);
+/** Partnership pages left the menu with the SAF-centred redesign; they are resources of the Knowledge Catalog, under Archive. */
+const partnerships = archiveEntries.filter((entry) => entry.href.startsWith('/knowledge/archive/'));
 const attribute = (node, name) => node.attrs?.find((attr) => attr.name === name)?.value;
 const text = (node) => node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(text).join('');
 const elements = (node, predicate) => [...(predicate(node) ? [node] : []), ...(node.childNodes ?? []).flatMap((child) => elements(child, predicate))];
 const hasClass = (node, name) => attribute(node, 'class')?.split(/\s+/).includes(name) ?? false;
 
-test('service and partnership navigation retains the matching detail destinations', () => {
-  const navigation = siteNavigation.flatMap((group) => group.sections.flatMap((section) => section.items));
-  const footer = footerNavigation.flatMap((group) => group.items);
-  for (const choice of [...services, ...partnerships]) {
-    assert.ok(navigation.some((item) => item.href === choice.href), choice.href);
-    assert.ok(footer.some((item) => item.href === choice.href), choice.href);
-  }
-  assert.ok(services.every((service) => service.href === serviceHref(service)));
-  assert.equal(services[0].href, '/pilot');
+test('the primary menu names the corpus, the documentation and the call to contribute, with no Platform or Partnerships entry', () => {
+  // Decision of Clément Cazaud, 22 November 2026: Build and Run are activities, never audiences. 26 November: a menu
+  // label says what is built, run or transformed. 28 November: one parent entry, "Agentic transformations", holds one
+  // page per path in one list, with no class sorting them: three paths, from a tree of two layers (src/data/paths.ts),
+  // then Poesis services, which take every path but A with you; the Run page is gone (its content is in the SAF
+  // documentation), and the case studies belong to Knowledge.
+  // 29 November: the parent "Agentic transformations" is out of the menu, and Docs, the SAF documentation, follows
+  // Knowledge; the same day, the documentation joins this site, under /docs/, and Docs opens the SAF documentation;
+  // and Knowledge opens the Knowledge Catalog narrowed to SAF; Docs before Knowledge since the same day.
+  // 2 December 2026: Services first, one link, to the page of the Agentic Transformation by Poesis.
+  assert.deepEqual(siteNavigation.map(({ href, label }) => ({ href, label })), [
+    { href: '/agentic-transformation/', label: 'Services' },
+    { href: '/docs/saf/', label: 'Docs' },
+    { href: '/knowledge/?solution=saf', label: 'Knowledge' },
+    // Insights, the articles, right after Knowledge (29 November 2026).
+    { href: '/insights/', label: 'Insights' },
+    // Contributing leads to the community, on the home page (26 November 2026); in the bar, just before the main button.
+    { href: '/#open-source', label: 'Contribute' },
+  ]);
+  assert.ok(siteNavigation.every((item) => !('column' in item)));
+  assert.ok(siteNavigation.every((item) => item.href !== '/run/' && item.href !== '/knowledge/case-studies/'));
+  // The pages of Services, in a panel under it (3 December 2026), each with a line that says what it is.
+  for (const item of siteNavigation.flatMap((entry) => entry.children ?? [])) assert.ok(item.description, item.label);
+  // One commercial call, the first pilot (Clément Cazaud, 27 November 2026).
+  assert.deepEqual(navigationCta, { href: '/agentic-transformation/pilot/', label: 'Start a pilot' });
+  // The main button of the header is "Get started", to the section of the home page (Clément Cazaud, 28 November 2026).
+  assert.deepEqual(headerCta, { href: '/#get-started', label: 'Get started' });
+  const everywhere = [...siteNavigation, navigationCta, ...footerNavigation.flatMap((group) => group.items)];
+  assert.ok(everywhere.every((item) => !/platform|partnership/i.test(item.label)));
+  // An archived offer is never one click away from the menu or the footer.
+  assert.ok(everywhere.every((item) => !knowledgeContext(item.href).archive));
+  for (const group of footerNavigation) assert.ok(group.items.length, group.label);
 });
 
-test('services publish exactly the seven ordered offers with only the Pilot available', () => {
-  validateServices();
-  const labels = ['Poesis Pilot', 'Autonomous Enterprise Transformation', 'Agentic Transformation', 'Organizational Context Engineering', 'OIP SaaS', 'SIE SaaS', 'GSM Certification'];
-  assert.deepEqual(services.map((service) => service.label), labels);
-  assert.deepEqual(services.map((service) => service.availability), ['By agreement', ...Array(6).fill('Planned')]);
-  assert.deepEqual(siteNavigation.find((group) => group.label === 'Services').sections.flatMap((section) => section.items.map((item) => item.label)), labels);
-  assert.deepEqual(footerNavigation.find((group) => group.label === 'Services').items.map((item) => item.label), labels);
-  assert.ok(services.every((service) => !['consulting', 'saas', 'on-prem-integration-administration', 'certification'].includes(service.slug)));
+test('partnership pages stay reachable as archived resources, and the services are gone', () => {
+  // The service records and their pages were deleted (Clément Cazaud, 29 November 2026).
+  assert.ok(partnerships.length);
+  for (const choice of partnerships) assert.equal(knowledgeContext(choice.href).archive, true, choice.href);
+  assert.deepEqual(archiveEntries.map((entry) => entry.href), partnerships.map((entry) => entry.href));
+  assert.equal(knowledgeContext('/services/pilot').inKnowledge, false);
+  assert.equal(knowledgeContext('/pilot').inKnowledge, false);
+  assert.equal(knowledgeContext('/agentic-transformation/').inKnowledge, false);
 });
 
 test('AND requires the whole scope while OR preserves accepted alternatives', () => {
@@ -391,7 +415,7 @@ test('built core routes retain all feature, capability and legacy value anchors'
     for (const capability of solution.capabilities) anchor(html, capability.slug);
     for (const value of solutionValues(solution.slug)) { anchor(html, valueAnchor(value)); for (const alias of valueAliases(value)) anchor(html, alias); }
     for (const product of solution.products) {
-      const productHtml = page(`${solutionHref(solution)}/products/${product.slug}`);
+      const productHtml = page(`${solutionHref(solution)}${product.slug}`);
       const document = parse(productHtml);
       assert.notEqual(product.tagline, product.description, `${product.slug} distinct hero copy`);
       assert.equal(text(elements(document, (node) => hasClass(node, 'lead'))[0]), product.tagline);
@@ -407,11 +431,11 @@ test('built core routes retain all feature, capability and legacy value anchors'
       for (const value of productValues(solution.slug, product.slug)) { anchor(productHtml, valueAnchor(value)); for (const alias of valueAliases(value)) anchor(productHtml, alias); }
     }
   }
-  const home = read('../dist/index.html');
-  assert.equal(text(elements(parse(home), (node) => node.tagName === 'h1')[0]), 'The Organizational Intelligence Platform.');
-  assert.ok(!home.includes('ambition, not complete live coverage'));
-  for (const affordance of affordances) anchor(home, `affordance-${affordance.slug}`);
-  for (const value of platformValues) anchor(home, valueAnchor(value));
+  const overview = read(`../dist${platformOverviewPath}/index.html`);
+  assert.equal(text(elements(parse(overview), (node) => node.tagName === 'h1')[0]), 'The Organizational Intelligence Platform.');
+  assert.ok(!overview.includes('ambition, not complete live coverage'));
+  for (const affordance of affordances) anchor(overview, `affordance-${affordance.slug}`);
+  for (const value of platformValues) anchor(overview, valueAnchor(value));
 });
 
 test('all built values and scoped claims carry accessible status icons with dependency-specific status', { skip: !process.env.CHECK_BUILT_PORTFOLIO }, () => {
@@ -430,8 +454,11 @@ test('all built values and scoped claims carry accessible status icons with depe
     const icon = elements(node, (item) => item.tagName === 'svg');
     assert.equal(icon.length, 1);
     assert.equal(attribute(icon[0], 'aria-hidden'), 'true');
-    assert.equal(attribute(icon[0], 'focusable'), 'false');
-    assert.ok(elements(icon[0], (item) => item.tagName === 'path').some((path) => attribute(path, 'd') === badges[expected].path));
+    // No focusable attribute: only Internet Explorer read it (27 November 2026, for the home page's weight).
+    assert.equal(attribute(icon[0], 'focusable'), undefined);
+    // A symbol of /icons.svg since 2 December 2026 (src/data/status-icons.ts), which draws the mark of the status.
+    assert.equal(attribute(elements(icon[0], (item) => item.tagName === 'use')[0], 'href'), `/icons.svg#status-${expected}`);
+    assert.ok(readFileSync(new URL('../dist/icons.svg', import.meta.url), 'utf8').includes(`<symbol id="status-${expected}" viewBox="0 0 24 24">`) && readFileSync(new URL('../dist/icons.svg', import.meta.url), 'utf8').includes(`<path d="${badges[expected].path}"/>`));
     observed.add(expected);
   };
   const firstStatus = (node) => elements(node, (item) => hasClass(item, 'delivery-status'))[0];
@@ -463,7 +490,7 @@ test('all built values and scoped claims carry accessible status icons with depe
     }
     return document;
   };
-  const home = readPage('');
+  const home = readPage(platformOverviewPath);
   for (const value of platformValues) assertItem(home, valueAnchor(value), valueStatus(value.slug), true);
   for (const affordance of affordances) assertItem(home, `affordance-${affordance.slug}`, affordanceStatus(affordance));
   for (const solution of platformSolutions) {
@@ -471,64 +498,45 @@ test('all built values and scoped claims carry accessible status icons with depe
     for (const value of solutionValues(solution.slug)) assertItem(document, valueAnchor(value), valueStatus(value.slug), true);
     for (const capability of solution.capabilities) assertItem(document, capability.slug, capabilityStatus(solution, capability));
     for (const product of solution.products) {
-      const detail = readPage(`${solutionHref(solution)}/products/${product.slug}`);
+      const detail = readPage(`${solutionHref(solution)}/${product.slug}`);
       for (const value of productValues(solution.slug, product.slug)) assertItem(detail, valueAnchor(value), valueStatus(value.slug), true);
       for (const feature of product.features) assertItem(detail, feature.slug, feature.delivery.state);
       const steps = elements(detail, (node) => hasClass(node, 'roadmap-step'));
       for (const [index, milestone] of productTimeline(product).entries()) assertStatus(firstStatus(steps[index]), milestoneStatus(product, milestone));
-      const mini = elements(home, (node) => attribute(node, 'aria-label') === `${product.name} roadmap`)[0];
-      const miniSteps = elements(mini, (node) => hasClass(node, 'arch-roadmap-mini-step'));
-      for (const [index, milestone] of productTimeline(product).entries()) assertStatus(firstStatus(miniSteps[index]), milestoneStatus(product, milestone));
     }
   }
-  assert.equal(values, 65);
+  assert.equal(values, 63);
   assert.deepEqual([...observed].sort(), ['delivered', 'partial', 'planned']);
-  const partnership = readPage('/partnerships/llm-vendor-value-proposal');
+  const partnership = readPage('/knowledge/archive/llm-vendor-value-proposal/');
   for (const card of elements(partnership, (node) => hasClass(node, 'value-card'))) assertStatus(firstStatus(card), 'planned');
 });
 
-for (const [id, choices] of [['services', services], ['partnerships', partnerships]]) {
-  test(`built ${id} listing contains the intended choices and detail pages link back`, { skip: !process.env.CHECK_BUILT_PORTFOLIO }, () => {
-    const home = parse(read('../dist/index.html'));
-    const matches = elements(home, (node) => attribute(node, 'id') === id);
-    assert.equal(matches.length, 1, `unique ${id} destination`);
-    const section = matches[0];
-    assert.equal(section.tagName, 'section', `${id} must be a real section, not an alias`);
-    assert.notEqual(attribute(section, 'aria-hidden'), 'true');
-    assert.equal(text(elements(section, (node) => node.tagName === 'h2')[0]), id === 'services' ? 'From first proof to organizational transformation.' : 'Partnerships');
-    const links = elements(section, (node) => node.tagName === 'a');
-    assert.deepEqual(links.map((link) => attribute(link, 'href')), choices.map((choice) => choice.href));
-    for (const choice of choices) {
-      const link = links.find((node) => attribute(node, 'href') === choice.href);
-      assert.equal(text(link), choice.label);
-      const detail = parse(read(`../dist${choice.href}/index.html`));
-      assert.ok(elements(detail, (node) => node.tagName === 'a' && attribute(node, 'href') === `/#${id}`).length, `${choice.href} listing backlink`);
-      const heading = text(elements(detail, (node) => node.tagName === 'h1')[0]);
-      assert.ok(id === 'services' ? heading === choice.label : choice.title ? heading === choice.title : heading.startsWith(choice.label), `${choice.href} detail heading`);
-      if (choice.availability) {
-        const item = elements(section, (node) => node.tagName === 'li' && text(node).includes(choice.label))[0];
-        assert.ok(text(item).includes(choice.availability));
-        assert.ok(text(item).includes(choice.summary));
-        assert.equal(attribute(elements(item, (node) => attribute(node, 'data-service-availability'))[0], 'data-service-availability'), choice.availability);
-        assert.ok(text(detail).includes(choice.availabilityNote));
-        if (choice.slug !== 'pilot') {
-          assert.ok(text(detail).includes('Planned offer'));
-          assert.equal(elements(detail, (node) => hasClass(node, 'service-stages'))[0].childNodes.filter((node) => node.tagName === 'li').length, choice.stages.length);
-        }
-      }
-    }
-  });
-}
+test('built partnership pages are listed in the Knowledge Catalog and say they are not the current offer', { skip: !process.env.CHECK_BUILT_PORTFOLIO }, () => {
+  const catalog = parse(read('../dist/knowledge/index.html'));
+  const archive = elements(catalog, (node) => node.tagName === 'section' && attribute(node, 'data-kc-section') === 'archive');
+  assert.equal(archive.length, 1);
+  for (const choice of partnerships) {
+    const link = elements(archive[0], (node) => node.tagName === 'a' && attribute(node, 'href') === choice.href);
+    assert.equal(link.length, 1, choice.href);
+    assert.equal(text(link[0]), choice.label);
+    const detail = parse(read(`../dist${choice.href}/index.html`));
+    assert.equal(elements(detail, (node) => node.tagName === 'h1').length, 1, `${choice.href} heading`);
+    const notice = elements(detail, (node) => hasClass(node, 'kb-trail__archive'));
+    assert.equal(notice.length, 1, `${choice.href} archive notice`);
+    // What Poesis offers today: the agentic transformation, stage by stage (2 December 2026).
+    assert.ok(elements(notice[0], (node) => node.tagName === 'a' && attribute(node, 'href') === '/agentic-transformation/').length);
+  }
+  // The home page carries no partnerships section and no link to one.
+  const home = parse(read('../dist/index.html'));
+  assert.equal(elements(home, (node) => attribute(node, 'id') === 'partnerships').length, 0);
+  assert.equal(elements(home, (node) => attribute(node, 'href')?.startsWith('/knowledge/archive')).length, 0);
+});
 
 test('built roadmap labels distinguish shipped releases from planned milestones independently of scope', { skip: !process.env.CHECK_BUILT_PORTFOLIO }, () => {
-  const home = parse(read('../dist/index.html'));
   for (const solution of platformSolutions) for (const product of solution.products) {
     const milestones = productTimeline(product);
-    const detail = parse(read(`../dist${solutionHref(solution)}/products/${product.slug}/index.html`));
+    const detail = parse(read(`../dist${solutionHref(solution)}/${product.slug}/index.html`));
     const labels = elements(detail, (node) => hasClass(node, 'roadmap-label')).map(text);
     assert.deepEqual(labels, milestones.map((milestone) => `${milestone.shipped ? 'Recorded release' : 'Planned milestone'}: ${milestone.label}`));
-    const mini = elements(home, (node) => attribute(node, 'aria-label') === `${product.name} roadmap`)[0];
-    assert.ok(mini, `${product.slug} mini roadmap`);
-    assert.deepEqual(elements(mini, (node) => hasClass(node, 'arch-roadmap-mini-step')).map((node) => attribute(node, 'title')), milestones.map((milestone) => `${milestone.shipped ? 'Recorded release' : 'Planned milestone'} v${milestone.version}: ${milestone.label}; not current claim acceptance`));
   }
 });

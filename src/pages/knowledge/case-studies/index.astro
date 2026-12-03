@@ -1,0 +1,61 @@
+---
+/**
+ * Case Studies — the evidence register.
+ *
+ * Two states, decided by src/data/case-studies.ts:
+ *   no published case   the address forwards to the page of the pilot, where how a pilot is judged and how Poesis
+ *                       documents its pilots are told (/agentic-transformation/pilot/#faq, its questions since 3 December 2026; Clément Cazaud, 2 December 2026: a register
+ *                       with nothing in it, in Knowledge, made no sense). Out of the menu, the sitemap and the index.
+ *   one case or more    the page lists the cases, and enters the menu and the index; the standard every case is held to
+ *                       stays on the page of the pilot, where it leads.
+ * The address never changes.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Forward from '../../../components/Forward.astro';
+import { evidenceKinds, publishedCaseStudies } from '../../../data/case-studies.ts';
+import { navigationCta, servicePage } from '../../../data/site-navigation.ts';
+
+const hasCases = publishedCaseStudies.length > 0;
+const title = 'Case studies of agentic organizations';
+const description = 'Organizations that run on SAF, from Poesis itself to client pilots: context, scope, method, human controls, results and limits, each with evidence you can inspect.';
+---
+{hasCases ? (
+  <BaseLayout title={title} description={description} pageType="Case Studies">
+    <section class="intro">
+      <div class="container">
+        <h1>{title}.</h1>
+        <p class="intro__lead">Real work, and what it taught us. Each case below took place, can be inspected, and was cleared by the organization concerned (<a href="/agentic-transformation/pilot/#cases">how Poesis documents its pilots</a>).</p>
+      </div>
+    </section>
+
+    <section class="band band--tight" aria-labelledby="published-title">
+      <div class="container">
+        <div class="band-head">
+          <h2 id="published-title">Published cases</h2>
+        </div>
+        <ul class="case-list">
+          {publishedCaseStudies.map((study) => (
+            <li class="case-card">
+              <span class="status status--verified">{evidenceKinds[study.kind].label}</span>
+              <h3><a href={`/knowledge/case-studies/${study.slug}/`}>{study.title}</a></h3>
+              <p>{study.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="container">
+        <h2 id="closing-title">A pilot starts with a conversation.</h2>
+        <p>A bounded scope, success criteria agreed first, and a review of the evidence at the end.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href={navigationCta.href} data-track="business_contact_intent" data-track-id="case-studies-closing">{navigationCta.label}</a>
+          <a class="btn btn-quiet" href={servicePage.href}>{servicePage.label}</a>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+) : (
+  <Forward target="/agentic-transformation/pilot/#faq" />
+)}

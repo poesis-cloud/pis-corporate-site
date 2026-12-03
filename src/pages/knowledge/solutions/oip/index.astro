@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import UsageCases from '../../../../components/UsageCases.astro';
+import { useCasesForSolution } from '../../../../data/usage.ts';
+import ProductCards from '../../../../components/ProductCards.astro';
+import SolutionValueCards from '../../../../components/SolutionValueCards.astro';
+import SolutionCapabilityCards from '../../../../components/SolutionCapabilityCards.astro';
+import QualityList from '../../../../components/QualityList.astro';
+import { solutionQualities } from '../../../../data/qualities.ts';
+import { platformSolutions } from '../../../../data/poesis-platform.ts';
+
+const oip = platformSolutions.find((s) => s.slug === 'oip')!;
+---
+<BaseLayout
+  title="The Organizational Intelligence Platform — AI governance for IT"
+  description={oip.description}
+  pageType="Solution"
+>
+  <section class="hero hero--split">
+    <div class="container">
+      <p class="eyebrow">{oip.tags.join(' · ')} · Solution</p>
+      <h1>The Organizational Intelligence Platform — AI governance for IT.</h1>
+      <p class="lead">{oip.tagline}</p>
+      <div class="hero-promise">
+        <p>{oip.description}</p>
+        <p>The digital-twin ambition distinguishes accepted intent, inspected source revisions and fresh deployed observations.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The values</p>
+        <h2>Shared definitions and reviewable evidence for IT decisions.</h2>
+      </div>
+      <SolutionValueCards solution={oip} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The capabilities</p>
+        <h2>Planned inventory, composition, appraisal, reasoning and generation.</h2>
+      </div>
+      <SolutionCapabilityCards solution={oip} />
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The products</p>
+        <h2>One product for the IT governance workflow.</h2>
+      </div>
+      <ProductCards solution={oip} />
+    </div>
+  </section>
+
+  <section id="qualities" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The qualities</p>
+        <h2>What OIP asserts, and what it declines to assert.</h2>
+      </div>
+      <QualityList qualities={solutionQualities('oip')} />
+    </div>
+  </section>
+
+  <UsageCases cases={useCasesForSolution('oip')} title="IT decision and review use cases" />
+</BaseLayout>

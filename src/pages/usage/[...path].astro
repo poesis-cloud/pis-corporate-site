@@ -1,0 +1,12 @@
+---
+/** The former addresses of the use cases, under /knowledge/use-cases/ since 29 November 2026 (src/data/addresses.ts). */
+import Forward from '../../components/Forward.astro';
+import { useCases } from '../../data/usage.ts';
+import { currentPath } from '../../data/addresses.ts';
+
+export function getStaticPaths() {
+  return [undefined, ...useCases.map((useCase) => useCase.slug)].map((path) => ({ params: { path }, props: { target: currentPath(`/usage${path ? `/${path}` : ''}`)! } }));
+}
+const { target } = Astro.props as { target: string };
+---
+<Forward target={target} />

@@ -1,25 +1,43 @@
 ---
+/**
+ * An article of Insights (Clément Cazaud, 29 November 2026: Insights, a site of articles, coherent with the rest).
+ *
+ * What a reader of an article needs, in the order they need it: what it is (its kind, its title, its summary), who
+ * wrote it, when, and how long it takes; the reader's note on delivery status; the text, kept as written, with its
+ * sections beside it on a wide screen, as the documentation has them; then who wrote it, the premises it applies or
+ * the articles that apply it, the newer and the older article, and the way back to every article.
+ */
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
 import RoadmapNote from '../../components/RoadmapNote.astro';
-import { getCollection, render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
 import { getAuthor } from '../../data/authors';
+import { appliedIn, articleHref, buildsOn, datedLong, insightsPath, minutesToRead } from '../../data/insights.ts';
+import '../../styles/insights.css';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('insights');
-  return posts.map((post) => ({
+  const posts = (await getCollection('insights')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.data.title.localeCompare(b.data.title));
+  const summary = (post: (typeof posts)[number]) => ({ slug: post.id.replace(/\.md$/, ''), title: post.data.title });
+  return posts.map((post, index) => ({
     params: { slug: post.id.replace(/\.md$/, '') },
-    props: { post },
+    props: { post, newer: index > 0 ? summary(posts[index - 1]) : undefined, older: index < posts.length - 1 ? summary(posts[index + 1]) : undefined, titles: Object.fromEntries(posts.map((entry) => [summary(entry).slug, entry.data.title])) },
   }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, newer, older, titles } = Astro.props;
+const { Content, headings } = await render(post);
+const slug = post.id.replace(/\.md$/, '');
 const author = getAuthor(post.data.author);
+const minutes = minutesToRead(post.body ?? '');
+const premise = post.data.tags.includes('Premise');
+const sections = headings.filter((heading) => heading.depth === 2);
+const related = (premise ? appliedIn[slug] ?? [] : buildsOn(slug)).filter((entry) => titles[entry]);
 ---
 <BaseLayout
   title={post.data.title}
   description={post.data.summary}
+  editSource={post.filePath}
   pageType={post.data.category}
   article={{
     publishedTime: post.data.date.toISOString(),
@@ -27,19 +45,52 @@ const author = getAuthor(post.data.author);
     authorUrl: author.linkedin,
   }}
 >
-  <article class="article">
-    <div class="container narrow">
-      <p class="eyebrow"><a href={`/insights/${post.data.category.toLowerCase()}/`}>{post.data.category} · Insights</a></p>
-      {post.data.tags.includes('Premise') && <span class="tag tag--value">Premise</span>}
+  <article class="ins-article">
+    <header class="ins-article__head container">
+      <p class="eyebrow">{post.data.category}{premise && ' · Premise'}</p>
       <h1>{post.data.title}</h1>
-      <p class="lead">{post.data.summary}</p>
-      <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
-      <AuthorCard authorId={post.data.author} />
-      <RoadmapNote />
-      <div class="article-body">
-        <Content />
+      <p class="ins-article__lead">{post.data.summary}</p>
+      <div class="ins-byline">
+        <img class="ins-byline__avatar" src={author.avatar} alt="" width="40" height="40" loading="lazy" />
+        <p class="ins-meta"><span class="ins-byline__name">{author.name}</span>{' '}<time datetime={post.data.date.toISOString().slice(0, 10)}>{datedLong(post.data.date)}</time>{' '}<span>{minutes} min read</span></p>
       </div>
-      <p style="margin-top:2.5rem"><a href="/insights/research">&larr; All insights</a></p>
+    </header>
+
+    <div class:list={['ins-article__layout', 'container', sections.length >= 3 && 'has-toc']}>
+      <div class="ins-article__main">
+        <RoadmapNote />
+        <div class="article-body ins-prose">
+          <Content />
+        </div>
+      </div>
+      {sections.length >= 3 && (
+        <nav class="ins-toc" aria-label="On this page">
+          <p class="ins-toc__title">On this page</p>
+          <ol>
+            {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+          </ol>
+        </nav>
+      )}
     </div>
+
+    <footer class="ins-article__foot container">
+      <section class="ins-author" aria-label="About the author">
+        <p class="eyebrow">Written by</p>
+        <AuthorCard authorId={post.data.author} />
+      </section>
+      {related.length > 0 && (
+        <section class="ins-related" aria-labelledby="ins-related-title">
+          <h2 id="ins-related-title">{premise ? 'Where this premise applies' : 'The premises it applies'}</h2>
+          <ul>
+            {related.map((entry) => <li><a href={articleHref(entry)}>{titles[entry]}</a></li>)}
+          </ul>
+        </section>
+      )}
+      <nav class="ins-pager" aria-label="More articles">
+        {newer ? <a class="ins-pager__link" href={articleHref(newer.slug)} rel="prev"><span><Icon name="arrow-up" size={14} /> Newer</span><strong>{newer.title}</strong></a> : <span />}
+        {older && <a class="ins-pager__link ins-pager__link--older" href={articleHref(older.slug)} rel="next"><span>Older <Icon name="arrow-down" size={14} /></span><strong>{older.title}</strong></a>}
+      </nav>
+      <p class="ins-back"><a href={insightsPath}>All insights <Icon name="arrow-right" size={16} /></a></p>
+    </footer>
   </article>
 </BaseLayout>

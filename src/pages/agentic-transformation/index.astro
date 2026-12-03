@@ -1,0 +1,113 @@
+---
+/**
+ * Agentic transformation — what Poesis sells: its offers at each stage of an agentic transformation, a page built to
+ * convert.
+ *
+ * Clément Cazaud, 2 December 2026, the evening: the documentation tells the transformation, whoever leads it, its stages,
+ * its lifecycle, and where each situation enters it (src/content/docs/saf/agentic-transformation.md, src/data/situations.ts); this page is the overview
+ * of the offers of Poesis, Design, Pilot, Scaling and Support, each with a page of its own
+ * under it (src/components/OfferPage.astro, src/pages/agentic-transformation/pilot.astro). No word of community support
+ * here, nor on the pages of the offers (the same day: "we stay focused on our service offer, our revenue, to convert"),
+ * no timeline beside it, and no organizational intelligence after the loop (the same day: it will come back as the
+ * semantic harness of SIE).
+ *
+ * Until then it was the page of the transformation as such, its two dimensions and the way of the community at each
+ * stage, for a few hours; the page of Poesis services, at /services/, for a day; and the page of one offer, Agentic
+ * Transformation, until 2 December 2026.
+ *
+ * Clément Cazaud, 3 December 2026: "very verbose hero": one line under its title, and the calls of the home page, the
+ * section below, then the main one, Book a discovery call (it was "Start a pilot", with "See the offers" and a note on
+ * the terms); its aims, three where the home page has eight classes of concerns, give way to those concerns, the same
+ * deck; its offers drawn as the cards of the site are; and nothing after them: the method, why Poesis, the loop and the
+ * closing call are gone. The same day, its concerns went too ("remove the concerns section from the transformation
+ * service page"): the hero leads to the offers, the section below. Later that day, as every page of the service, its
+ * offers, its contact, which books the Discovery, and its questions last ("add the FAQ section to every service page;
+ * in all service pages, the following section types: the offer, the contact").
+ *
+ * What the page may not do: state a price, a duration or a result, present an offer as a standard package, or show a
+ * client the site cannot name. Every statement about SAF is one its documentation supports; the links go there.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactSection from '../../components/ContactSection.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import { faqLd, transformationFaq } from '../../data/faq.ts';
+import { discoveryNextSteps, serviceName, serviceOrder, services, stages } from '../../data/services.ts';
+import { servicePage } from '../../data/site-navigation.ts';
+import { safFullName } from '../../data/saf.ts';
+
+const title = 'Agentic Transformation by Poesis: discovery, design, pilot, scale, support';
+const description = 'Agentic Transformation by Poesis: its Discovery, from a first call to a proposal, then its Design, Pilot, Scaling and Support, through each stage of your agentic transformation.';
+/** When each offer comes in the transformation: from the first call, before the pilot, on one scope, scope after scope,
+ * while it runs. */
+const when = (key: (typeof serviceOrder)[number]) => (key === 'discovery' ? 'From the first call, before any engagement' : key === 'support' ? 'While it runs' : stages.find((stage) => stage.key === services[key].covers[0])!.when);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  pageType="Service"
+  breadcrumbs={[{ label: servicePage.label }]}
+  jsonLd={[
+    {
+      '@type': 'Service',
+      name: serviceName,
+      serviceType: 'Agentic transformation consulting',
+      description,
+      url: `https://poesis.cloud${servicePage.href}`,
+      provider: { '@type': 'Organization', name: 'Poesis', url: 'https://poesis.cloud/' },
+      audience: { '@type': 'BusinessAudience', name: 'Organizations and the people leading their transformation' },
+    },
+    faqLd(transformationFaq),
+  ]}
+>
+  <section id="offer" class="intro" aria-labelledby="offer-title">
+    <div class="container">
+      {/* The name of the page in the trail, after "The" (Clément Cazaud, 2 December 2026). */}
+      <p class="eyebrow">The {servicePage.label}</p>
+      <h1 id="offer-title">{title}.</h1>
+      <p class="intro__lead">Poesis architects take your organization through its agentic transformation with you, from a first call to support while it runs. Poesis created SAF, the open source {safFullName} the transformation runs on, and develops it in the open.</p>
+      {/* As on the home page: what the page shows under the hero, then the main call, on its right. */}
+      <div class="actions">
+        <a class="btn btn-ghost btn-lg" href="#offers" data-track="business_transformation_click" data-track-id="transformation-intro-offers">See the offers <Icon name="arrow-down" size={18} /></a>
+        <a class="btn btn-primary btn-lg" href="#contact" data-track="business_contact_intent" data-track-id="transformation-intro">{services.discovery.action.label}</a>
+      </div>
+    </div>
+  </section>
+
+  {/* The offers: the Discovery first, from the first call (2 December 2026, at the request of the CRO), then one for each
+      stage of the transformation and one while it runs, each with its page; the last section of the page. */}
+  <section class="band" id="offers" aria-labelledby="offers-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">The offers</p>
+        <h2 id="offers-title">A discovery first, then an offer for each stage of your transformation.</h2>
+      </div>
+      <ul class="offer-cards">
+        {serviceOrder.map((key) => (
+          <li class:list={['offer-card', { 'offer-card--entry': key === 'discovery' }]} data-offer={key}>
+            <p class="offer-card__stage">{when(key)}</p>
+            <h3 class="offer-card__name"><a href={services[key].href} data-track="business_transformation_click" data-track-id={`transformation-offer-${key}`}>{services[key].name}</a></h3>
+            <p class="offer-card__promise">{services[key].promise}</p>
+            <ul class="plain-list offer-card__gives">
+              {services[key].gives.slice(0, 3).map((item) => <li>{item}</li>)}
+            </ul>
+            {/* The Discovery is booked on this page, at its contact (3 December 2026); the other requests on their pages. */}
+            <p class="offer-card__actions"><a class:list={['btn btn-sm', key === 'discovery' ? 'btn-primary' : 'btn-ghost']} href={key === 'discovery' ? '#contact' : services[key].action.href} data-track="business_contact_intent" data-track-id={`transformation-offer-${key}-request`}>{services[key].action.label}</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ContactSection source="agentic-transformation" title="Book your discovery call." offer="discovery" steps={discoveryNextSteps} />
+
+  <section class="band" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">The FAQ</p>
+        <h2 id="faq-title">Questions about the agentic transformation by Poesis.</h2>
+      </div>
+      <Faq items={transformationFaq} />
+    </div>
+  </section>
+</BaseLayout>

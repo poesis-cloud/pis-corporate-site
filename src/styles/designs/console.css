@@ -1,0 +1,201 @@
+/* ============================================================================
+   Poesis — Console, a skin kept aside (src/styles/designs/, README "Designs").
+   Not imported by the site: Instrument is its design. To draw the site in it,
+   import this file in BaseLayout.astro in place of instrument.css and write
+   "console" as the design of the page.
+
+   The session as a console (compared with Instrument on 29 November 2026).
+   Titles and labels in the mono of the site, a prompt before the name of a
+   section, what is current marked at its left edge, no corner rounded. Its
+   typefaces are the site's own (JetBrains Mono, Inter): nothing to import.
+   ========================================================================== */
+
+@import "./compact.css";
+
+:root[data-design="console"] {
+  --font-display: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow: none;
+  --shadow-glow: none;
+  --line: rgba(255, 255, 255, .11);
+  --line-strong: rgba(255, 255, 255, .22);
+  --surface: #090d15;
+  --surface-2: #0d121c;
+  --card-bg: #080b13;
+  --card-bg-hover: #0c121f;
+  --card-border: var(--line-strong);
+  --card-border-hover: var(--accent);
+  --grid-line: rgba(255, 255, 255, .024);
+}
+
+/* No corner is rounded. Portraits keep their round. */
+:root[data-design="console"] *:not(.author-avatar, .ins-byline__avatar),
+:root[data-design="console"] *::before,
+:root[data-design="console"] *::after {
+  border-radius: 0 !important;
+}
+
+/* Nothing floats: what is current is marked at its left edge (below). A field keeps its halo of focus. */
+:root[data-design="console"] *:not(:focus-visible, :focus, .deck__face, .ins-feature, .kc-entry, .ins-thesis, .ins-pager__link) {
+  box-shadow: none !important;
+}
+
+:root[data-design="console"] .site-header {
+  background: #070a12;
+  backdrop-filter: none;
+  border-bottom-color: var(--line-strong);
+}
+
+:root[data-design="console"] .band {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-design="console"] .band--raised {
+  background: rgba(13, 18, 28, .72);
+}
+
+/* Type: the mono of the site for what is stated and what is labelled, from the title of a page to the name of a
+   card; the sans for what is explained. A mono is wide: its titles are set closer and a size down. */
+:root[data-design="console"] :is(h1, h2, h3, h4, .faq summary) {
+  font-family: var(--font-display);
+  letter-spacing: -.04em;
+}
+
+:root[data-design="console"] :is(h1, h2) {
+  font-weight: 700;
+}
+
+:root[data-design="console"] :is(h3, h4, .faq summary) {
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+:where(:root[data-design="console"]) h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.6rem);
+  line-height: 1.12;
+}
+
+:where(:root[data-design="console"]) h2 {
+  font-size: clamp(1.3rem, 1.15rem + .8vw, 1.7rem);
+  line-height: 1.18;
+}
+
+:where(:root[data-design="console"]) h3 {
+  font-size: 1.05rem;
+}
+
+:root[data-design="console"] .masthead h1 {
+  letter-spacing: -.045em;
+}
+
+:root[data-design="console"] .masthead__accent {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--accent);
+}
+
+/* The title of the home page ends on the cursor of the session, held to its last word; it does not blink. */
+:root[data-design="console"] .masthead h1::after {
+  content: "\2060\258C";
+  content: "\2060\258C" / "";
+  margin-left: .1em;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* A label: as written, in the mono, after the prompt of the session. */
+:root[data-design="console"] .eyebrow,
+:root[data-design="console"] .band-head p.eyebrow {
+  gap: .5rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: var(--accent-ink);
+}
+
+:root[data-design="console"] .eyebrow::before {
+  content: ">";
+  content: ">" / "";
+  width: auto;
+  height: auto;
+  background: none;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* The menu and the buttons are written in the mono, a size down. */
+:root[data-design="console"] .nav-links a {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: -.01em;
+}
+
+:root[data-design="console"] .btn {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+:root[data-design="console"] .btn-primary {
+  background: var(--accent);
+  color: #04141a;
+}
+
+:root[data-design="console"] .btn-primary:hover {
+  background: var(--accent-2);
+  filter: none;
+}
+
+:root[data-design="console"] .btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+:root[data-design="console"] .btn-ghost:hover {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent-ink);
+}
+
+/* Panels: a hairline around a solid ground. What is current (the card on the table, the latest article) carries the
+   colour of the site at its left edge, as the current line of an editor; what is pointed takes it. */
+:root[data-design="console"] :is(.kc-entry, .path5, .component, .ins-feature, .ins-thesis, .ins-pager__link, .think-therapy__grid > li, .deck__face, .card) {
+  border: 1px solid var(--line-strong);
+  background: var(--card-bg);
+}
+
+:root[data-design="console"] :is(.deck__face, .ins-feature),
+:root[data-design="console"] :is(.kc-entry, .ins-thesis, .ins-pager__link):hover {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+:root[data-design="console"] :is(.kc-entry, .ins-thesis, .ins-pager__link):hover {
+  background: var(--card-bg-hover);
+}
+
+:root[data-design="console"] :is(.deck__card, .deck__proxy) {
+  border-color: var(--line-strong);
+  background: var(--card-bg);
+}
+
+:root[data-design="console"] .deck__card:hover {
+  border-color: var(--suit);
+  background: var(--card-bg-hover);
+}
+
+:root[data-design="console"] .masthead__phase {
+  border-color: var(--line-strong);
+  background: transparent;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+}

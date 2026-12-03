@@ -1,0 +1,45 @@
+---
+/**
+ * Design — the offer of Poesis before a pilot, as the situation needs: mapping how the organization really works with
+ * its people, and writing it down as it is, imperfect or not (Clément Cazaud, 1 December 2026: nothing is fixed first).
+ * Recommended in situation C, light in situation B, not needed in situation A. A page of its own since 2 December 2026
+ * (src/components/OfferPage.astro).
+ */
+import OfferPage from '../../components/OfferPage.astro';
+import { methodSteps } from '../../data/method.ts';
+import { designFaq } from '../../data/faq.ts';
+
+/** The first step of the method of SAF, at each scope (src/data/method.ts). */
+const design = methodSteps[0];
+---
+<OfferPage
+  offer="design"
+  title="Design: your organization, mapped and written down with your people"
+  description="Design, by Poesis: Poesis architects map how your organization really works with your people, and write it down as it is, the definition its agentic organization is built from."
+  lead="Before a pilot, as your situation needs: the definition your agentic organization is built from."
+  offerTitle="Map one scope with your people, and write it down as it is."
+  ask="Ask for the design of your organization."
+  faq={designFaq}
+  faqTitle="Questions about a design."
+>
+  <Fragment slot="offer-lead">
+    <p>{design.what}</p>
+    <p>Poesis architects specialize in it: mapping how an organization really works, analysing its operational processes, then turning them into an agentic organization with the tools of SAF, which they know from the inside.</p>
+  </Fragment>
+  <Fragment slot="offer">
+    <dl class="spec">
+      <div>
+        <dt>Who does it</dt>
+        <dd>{design.who}</dd>
+      </div>
+      <div>
+        <dt>What you have at the end</dt>
+        <dd>{design.result}</dd>
+      </div>
+      <div>
+        <dt>Your decision</dt>
+        <dd>{design.decision}</dd>
+      </div>
+    </dl>
+  </Fragment>
+</OfferPage>

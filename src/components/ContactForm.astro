@@ -1,0 +1,146 @@
+---
+/**
+ * ContactForm — the one way a prospect reaches Poesis from the site.
+ *
+ * Reused on the Contact page and at the end of the commercial pages. Its
+ * transport is decided at build time (see `contact` in src/data/site.ts):
+ * with a receiving endpoint it posts the request, says where it goes and
+ * confirms only what the endpoint confirmed; without one its one button says
+ * what it does, and nothing is written under it (Clément Cazaud, 1 December
+ * 2026: "remove blabla"; "keep only the main CTA, and rename it: Send via my
+ * email app"). The topic comes first (the same day: "move the topic field
+ * first in the form").
+ *
+ * One instance per page: the field ids are fixed.
+ */
+import Icon from './Icon.astro';
+import { contact, contactEmail } from '../data/site.ts';
+import { contactFields, interestOptions, slotTimes } from '../scripts/contact-brief.ts';
+import { serviceOrder, services } from '../data/services.ts';
+
+interface Props {
+  /** Names the placement in the request and in the measurement events, e.g. `home` or `contact`. */
+  source: string;
+  /** The offer of Poesis the page sells (src/data/services.ts): the message starts with it, as a link's ?offer= does. */
+  offer?: string;
+}
+const { source, offer } = Astro.props;
+const limit = Object.fromEntries(contactFields.map((field) => [field.key, field.maxLength]));
+const posts = contact !== null;
+/**
+ * Arriving from an offer of Poesis services (?offer=…, 2 December 2026), the request starts with the offer, in words, for
+ * them to see and change (Clément Cazaud, 27 November 2026: no server, no database). The form carries the names it
+ * needs; only known keys become words. Until the paths became situations (the night of 2 December 2026), the guide of a
+ * path passed its letter and the visitor's domain (?path=…&domain=…); the page of a stage is every situation's.
+ */
+const context = JSON.stringify({
+  offers: Object.fromEntries(serviceOrder.map((key) => [key, services[key].inRequest])),
+});
+---
+<div class="contact-form">
+  <form
+    class="brief-form"
+    data-contact-form
+    data-endpoint={contact?.endpoint}
+    data-email={contactEmail}
+    data-source={source}
+    data-context={context}
+    data-offer={offer}
+    action={`mailto:${contactEmail}?subject=Message%20to%20Poesis`}
+    method="post"
+    enctype="text/plain"
+  >
+    <div>
+      <label for="brief-interest">Topic <span class="optional">(optional)</span></label>
+      <select id="brief-interest" name="Topic" data-key="interest">
+        <option value="">Choose one</option>
+        {interestOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+      </select>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <label for="brief-name">Name</label>
+        <input id="brief-name" name="Name" data-key="name" type="text" autocomplete="name" maxlength={limit.name} required aria-describedby="brief-name-error" />
+        <p class="field-error" id="brief-name-error" hidden>Enter your name.</p>
+      </div>
+      <div>
+        <label for="brief-email">Email</label>
+        <input id="brief-email" name="Email" data-key="email" type="email" autocomplete="email" inputmode="email" maxlength={limit.email} required aria-describedby="brief-email-error" />
+        <p class="field-error" id="brief-email-error" hidden>Enter an email address we can reply to, such as name@company.com.</p>
+      </div>
+    </div>
+
+    <div>
+      <label for="brief-company">Organization <span class="optional">(optional)</span></label>
+      <input id="brief-company" name="Organization" data-key="company" type="text" autocomplete="organization" maxlength={limit.company} />
+    </div>
+
+    {/* The Discovery asks for a date (the night of 2 December 2026): the visitor proposes one for the discovery call, in
+        their own time zone, and says whether a demo of SAF comes first; Poesis confirms it or proposes another. */}
+    {offer === 'discovery' && (
+      <fieldset class="brief-slot" data-slot>
+        <legend>Propose a date for the call <span class="optional">(optional)</span></legend>
+        <div class="field-row">
+          <div>
+            <label for="brief-slot-date">Date</label>
+            <input id="brief-slot-date" name="Date" data-slot-key="date" type="date" aria-describedby="brief-slot-date-error" />
+            <p class="field-error" id="brief-slot-date-error" hidden>Choose a weekday from tomorrow on.</p>
+          </div>
+          <div>
+            <label for="brief-slot-time">Time</label>
+            <select id="brief-slot-time" name="Time" data-slot-key="time" aria-describedby="brief-slot-time-error">
+              <option value="">Choose a time</option>
+              {slotTimes.map((time) => <option value={time}>{time}</option>)}
+            </select>
+            <p class="field-error" id="brief-slot-time-error" hidden>Choose a time for the date you proposed.</p>
+          </div>
+        </div>
+        <p class="brief-slot__zone" data-slot-zone>In your time zone.</p>
+        <div>
+          <label for="brief-slot-first">First</label>
+          <select id="brief-slot-first" name="First" data-slot-key="first">
+            <option value="">The discovery call</option>
+            <option value="demo">A demo of SAF, then the call</option>
+          </select>
+        </div>
+      </fieldset>
+    )}
+
+    <div>
+      <label for="brief-goal">How can we help?</label>
+      <textarea id="brief-goal" name="Message" data-key="goal" rows="5" maxlength={limit.goal} required aria-describedby="brief-goal-error"></textarea>
+      <p class="field-error" id="brief-goal-error" hidden>Write a few words about what brings you.</p>
+    </div>
+
+    <div class="actions">
+      {posts
+        ? <button class="btn btn-primary btn-lg" type="submit"><Icon name="message" /> Send my message</button>
+        : <button class="btn btn-primary btn-lg" type="submit"><Icon name="mail" /> Send via my email app</button>}
+    </div>
+
+    {/* Posting, the page receives what the visitor types and says where it goes. Without scripts the form can only use
+        its `mailto:` action, whatever the build: the wording follows what will really happen. */}
+    {posts && <p class="brief-form__note js-only">Your message goes to the Poesis team. We use these details only to answer you. See the <a href="/legal/privacy/">privacy policy</a>.</p>}
+    {posts && <noscript><p class="brief-form__note">Scripts are off in your browser: this form will prepare an email in your own mail app, addressed to <strong>{contactEmail}</strong>, for you to send. See the <a href="/legal/privacy/">privacy policy</a>.</p></noscript>}
+  </form>
+
+  <p class="brief-form__status" data-contact-status role="status" aria-live="polite"></p>
+  {/* The proposed date as a calendar file, offered once the request is made: a link to a mail app cannot attach it. */}
+  {offer === 'discovery' && <p class="brief-form__ics" data-slot-ics hidden><a class="btn btn-ghost" download="poesis-discovery-call.ics">Add the proposed date to your calendar (.ics)</a></p>}
+
+  {posts && (
+    <>
+      {/* Not tracked through `data-track`: once filled in, this link carries what the visitor typed. */}
+      <a class="btn btn-ghost" data-contact-fallback href={`mailto:${contactEmail}`} hidden><Icon name="mail" /> Send it by email instead</a>
+      <div class="brief-form__done" data-contact-done tabindex="-1" hidden>
+        <h3>Your message has reached Poesis.</h3>
+        <p>Thank you. We will reply to the address you gave. For anything urgent, write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+      </div>
+    </>
+  )}
+</div>
+
+<script>
+  import '../scripts/contact-form.ts';
+</script>

@@ -1,0 +1,148 @@
+---
+/**
+ * Insights — the articles of Poesis, a section of its own (Clément Cazaud, 29 November 2026: out of the Knowledge
+ * Catalog, an item of the menu after Knowledge, laid out as a site of articles, coherent with the rest).
+ *
+ * As the home of a site of articles: the latest first, at full width; then where to start, the thesis and its premises;
+ * then every article, the latest first, each with its date, its time to read and its summary. Each section has an eyebrow
+ * named as the sections of the home page are, "The …", then its title (Clément Cazaud, 1 December 2026: "be coherent
+ * with the home page"). The search of the bar of
+ * the trail and a filter narrow them (?q=, the same search on an article leads here); the feed follows them
+ * (/insights/feed.xml).
+ * The former page of the research notes, /insights/research, forwards here.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getAuthor } from '../../data/authors';
+import { thesisPath } from '../../data/knowledge.ts';
+import { articleHref, datedLong, datedShort, insightsLead, insightsTitle, minutesToRead, thesisTitle, type Article } from '../../data/insights.ts';
+import '../../styles/insights.css';
+
+const articles: Article[] = (await getCollection('insights'))
+  .map((post) => ({
+    slug: post.id.replace(/\.md$/, ''),
+    title: post.data.title,
+    summary: post.data.summary,
+    date: post.data.date,
+    premise: post.data.tags.includes('Premise'),
+    author: post.data.author,
+    minutes: minutesToRead(post.body ?? ''),
+  }))
+  .sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title));
+const [latest] = articles;
+const premises = articles.filter((article) => article.premise).sort((a, b) => a.date.getTime() - b.date.getTime());
+const description = 'The articles of Poesis, which created SAF: research notes on the premises behind it and what follows from them, the latest first.';
+---
+<BaseLayout title={insightsTitle} description={description} pageType="Insights">
+  <div class="ins">
+    <header class="ins-head container">
+      <h1>{insightsTitle}</h1>
+      <p class="ins-head__lead">{insightsLead}</p>
+      <form class="ins-query" id="ins-query" role="search" aria-label="Search the insights" action="/insights/" method="get">
+        <fieldset class="ins-filter">
+          <legend class="sr-only">Which articles</legend>
+          <input type="radio" name="kind" id="ins-kind-all" value="" checked /><label for="ins-kind-all">All articles</label>
+          <input type="radio" name="kind" id="ins-kind-premises" value="premises" /><label for="ins-kind-premises">Premises</label>
+        </fieldset>
+        <a class="ins-feed" href="/insights/feed.xml" title="Follow the insights in a feed reader"><Icon name="rss" size={16} /> Feed</a>
+      </form>
+    </header>
+
+    {latest && (
+      <section class="container ins-latest" data-ins-browse aria-labelledby="ins-latest-title">
+        <p class="eyebrow">The latest</p>
+        <article class="ins-feature">
+          <p class="ins-meta"><time datetime={latest.date.toISOString().slice(0, 10)}>{datedLong(latest.date)}</time>{' '}<span>{latest.minutes} min read</span>{' '}<span>{getAuthor(latest.author).name}</span>{' '}{latest.premise && <span class="ins-flag">Premise</span>}</p>
+          <h2 id="ins-latest-title"><a href={articleHref(latest.slug)}>{latest.title}</a></h2>
+          <p class="ins-feature__summary">{latest.summary}</p>
+          <p class="ins-feature__more"><a href={articleHref(latest.slug)} tabindex="-1" aria-hidden="true">Read the article <Icon name="arrow-right" size={16} /></a></p>
+        </article>
+      </section>
+    )}
+
+    <section class="container ins-start" data-ins-browse aria-labelledby="ins-start-title">
+      <p class="eyebrow">The argument</p>
+      <h2 id="ins-start-title">Start with the thesis, then its premises.</h2>
+      <div class="ins-start__grid">
+        <article class="ins-thesis">
+          <p class="ins-meta"><span>The thesis</span></p>
+          <h3><a href={thesisPath}>{thesisTitle}</a></h3>
+          <p>The research argument behind Poesis, step by step: each research note with what it establishes.</p>
+          <p class="ins-thesis__more" aria-hidden="true">Read the thesis <Icon name="arrow-right" size={16} /></p>
+        </article>
+        <ol class="ins-premises" aria-label="The premises">
+          {premises.map((article) => (
+            <li><a href={articleHref(article.slug)}><strong>{article.title}</strong><span>{article.minutes} min read</span></a></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="container ins-all" aria-labelledby="ins-all-title">
+      <p class="eyebrow">The articles</p>
+      <div class="ins-all__head">
+        <h2 id="ins-all-title">Every research note, the latest first.</h2>
+        <p class="ins-count" id="ins-count" aria-live="polite">{articles.length} articles</p>
+      </div>
+      <ol class="ins-list" id="ins-list">
+        {articles.map((article) => (
+          <li class="ins-item" data-ins-item data-premise={article.premise ? '' : undefined}>
+            <p class="ins-meta"><time datetime={article.date.toISOString().slice(0, 10)}>{datedShort(article.date)}</time>{' '}<span>{article.minutes} min read</span>{' '}{article.premise && <span class="ins-flag">Premise</span>}</p>
+            <h3 class="ins-item__title"><a href={articleHref(article.slug)}>{article.title}</a></h3>
+            <p class="ins-item__summary">{article.summary}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="ins-empty" id="ins-empty" hidden>No article matches. <button type="button" class="ins-clear" data-ins-clear>Show every article</button></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  /* Narrow the articles by words (in their title and summary) and by kind; the address keeps both (?q=, ?kind=). */
+  const form = document.querySelector<HTMLFormElement>('#ins-query');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-ins-item]')];
+  const browse = [...document.querySelectorAll<HTMLElement>('[data-ins-browse]')];
+  const count = document.querySelector<HTMLElement>('#ins-count');
+  const empty = document.querySelector<HTMLElement>('#ins-empty');
+  const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  if (form && count && empty) {
+    // The words are typed in the bar of the trail, in a field that belongs to this form (KnowledgeTrail.astro).
+    const input = document.querySelector<HTMLInputElement>('.kb-trail__search input[name="q"]')!;
+    const texts = items.map((item) => normalize(item.textContent ?? ''));
+    const apply = (push: boolean) => {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      const kind = form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value ?? '';
+      let shown = 0;
+      items.forEach((item, index) => {
+        const match = terms.every((term) => texts[index].includes(term)) && (kind !== 'premises' || item.hasAttribute('data-premise'));
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      const narrowed = terms.length > 0 || kind !== '';
+      for (const block of browse) block.hidden = narrowed;
+      count.textContent = narrowed ? `${shown} of ${items.length} articles` : `${items.length} articles`;
+      empty.hidden = shown > 0;
+      if (push) {
+        const url = new URL(location.href);
+        url.search = '';
+        if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+        if (kind) url.searchParams.set('kind', kind);
+        history.replaceState(null, '', url);
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') ?? '';
+    if (params.get('kind') === 'premises') form.querySelector<HTMLInputElement>('#ins-kind-premises')!.checked = true;
+    form.addEventListener('input', () => apply(true));
+    input.addEventListener('input', () => apply(true));
+    form.addEventListener('submit', (event) => { event.preventDefault(); apply(true); });
+    document.querySelector('[data-ins-clear]')?.addEventListener('click', () => {
+      input.value = '';
+      form.querySelector<HTMLInputElement>('#ins-kind-all')!.checked = true;
+      apply(true);
+    });
+    apply(false);
+  }
+</script>

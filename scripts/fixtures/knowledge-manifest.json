@@ -1,0 +1,85 @@
+{
+  "base": "ca4aca606727b770b39a16d978359375a7780878",
+  "files": {
+    "src/content/insights/agentic-ai-governance-that-executes.md": "d770b86ac7f96763b2e2bac8ab56bc972a08a4bf5f689bd01f8a19dc25dac418",
+    "src/content/insights/agentic-safe.md": "26cff2f172e4b5af3a964e4139027f97f4fe1aa5f4c6a07553aa8bb5544fdfd6",
+    "src/content/insights/as-probabilistic-as-human-intelligence.md": "e52f642a52c4141b083ec8ed192d3f92a8f29d9576cef66c19c98ca277cbb066",
+    "src/content/insights/continuous-regulatory-compliance.md": "922632f0e9b95f99c0db0624221750a7dc162da5063eb49f59687be12e94814d",
+    "src/content/insights/definition-versus-description.md": "10c14d12275d53212f785aaeeb097c2e23ee88af947abaf3494690a019d2c36b",
+    "src/content/insights/digital-twin-of-an-organization.md": "aa31e94bb9e8f1e3a85c9948b58fd7e3f1b379479767532ce7d583498db122fa",
+    "src/content/insights/governance-owns-the-concerns.md": "1fc5b25607904bbc05c2f82e28a3363806e488f9243d57f669e45e20ab8a48d3",
+    "src/content/insights/governed-context-versus-retrieval.md": "97aea3bbcc8dbee2ecf8468051c97696612f2bd06306140dffa2ae06de685cec",
+    "src/content/insights/governed-synthetic-autopoiesis.md": "f79a8807fcf976949e159f35658fd3c219289db9cfcdf52ddcd9702cb7e3538a",
+    "src/content/insights/poesis-stack-as-research-system.md": "30815e7069b612fad5f5099d09e6b1f59bccd9570b43fdcfb9e45fa944de5311",
+    "src/content/insights/spec-driven-development-without-spec-drift.md": "bb937f0e89dea0264082705aae9f064fde532b0d0c615946451df9756b762a31",
+    "src/content/insights/standardizing-the-think-layer.md": "fd0598b92e213f625778c19b6a5598e296cb860d2e2344345ccda40ea64a81bd",
+    "src/content/insights/the-autonomous-enterprise.md": "ece67d3950be0402a46c89c00f3fb810aa320e36e0abfa717e6ff5ae2550c58e",
+    "src/content/insights/the-generative-inversion.md": "40037ec773f5c28d670db9be34156c21626e87985401716341fcd521d52b78ff",
+    "src/content/insights/the-think-bottleneck.md": "660ed321d2ac491c7895b6f78ac0a67e79d614c2a9435686b2468681ead58a31",
+    "src/content/insights/the-governed-world-model.md": "a37c0ba67f543ccc0cbcea3c406cc0a526d43fa5da5e0568582030b779e8a84e",
+    "src/content/insights/what-is-an-agentic-harness.md": "e422f6d40b24342349c7179962ba39b3ca68f697673447ad98b4a05fccdb800c",
+    "src/content/insights/why-poesis-matters-for-language-models.md": "dc7a662f1946908e8f32ad2b78d7ad4f8371845f6fe333e2eccbc6c49b778de8",
+    "src/data/alternatives.ts": "5858077afd75e562ccfab3128af26e3be9cba0eae6fafd938e495c8e6f977e26",
+    "src/data/authors.ts": "d3cf1865c4ac1f5f194831e6f2b4ed7e06cbb5316794e02c9e392e1bc2a4af8f",
+    "src/data/catalog-card.ts": "151b39fb60daeb408e9de0692df11436bdad2f31b1b13d443767c3fe75e54cbb",
+    "src/data/catalog-query.ts": "dfc667c44b12af9a24da9a36a990b3a83457f9a810173d9baf0242f7e4c3c38a",
+    "src/data/catalog.ts": "8130b32af9d4ad8c1c057034d9bfc7eb858d691c739fc91bdedbcf51c38562a9",
+    "src/data/catalog/poesis-platform.json": "e9d7a06d39a3381c7a08fdc3a913f59fb0b5f7c6efb85344e1826fddc8cf8625",
+    "src/data/catalog/poesis-usage.json": "06ad12c95e3123e32b08b0028431b40d3c0636e8309d55f4a959a09aa087a2ab",
+    "src/data/catalog/schemas/poesis-platform.schema.json": "35db805c563c0fe33f0cba25cc9aa2e8f2075b583e450f5ea1f77e446ede7826",
+    "src/data/catalog/schemas/poesis-usage.schema.json": "4e4f843f212159ce84cb054274f3591cfb0781ecb80cf51933d14bcac544b07e",
+    "src/data/domains.ts": "6875f572ffd22a88ac6e252eb29d942c70d3b44ff0ee45f58df387b784b9e6c9",
+    "src/data/pains.ts": "1333689594e5ee25662f4b76e78f2657c553282781945995fa5ede41fd966407",
+    "src/data/profiles.ts": "d5657474d58bee813756eb6e1744a1bc618e103e6035e80c2a51922d00620a38",
+    "src/data/qualities.ts": "5cc86f8f0808ee20d376385cec1598badc5cfbad18c198190245e0bc43e1dce8",
+    "src/data/usage-actors.ts": "82654694fdc6c66f7e0e170b5d9596193516924bbcbbb527525a790ae7452b34",
+    "src/data/usage-pains.ts": "6e5461744454ffd9d3b0ba6234dd72a7eb07f62e13fee587398a9dfba8d8205f",
+    "src/data/usage-values.ts": "afa2da9e23f46add6ea2b9a9ac62866d3e7e103aad23fb16023d139fab69e2f2"
+  },
+  "revisions": [
+    {
+      "date": "2026-11-27",
+      "why": "A SAF product dropped by Poesis (Clément Cazaud), with the capability, values and use cases only it carried; their pages lead to /solutions/saf/.",
+      "files": [
+        "src/data/catalog/poesis-platform.json",
+        "src/data/catalog/poesis-usage.json"
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "why": "Knowledge as a catalog of resources (Clément Cazaud): the roadmap of each product becomes a resource, so the card model gains the Roadmap type; the words and the THINK/BUILD/RUN diagrams of the platform overview become a research note of their own, The THINK bottleneck. The same day the services are deleted, their records and their pages, with the earlier pilot brief builder (Clément Cazaud): the card model loses the Service type, and the service records, their schema and the data of the builder leave the corpus. Later the same day the views of each type fold into the Knowledge Catalog (Clément Cazaud): the links of the catalog lead to the catalog narrowed to a type or to the relations of a resource, an actor type and a pain point to a page of their own, and a roadmap to the page of its product. Then every resource of Knowledge moved under /knowledge/, a product under its solution (Clément Cazaud): the links the catalog modules derive follow, and only them.",
+      "files": [
+        "src/data/catalog-card.ts",
+        "src/content/insights/the-think-bottleneck.md",
+        "src/data/catalog.ts",
+        "src/data/catalog-query.ts"
+      ],
+      "removed": [
+        "src/data/catalog/poesis-services.json",
+        "src/data/catalog/schemas/poesis-services.schema.json",
+        "src/data/pilot-catalog.ts",
+        "src/data/pilot.ts"
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "why": "The titles of the founders, just CEO, CRO and CTO (Clément Cazaud), the same as on the About page; Brahim Ben Helal's LinkedIn link leads to his profile, no longer to the company page.",
+      "files": [
+        "src/data/authors.ts"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "why": "The products of SAF aligned with its documentation (Clément Cazaud: \"align the SAF products of the Knowledge catalog with the docs\"): the Agentic Workspace is no longer a product, its set-up and its artifacts pipeline are the organization manager’s, at Contextualize, and its former page leads to the SAF Agentic Organization Manager, a new product, planned, with a feature for each phase, build, integrate and run, served by the use cases they take part in, and a use case for the run, Improve an organization from what its runs show; the use cases that work today keep their support, under a new capability of SAF, Build, integrate and run an organization, part of Bounded generative delivery; the values and use cases the workspace carried lead to the manager or to the harness; the harness is named SAF Agentic Harness, as the documentation and the home page name it.",
+      "files": [
+        "src/data/catalog/poesis-platform.json",
+        "src/data/catalog/poesis-usage.json"
+      ]
+    }
+  ],
+  "rerouted": [
+    "src/data/poesis-platform.ts",
+    "src/data/site-navigation.ts",
+    "src/data/usage.ts"
+  ]
+}

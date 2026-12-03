@@ -2,11 +2,18 @@
 /**
  * Site-wide icon set.
  * - UI icons: 24×24 outline (stroke) glyphs
- * - Brand icons: filled official marks (github, azure, linkedin)
+ * - Brand icons: filled official marks; those of the channels where Poesis publishes (GitHub,
+ *   LinkedIn, YouTube) are symbols of /icons.svg, the others (Azure) are drawn here
  */
+import { brandIconHref, brandIcons, type BrandIcon } from '../data/brand-icons.ts';
+import { statusIcons } from '../data/status-icons.ts';
+
 export interface Props {
   name:
+    | 'agent'
     | 'alert'
+    | 'arrow-down'
+    | 'arrow-up'
     | 'arrow-right'
     | 'azure'
     | 'bolt'
@@ -14,31 +21,49 @@ export interface Props {
     | 'briefcase'
     | 'check-badge'
     | 'clock'
+    | 'coins'
     | 'compass'
     | 'copy'
+    | 'cpu'
+    | 'database'
     | 'download'
     | 'docs'
     | 'external'
+    | 'eye'
+    | 'flag'
+    | 'map-pin'
     | 'github'
     | 'grid'
     | 'handshake'
+    | 'landmark'
     | 'layers'
     | 'lightbulb'
     | 'linkedin'
     | 'list'
+    | 'lock'
     | 'mail'
     | 'marketplace'
     | 'message'
+    | 'network'
+    | 'org-agents'
+    | 'pencil'
     | 'play'
     | 'repos'
+    | 'rosette'
+    | 'rss'
+    | 'scale'
     | 'search'
     | 'shield'
+    | 'shield-lock'
+    | 'shield-check'
     | 'spark'
+    | 'star'
     | 'store'
     | 'target'
     | 'trending-up'
     | 'user-plus'
-    | 'users';
+    | 'users'
+    | 'youtube';
   size?: number;
 }
 
@@ -51,6 +76,37 @@ type IconDef =
 const icons: Record<string, IconDef> = {
   copy: { kind: 'stroke', paths: ['M9 9h11v11H9z', 'M5 15H3V3h12v2'] },
   download: { kind: 'stroke', paths: ['M12 3v12', 'm7 10 5 5 5-5', 'M4 16v5h16v-5'] },
+  /** An engine: the harness, the deterministic CLI under the agents. */
+  cpu: { kind: 'stroke', paths: ['M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M9 9h6v6H9z', 'M9 2v2', 'M15 2v2', 'M9 20v2', 'M15 20v2', 'M2 9h2', 'M2 15h2', 'M20 9h2', 'M20 15h2'] },
+  /** A store: the workspace, the shared memory. */
+  database: { kind: 'stroke', paths: ['M3 5a9 3 0 1 0 18 0a9 3 0 1 0-18 0', 'M3 5v14a9 3 0 0 0 18 0V5', 'M3 12a9 3 0 0 0 18 0'] },
+  /** A star: a repository starred on GitHub. */
+  star: { kind: 'stroke', paths: ['m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z'] },
+  /** The outcomes of the home page, one icon each (Clément Cazaud, 28 November 2026): coins for cost
+   * efficiency, a rosette for quality, a shield with a keyhole for security, an eye for supervision,
+   * scales for regulation, an institution for governance, a flag for sovereignty. */
+  coins: { kind: 'stroke', paths: ['M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0z', 'M18.09 10.37A6 6 0 1 1 10.34 18', 'M7 6h1v4', 'm16.71 13.88.7.71-2.82 2.82'] },
+  rosette: { kind: 'stroke', paths: ['M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z', 'm9 12 2 2 4-4'] },
+  'shield-lock': { kind: 'stroke', paths: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M13.5 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z', 'M12 12v3'] },
+  eye: { kind: 'stroke', paths: ['M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'] },
+  scale: { kind: 'stroke', paths: ['m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z', 'm2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z', 'M7 21h10', 'M12 3v18', 'M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'] },
+  landmark: { kind: 'stroke', paths: ['M3 22h18', 'M6 18v-7', 'M10 18v-7', 'M14 18v-7', 'M18 18v-7', 'M12 2 20 7H4z'] },
+  flag: { kind: 'stroke', paths: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'] },
+  /* Where a situation starts, as a pin marks it on a map (Clément Cazaud, 2 December 2026: a flag marks a finish). */
+  'map-pin': { kind: 'stroke', paths: ['M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0z', 'M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'] },
+  /** A pencil: edit a page. */
+  pencil: { kind: 'stroke', paths: ['M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z', 'm15 5 4 4'] },
+  /** A lock: sovereignty, what stays yours. */
+  lock: { kind: 'stroke', paths: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4'] },
+  /** An organization chart: an organization of agents. */
+  network: { kind: 'stroke', paths: ['M9 2h6v6H9z', 'M2 16h6v6H2z', 'M16 16h6v6h-6z', 'M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3', 'M12 12V8'] },
+  /** An agent, as the hero draws one: its head, its eyes and its antenna. */
+  agent: { kind: 'stroke', paths: ['M12 3.5v2.5', 'M8.5 6h7a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 13.5v-4A3.5 3.5 0 0 1 8.5 6z', 'M9.5 11v1.5', 'M14.5 11v1.5', 'M3 10.5v3', 'M21 10.5v3'] },
+  /** An organization of agents: its chart, each place an agent's head as the hero draws one (the SAF Agentic
+   *  Organization, Clément Cazaud, 1 December 2026: "find more adequate icons"). */
+  'org-agents': { kind: 'stroke', paths: ['M9 2h6a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M10.5 4.5v1', 'M13.5 4.5v1', 'M3 15h4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z', 'M17 15h4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z', 'M4 18v1', 'M6 18v1', 'M18 18v1', 'M20 18v1', 'M12 8v3', 'M5 15v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2'] },
+  /** A shield and its tick: what guards the agents' work and checks it (the SAF Agentic Harness, the same day). */
+  'shield-check': { kind: 'stroke', paths: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'm9 12 2 2 4-4'] },
   // —— Brand (filled) ————————————————————————————————————————————————
   azure: {
     kind: 'fill',
@@ -58,19 +114,6 @@ const icons: Record<string, IconDef> = {
       'M5.483 0 13.48 4.48l-4.48 4.48L0 4.48zm8.497 5.013L24 9.493v9.493l-10.02-4.48V5.013zM0 5.707l8.497 3.82v9.493L0 15.2V5.707z',
     ],
   },
-  github: {
-    kind: 'fill',
-    paths: [
-      'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
-    ],
-  },
-  linkedin: {
-    kind: 'fill',
-    paths: [
-      'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
-    ],
-  },
-
   // —— UI outline ————————————————————————————————————————————————————
   alert: {
     kind: 'stroke',
@@ -80,9 +123,17 @@ const icons: Record<string, IconDef> = {
       'M12 17h.01',
     ],
   },
+  'arrow-down': {
+    kind: 'stroke',
+    paths: ['M12 5v14', 'm6 13 6 6 6-6'],
+  },
   'arrow-right': {
     kind: 'stroke',
     paths: ['M5 12h14', 'm13 6 6 6-6 6'],
+  },
+  'arrow-up': {
+    kind: 'stroke',
+    paths: ['M12 19V5', 'm6 11 6-6 6 6'],
   },
   'book-open': {
     kind: 'stroke',
@@ -99,16 +150,15 @@ const icons: Record<string, IconDef> = {
       'M2 13h20',
     ],
   },
+  /** The mark of a delivery status, drawn once (src/data/status-icons.ts). */
   'check-badge': {
     kind: 'stroke',
-    paths: [
-      'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
-      'm9 12 2 2 4-4',
-    ],
+    paths: statusIcons.delivered,
   },
+  /** The mark of a delivery status, drawn once (src/data/status-icons.ts). */
   clock: {
     kind: 'stroke',
-    paths: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
+    paths: statusIcons.planned,
   },
   compass: {
     kind: 'stroke',
@@ -180,6 +230,15 @@ const icons: Record<string, IconDef> = {
       'M3 18h.01',
     ],
   },
+  /** A feed: the articles of Insights, in a feed reader. */
+  rss: {
+    kind: 'stroke',
+    paths: [
+      'M4 11a9 9 0 0 1 9 9',
+      'M4 4a16 16 0 0 1 16 16',
+      'M5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+    ],
+  },
   mail: {
     kind: 'stroke',
     paths: [
@@ -218,18 +277,10 @@ const icons: Record<string, IconDef> = {
     kind: 'stroke',
     paths: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
   },
+  /** The mark of a delivery status, drawn once (src/data/status-icons.ts). */
   spark: {
     kind: 'stroke',
-    paths: [
-      'M12 3v4',
-      'M12 17v4',
-      'M3 12h4',
-      'M17 12h4',
-      'm5.6 5.6 2.8 2.8',
-      'm15.6 15.6 2.8 2.8',
-      'm18.4 5.6-2.8 2.8',
-      'm8.4 15.6-2.8 2.8',
-    ],
+    paths: statusIcons.partial,
   },
   store: {
     kind: 'stroke',
@@ -279,38 +330,27 @@ const icons: Record<string, IconDef> = {
   },
 };
 
+/** The marks of the channels point at their symbol in /icons.svg (src/data/brand-icons.ts). */
+const brand = (name in brandIcons ? name : undefined) as BrandIcon | undefined;
 const icon = icons[name] ?? icons.external;
 const isStroke = icon.kind === 'stroke';
+
+/**
+ * The style of an outline icon is in the stylesheet (.btn-icon, global.css) rather than on each of
+ * them: the home page carries some fifty icons, and this keeps it within its weight budget.
+ */
 ---
 {
-  isStroke ? (
-    <svg
-      class="btn-icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
+  brand ? (
+    <svg class="btn-icon btn-icon--fill" width={size} height={size} aria-hidden="true"><use href={brandIconHref(brand)} /></svg>
+  ) : isStroke ? (
+    <svg class="btn-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       {icon.paths.map((d) => (
         <path d={d} />
       ))}
     </svg>
   ) : (
-    <svg
-      class="btn-icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg class="btn-icon btn-icon--fill" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       {icon.paths.map((d) => (
         <path d={d} fill-rule={icon.fillRule} />
       ))}

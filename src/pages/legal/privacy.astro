@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { contact } from '../../data/site.ts';
 const email = 'partner@poesis.cloud';
 ---
 
@@ -7,11 +8,12 @@ const email = 'partner@poesis.cloud';
   title="Privacy policy"
   description="How poesis.cloud and docs.poesis.cloud handle personal data — what is collected, why, and your rights."
   pageType="Legal"
+  breadcrumbs={[{ label: 'Privacy policy' }]}
 >
   <section class="section">
     <div class="container legal-doc">
       <h1>Privacy policy</h1>
-      <p class="legal-note">Last updated: 2026-08-16.</p>
+      <p class="legal-note">Last updated: 2026-11-27.</p>
       <p>
         This policy covers poesis.cloud and docs.poesis.cloud (together, "the
         sites").
@@ -20,7 +22,7 @@ const email = 'partner@poesis.cloud';
       <h2>Data controller</h2>
       <p>
         The data controller is Poesis (company registration pending — see the
-        <a href="/legal/mentions-legales">legal notice</a>), reachable at
+        <a href="/legal/mentions-legales/">legal notice</a>), reachable at
         <a href={`mailto:${email}`}>{email}</a>.
       </p>
 
@@ -38,10 +40,20 @@ const email = 'partner@poesis.cloud';
           <strong>Contact.</strong> If you email us, we process your email address
           and message content to respond to you.
         </li>
+        <li>
+          <strong>SAF news by email.</strong> If you send us an email asking for SAF
+          news, we keep your email address in our mailbox to send you the SAF release
+          notes and the publications of Poesis, by email, from that mailbox. Each
+          sending reminds you that replying “Unsubscribe” stops them.
+        </li>
       </ul>
       <p>
-        The sites have no contact forms, no accounts, and no newsletters — no
-        other personal data is collected through the sites themselves.
+        The sites have no accounts, and no newsletter is sent from them: SAF news is
+        sent by hand, by email, to those who ask for it.
+        {contact
+          ? <>The contact form sends what you enter (your name, work email, organization and request) to Poesis through {contact.processor}, which processes it on our behalf for the sole purpose of delivering it to us. We use it to answer your request.</>
+          : <>The contact form runs entirely in your browser: it prepares an email in your own mail application and transmits nothing to us until you choose to send that email.</>}
+        {' '}No other personal data is collected through the sites themselves.
       </p>
 
       <h2>Purpose and legal basis</h2>
@@ -55,6 +67,11 @@ const email = 'partner@poesis.cloud';
           <strong>Responding to emails:</strong> handling your request. Legal
           basis: our legitimate interest in answering professional enquiries, and
           pre-contractual steps where relevant.
+        </li>
+        <li>
+          <strong>SAF news:</strong> sending the release notes and publications you
+          asked for. Legal basis: your consent, given by your email, which you can
+          withdraw at any time by replying “Unsubscribe”.
         </li>
       </ul>
 
@@ -73,7 +90,8 @@ const email = 'partner@poesis.cloud';
       <p>
         Google Analytics data is retained for 14 months. Emails are kept as long
         as needed to handle the exchange, then deleted or archived per our
-        internal retention practices.
+        internal retention practices. Email addresses on the SAF news list are
+        kept until you unsubscribe.
       </p>
 
       <h2>Your rights</h2>
@@ -87,7 +105,7 @@ const email = 'partner@poesis.cloud';
 
       <h2>Cookies</h2>
       <p>
-        See the <a href="/legal/cookies">cookie policy</a> for the list of cookies
+        See the <a href="/legal/cookies/">cookie policy</a> for the list of cookies
         used and how to manage your consent.
       </p>
     </div>

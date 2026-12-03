@@ -1,0 +1,35 @@
+---
+/**
+ * Discovery — the first offer of Poesis, before any engagement (Clément Cazaud, 2 December 2026, at the request of its CRO:
+ * "book a demo, call, qualify the opportunity, then a proposal"; the same night: "it must be a service of Poesis, with its
+ * page under the agentic transformation"). The pre-sale of Poesis, offered as a service: it takes the prospect by the hand
+ * from the start, so that nothing has to be read first, and qualifies the situation with them. It maps, builds and runs
+ * nothing: the other offers do, from the proposal accepted (src/data/services.ts). Its three steps as the CRO qualified
+ * them, the demo an option before them (the night of 2 December 2026).
+ */
+import OfferPage from '../../components/OfferPage.astro';
+import { discoveryNextSteps, services } from '../../data/services.ts';
+import { discoveryFaq } from '../../data/faq.ts';
+
+const discovery = services.discovery;
+---
+<OfferPage
+  offer="discovery"
+  title="Discovery: from a first call to a tailored proposal"
+  description="Discovery, by Poesis: a call on your needs, context and objectives; scope, value and feasibility agreed together; then a tailored proposal, a design or a pilot."
+  lead="Know where to start, what it is worth and what it takes, before you commit to anything."
+  offerTitle="Three steps, from a discovery call to a tailored proposal."
+  note={false}
+  ask="Book your discovery call."
+  nextSteps={discoveryNextSteps}
+  faq={discoveryFaq}
+  faqTitle="Questions about the Discovery."
+>
+  {/* The demo, an option before the call (the night of 2 December 2026): not a step of its own. */}
+  <Fragment slot="offer">
+    <p class="presale__option"><span class="presale__option-tag">Option</span> <strong>{discovery.option!.name}</strong> <span>{discovery.option!.body}</span></p>
+    <ol class="presale__steps">
+      {discovery.steps!.map((step) => <li class="presale__step"><strong>{step.name}</strong> <span>{step.body}</span></li>)}
+    </ol>
+  </Fragment>
+</OfferPage>

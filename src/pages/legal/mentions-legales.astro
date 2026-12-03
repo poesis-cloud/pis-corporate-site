@@ -4,8 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Legal notice"
-  description="Legal notice (mentions légales) for poesis.cloud — publisher and hosting identification."
+  description="Legal notice (mentions légales) for poesis.cloud: publisher and hosting identification, intellectual property and trademarks."
   pageType="Legal"
+  breadcrumbs={[{ label: 'Legal notice' }]}
 >
   <section class="section">
     <div class="container legal-doc">
@@ -36,13 +37,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         San Francisco, CA 94107, United States (GitHub Pages).
       </p>
 
-      <h2>Intellectual property</h2>
+      {/* The notice of the trademarks, in the footer of every page until 29 November 2026, is here (Clément Cazaud). */}
+      <h2 id="intellectual-property">Intellectual property</h2>
       <p>
         Unless otherwise stated, all content on this website is the property of
         Poesis. "Poesis", "Generative System Model", "Systemic Intelligence
         Engine", "Organizational Intelligence Platform", "Systemic Intelligence
         Sourcing", "Systemic Agentic Framework" and "Systemic Intelligence Model"
         are trademarks of Clément Cazaud.
+      </p>
+      <p>
+        The SAF Agentic Harness and SAF Agentic Organization are open source, under
+        the licence each repository carries; this website is proprietary.
+      </p>
+      <p>
+        SAFe® is a registered trademark of Scaled Agile, Inc.; its mention implies
+        no affiliation or endorsement.
       </p>
     </div>
   </section>

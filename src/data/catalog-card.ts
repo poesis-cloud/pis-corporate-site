@@ -14,33 +14,32 @@
  * Pains and values carry no name in the data — only a statement. The statement
  * is their identity, and the type label is what tells the reader so.
  */
-import { commitmentStatus, solutionHref, solutionStatus, productStatus, capabilityStatus, affordanceStatus, type DeliveryState, type Product, type Solution } from './poesis-platform.ts';
+import { commitmentStatus, productHref, solutionHref, solutionStatus, productStatus, productTimeline, capabilityStatus, affordanceStatus, type DeliveryState, type Product, type Solution } from './poesis-platform.ts';
 import { catalogRelations, platformRelations, qualityRelations } from './catalog.ts';
 import {
-  affordanceHref, capabilityHref, featureHref, painsForUseCase, useCaseStatus, useCases, useCasesForItem, useCasesForPain, useCasesForProduct, useCasesForSolution, useCasesForValue, valueAnchor, valueAliases, valueHref, valueStatus,
+  actorHref, painHref, useCaseHref, affordanceHref, capabilityHref, featureHref, painsForUseCase, useCaseStatus, useCases, useCasesForItem, useCasesForPain, useCasesForProduct, useCasesForSolution, useCasesForValue, valueAnchor, valueAliases, valueHref, valueStatus,
   type RelationGroup, type UsageAffordance, type UsageCapability, type UsageFeature, type UseCase, type Value,
 } from './usage.ts';
 import { qualityAnchor, qualityCategoryNames, qualityHref, type Quality } from './qualities.ts';
-import { type Service } from './services.ts';
 import type { ActorType } from './usage-actors.ts';
 import type { UsagePain } from './usage-pains.ts';
 
 export type CatalogItemType =
   | 'actor' | 'pain' | 'usage' | 'value'
   | 'affordance' | 'capability' | 'feature'
-  | 'solution' | 'product' | 'quality' | 'service';
+  | 'platform' | 'solution' | 'product' | 'roadmap' | 'quality';
 
 export const cardTypeLabels = {
   actor: 'Actor type', pain: 'Pain point', usage: 'Use case', value: 'Value',
   affordance: 'Affordance', capability: 'Capability', feature: 'Feature',
-  solution: 'Solution', product: 'Product', quality: 'Quality', service: 'Service',
+  platform: 'Platform', solution: 'Solution', product: 'Product', roadmap: 'Roadmap', quality: 'Quality',
 } as const satisfies Record<CatalogItemType, string>;
 
 /** One icon per type: a card icon says what kind of thing this is, never which one. */
 export const cardTypeIcons = {
   actor: 'users', pain: 'alert', usage: 'target', value: 'trending-up',
   affordance: 'grid', capability: 'bolt', feature: 'list',
-  solution: 'compass', product: 'briefcase', quality: 'check-badge', service: 'handshake',
+  platform: 'layers', solution: 'compass', product: 'briefcase', roadmap: 'flag', quality: 'check-badge',
 } as const satisfies Record<CatalogItemType, string>;
 
 export interface CatalogCard {
@@ -58,7 +57,6 @@ export interface CatalogCard {
   /** Set when the body is authored as markup rather than plain text. */
   bodyHtml?: boolean;
   status: DeliveryState;
-  availability?: Service['availability'];
   tags: string[];
   relations?: RelationGroup[];
   data?: Record<string, string>;
@@ -94,6 +92,7 @@ export function actorCard(actor: ActorType): CatalogCard {
     type: 'actor',
     anchor: actor.slug,
     slug: actor.slug,
+    href: actorHref(actor),
     heading: actor.name,
     hook: actor.hook,
     body: actor.body,
@@ -108,6 +107,7 @@ export function painCard(pain: UsagePain): CatalogCard {
     type: 'pain',
     anchor: pain.slug,
     slug: pain.slug,
+    href: painHref(pain),
     heading: pain.pain,
     body: pain.cost,
     status: aggregateUseCaseStatus(useCasesForPain(pain.slug)),
@@ -122,7 +122,7 @@ export function useCaseCard(useCase: UseCase): CatalogCard {
     type: 'usage',
     anchor: useCase.slug,
     slug: useCase.slug,
-    href: `/usage/${useCase.slug}`,
+    href: useCaseHref(useCase),
     heading: useCase.name,
     body: useCase.goal,
     status: useCaseStatus(useCase) ?? 'planned',
@@ -214,7 +214,7 @@ export function productCard(entry: { solution: Solution; product: Product }): Ca
     type: 'product',
     anchor: `product-${solution.slug}-${product.slug}`,
     slug: `${solution.slug}/${product.slug}`,
-    href: `${solutionHref(solution)}/products/${product.slug}`,
+    href: productHref(solution, product),
     heading: product.name,
     hook: product.tagline,
     body: product.description,
@@ -241,17 +241,30 @@ export function qualityCard(quality: Quality): CatalogCard {
   };
 }
 
-export function serviceCard(service: Service): CatalogCard {
+
+/**
+ * The roadmap of a product, a resource of the catalog of its own (Clément Cazaud, 29 November 2026): its milestones,
+ * ordered, not scheduled, each grouping the features of the product that carry it. Its card holds the timeline
+ * (ProductRoadmap.astro, in the card's slot), on the page of its product, where it is; the Knowledge Catalog lists it.
+ */
+export const roadmapAnchor = (solution: Pick<Solution, 'slug'>, product: Pick<Product, 'slug'>) => `roadmap-${solution.slug}-${product.slug}`;
+export function roadmapCard(solution: Solution, product: Product): CatalogCard {
+  const milestones = productTimeline(product);
+  const productPage = productHref(solution, product);
+  const range = milestones.length > 1 ? `from v${milestones[0].version} to v${milestones.at(-1)!.version}` : `v${milestones[0]?.version ?? product.currentVersion}`;
   return {
-    type: 'service',
-    anchor: `service-${service.slug}`,
-    slug: service.slug,
-    href: service.href,
-    heading: service.label,
-    hook: service.title,
-    body: service.summary,
-    status: service.availability === 'Planned' ? 'planned' : 'delivered',
-    availability: service.availability,
-    tags: rankThemes([service.category]),
+    type: 'roadmap',
+    anchor: roadmapAnchor(solution, product),
+    slug: `${solution.slug}/${product.slug}`,
+    href: `${productPage}#${roadmapAnchor(solution, product)}`,
+    heading: `${product.name} roadmap`,
+    hook: `Recorded version v${product.currentVersion}`,
+    body: `${milestones.length} ${milestones.length === 1 ? 'milestone' : 'milestones'}, ${range}. Historical release labels do not establish the current feature scope.`,
+    status: productStatus(product),
+    tags: [],
+    relations: [
+      { label: 'Products', qualifier: 'Belongs to', previews: [{ label: product.name, href: productPage, state: productStatus(product) }] },
+      { label: 'Features', qualifier: 'Plans', previews: product.features.map((feature) => ({ label: feature.name, href: `${productPage}#${feature.slug}`, state: feature.delivery.state })) },
+    ],
   };
 }

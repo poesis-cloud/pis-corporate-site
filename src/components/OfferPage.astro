@@ -1,0 +1,113 @@
+---
+/**
+ * OfferPage — the page of an offer of Poesis, under the page of the agentic transformation (Clément Cazaud, 2 December
+ * 2026: a page for each offer, Design, Pilot, Scaling and Support, to convert; no word of community support on them,
+ * the free way being the documentation's). The offer, where it fits in each situation (src/data/situations.ts; each was
+ * a path until the night of 2 December 2026), how it works (the slot), and its form,
+ * whose message starts with the offer. The pilot has a page of its own (src/pages/agentic-transformation/pilot.astro),
+ * with its evidence and its questions.
+ *
+ * Clément Cazaud, 3 December 2026, on the Discovery ("very verbose hero again ... redundant with below redundant
+ * sections; how it works and the offer present the same thing differently; merge both under the offer with the form of
+ * how it works"), then "clean also other service pages; don't remove anything essential not already covered in the
+ * same page": one line under the title, what the page does not say below; the offer said once, as it works, its title
+ * and what the page adds under it (its slots `offer-lead` and `offer`), where its words, then what it gives, then how it
+ * works said it three times; "The contact", with no line to tell what to write: the form asks it.
+ *
+ * Later the same day (Clément Cazaud): every page of the service has the same sections, its hero, the offer, the
+ * contact, and its questions last, "The FAQ"; where each offer fits situation by situation went into the questions
+ * ("he doesn't want to read the guide"), as the scopes of a scaling did, and the line "On SAF, the open source ..." under
+ * the offer went: the questions say what it runs on.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from './ContactSection.astro';
+import Faq from './Faq.astro';
+import Icon from './Icon.astro';
+import { faqLd, type FaqItem } from '../data/faq.ts';
+import { serviceName, services, type ServiceKey } from '../data/services.ts';
+import { servicePage } from '../data/site-navigation.ts';
+
+interface Props {
+  offer: ServiceKey;
+  /** Its title and the words of its H1. */
+  title: string;
+  description: string;
+  /** One line under the title: what the sections below do not say. */
+  lead: string;
+  /** The title of the section of the offer, which says how it works. */
+  offerTitle: string;
+  /** The title of its form. */
+  ask: string;
+  /** What is agreed before it, where the page does not say it otherwise: paid, on terms in writing. None for the
+   * Discovery, which ends with a proposal, nor for Support, whose terms are its offer. */
+  note?: string | false;
+  /** What happens after the request, where it differs from the other offers' (src/components/ContactSection.astro). */
+  nextSteps?: string[];
+  /** Its questions, the last section of the page (src/data/faq.ts), and their title. */
+  faq: FaqItem[];
+  faqTitle: string;
+}
+const { offer, title, description, lead, offerTitle, ask, note = 'Paid, on terms agreed in writing before any work starts.', nextSteps, faq, faqTitle } = Astro.props;
+const service = services[offer];
+/** The name of the page, the last segment of its address: the placement its form carries. */
+const slug = service.href.split('/').filter(Boolean).at(-1)!;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  pageType="Service"
+  breadcrumbs={[{ label: servicePage.label, href: servicePage.href }, { label: service.name }]}
+  jsonLd={[
+    {
+      '@type': 'Service',
+      name: `${service.name}, ${serviceName}`,
+      serviceType: 'Agentic transformation consulting',
+      description,
+      url: `https://poesis.cloud${service.href}`,
+      provider: { '@type': 'Organization', name: 'Poesis', url: 'https://poesis.cloud/' },
+      audience: { '@type': 'BusinessAudience', name: 'Organizations and the people leading their transformation' },
+    },
+    faqLd(faq),
+  ]}
+>
+  <section class="intro">
+    <div class="container">
+      {/* The name of the page in the trail, after "The" (Clément Cazaud, 2 December 2026). */}
+      <p class="eyebrow">The {service.name}</p>
+      <h1>{title}.</h1>
+      <p class="intro__lead">{lead}</p>
+      {note && <p class="intro__note">{note}</p>}
+      {/* As on the home page (Clément Cazaud, 3 December 2026): the section below, then the main call, on its right; the
+          other offers are in the menu, under Services. */}
+      <div class="actions">
+        <a class="btn btn-ghost btn-lg" href="#offer" data-track="business_transformation_click" data-track-id={`${offer}-intro-offer`}>See the offer <Icon name="arrow-down" size={18} /></a>
+        <a class="btn btn-primary btn-lg" href="#contact" data-track="business_contact_intent" data-track-id={`${offer}-intro`}>{service.action.label}</a>
+      </div>
+    </div>
+  </section>
+
+  {/* The offer, said once, as it works (3 December 2026). */}
+  <section class="band band--raised" id="offer" aria-labelledby="offer-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">The offer</p>
+        <h2 id="offer-title">{offerTitle}</h2>
+        <slot name="offer-lead" />
+      </div>
+      <slot name="offer" />
+    </div>
+  </section>
+
+  <ContactSection source={slug} title={ask} offer={offer} steps={nextSteps} />
+
+  {/* Its questions, last (3 December 2026). */}
+  <section class="band" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">The FAQ</p>
+        <h2 id="faq-title">{faqTitle}</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+</BaseLayout>

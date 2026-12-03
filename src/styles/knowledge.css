@@ -1,0 +1,414 @@
+/* ============================================================================
+   Poesis — the Knowledge Catalog (/knowledge/, src/pages/knowledge/index.astro)
+   Every resource of Knowledge, the result of the reader's query (Clément Cazaud,
+   29 November 2026): the query on the left, as the menu of the documentation is
+   (docs.css), the result on the right, one section per type of resource. The
+   light theme is derived from these rules like every other
+   (scripts/light-theme.mjs).
+   ========================================================================== */
+
+.kc {
+  /* Under what stays in place at the top: the header and the bar of the trail. */
+  --kc-top: calc(var(--header-h) + var(--trail-h) + env(safe-area-inset-top));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "query" "results";
+  align-items: start;
+  gap: 1.25rem;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 1.25rem max(var(--gutter), env(safe-area-inset-right)) 4.5rem max(var(--gutter), env(safe-area-inset-left));
+}
+
+.kc-head { grid-area: head; }
+.kc-query { grid-area: query; }
+.kc-results { grid-area: results; min-width: 0; }
+
+@media (min-width: 64rem) {
+  .kc {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "query head" "query results";
+    column-gap: 2.25rem;
+    row-gap: 0;
+    padding-top: 0;
+  }
+  /* The query stays in place while the result scrolls, as the menu of the documentation does (docs.css; Clément Cazaud,
+     2 December 2026: "the same"): the solutions stay at its top, the types and the statuses under them scroll on their
+     own. */
+  .kc-query {
+    position: sticky;
+    top: var(--kc-top);
+    height: calc(100dvh - var(--kc-top));
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.5rem;
+    padding-right: 1.1rem;
+    border-right: 1px solid var(--line);
+  }
+  .kc-form {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .kc-facets {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin-right: -.6rem;
+    padding: 0 .6rem 2.5rem 0;
+  }
+  .kc-facets > .kc-facet:first-child { margin-top: 0; }
+  .kc-head { padding-top: 1.6rem; }
+}
+
+/* ---- the query: words, solution, type, status ------------------------------ */
+.kc-facet {
+  min-width: 0;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.kc-facet legend {
+  padding: 0 0 .5rem .1rem;
+  font: 600 .68rem/1.2 var(--font-sans);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A status: one choice among a few, drawn as the switch of solutions is (site.css). */
+.kc-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .02);
+}
+.kc-choices--statuses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kc-choices li { position: relative; }
+.kc-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.kc-choices label {
+  display: grid;
+  place-items: center;
+  min-height: 2.1rem;
+  padding: 0 .3rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font: 600 .74rem/1.1 var(--font-display);
+  letter-spacing: .03em;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.kc-choices--statuses label { font: 500 .8rem/1.1 var(--font-sans); letter-spacing: 0; }
+.kc-choices label:hover { background: rgba(255, 255, 255, .06); color: var(--ink); }
+.kc-choices label[data-empty] { opacity: .45; }
+.kc-choices input:checked + label {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, .4);
+  opacity: 1;
+}
+.kc-choices input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The types, by family, each with the number of resources the query would have with it. */
+.kc-family + .kc-family { margin-top: .85rem; }
+.kc-family__label {
+  margin: 0 0 .15rem;
+  padding-left: .55rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.kc-types {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kc-types label {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .3rem .55rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.kc-types label:hover { background: rgba(255, 255, 255, .045); color: var(--ink); }
+.kc-types input {
+  flex: none;
+  width: .95rem;
+  height: .95rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.kc-types__label { flex: 1; min-width: 0; }
+.kc-types__n {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.kc-types input:checked ~ .kc-types__label { color: var(--ink); font-weight: 600; }
+.kc-types [data-empty] label { opacity: .45; }
+
+.kc-reset {
+  margin: 1.4rem 0 0;
+  padding: .3rem .55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kc-reset:hover { background: rgba(255, 255, 255, .045); }
+.kc-reset[hidden] { display: none; }
+
+/* On a narrow screen the query is a panel above the result, its filters folded under the search. */
+.kc-filters-toggle { display: none; }
+@media (max-width: 63.99rem) {
+  .kc-query {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .js .kc-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.25rem;
+    margin-top: .75rem;
+    padding: 0 .8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .kc-filters-toggle svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .kc-filters-toggle[aria-expanded="true"] { color: var(--accent-ink); border-color: rgba(45, 212, 191, .4); }
+  .js .kc-facets:not([data-open]) { display: none; }
+}
+
+/* ---- the result ------------------------------------------------------------ */
+.kc-head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  line-height: 1.12;
+}
+.kc-lead {
+  max-width: 62ch;
+  margin: .8rem 0 0;
+  color: var(--ink-soft);
+}
+.kc-summary {
+  margin: .25rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+.kc-summary strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The resource whose relations the query reads, removable. */
+.kc-source {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .6rem 0 0;
+  padding: .3rem .4rem .3rem .75rem;
+  border: 1px solid rgba(45, 212, 191, .4);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.kc-source[hidden] { display: none; }
+.kc-source strong { color: var(--ink); font-weight: 600; }
+.kc-source button {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1;
+  cursor: pointer;
+}
+.kc-source button:hover { background: rgba(255, 255, 255, .08); color: var(--ink); }
+
+.kc-section {
+  margin-top: 2.5rem;
+}
+.kc-section[hidden] { display: none; }
+.kc-section h2 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xl);
+}
+.kc-section h2 svg { flex: none; color: var(--accent-ink); }
+.kc-section__count {
+  margin-left: .15rem;
+  color: var(--muted);
+  font: 500 .9rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: .75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One resource: its status, its date, its solutions; its name, which leads to its page; its hook; its summary. */
+.kc-entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+  padding: .85rem 1rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  transition: border-color var(--duration-fast) var(--ease), background var(--duration-fast) var(--ease);
+}
+.kc-entry:hover { border-color: var(--card-border-hover); background: var(--card-bg-hover); }
+.kc-entry:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kc-entry[hidden],
+.js .kc-entry[data-folded] { display: none; }
+
+.kc-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .65rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.kc-entry__meta:empty { display: none; }
+.kc-entry__solutions {
+  color: var(--ink-soft);
+  /* 12 px, what reads on a phone (2 December 2026, the review before publication). */
+  font: 600 .75rem/1.2 var(--font-display);
+  letter-spacing: .04em;
+}
+.kc-entry__found {
+  color: var(--accent-ink);
+  font-size: var(--text-2xs);
+}
+.kc-entry__flag {
+  padding: .05rem .4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  font-size: var(--text-2xs);
+}
+.kc-entry__name {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.kc-entry__name a { color: var(--ink); }
+.kc-entry__name a:hover { text-decoration: none; }
+/* The whole entry leads to the page of the resource; the name is the link that says so. */
+.kc-entry__name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.kc-entry__name a:focus-visible { outline: none; }
+.kc-entry:hover .kc-entry__name a { color: var(--accent-ink); }
+.kc-entry__hook {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.kc-entry__summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.kc-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-top: .9rem;
+  padding: 0 .9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kc-more:hover { color: var(--ink); border-color: var(--ink-soft); }
+.kc-more[hidden],
+html:not(.js) .kc-more { display: none; }
+
+.kc-empty {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+}
+.kc-empty p { margin: 0 0 1rem; }
+.kc-empty[hidden] { display: none; }
+
+/* ---- touch: every control of the query reaches the size of a fingertip where the pointer is a finger (site.css) ---- */
+@media (pointer: coarse) {
+  .kc-choices label,
+  .kc-types label,
+  .kc-reset,
+  .kc-more,
+  .js .kc-filters-toggle { min-height: var(--target); }
+}
