@@ -9,14 +9,16 @@
  * Without JavaScript the form's own `mailto:` action applies.
  */
 import { briefMailto, buildPayload, contactFields, interpretResponse, slotIcs, slotLines, type ContactValues, type FieldKey, type Outcome, type Slot } from './contact-brief.ts';
+import { locationOf, send as sendEvent, type Params } from './analytics.ts';
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 const SEND_TIMEOUT_MS = 20_000;
 
-function track(name: string, placement: string): void {
-  // Queued in dataLayer; it leaves the browser only after analytics consent. No typed value is attached.
-  (window as unknown as { gtag?: (...parameters: unknown[]) => void }).gtag?.('event', name, { cta_id: placement, page_path: location.pathname });
+/** A step of the form, sent once analytics are accepted (src/scripts/analytics.ts): its placement, and what the form
+ * says of itself (its offer, the topic chosen, a demo first, a date proposed or not), never what was typed. */
+function track(name: string, placement: string, context: Params = {}): void {
+  sendEvent(name, { cta_id: placement, ...context });
 }
 
 function addTrap(form: HTMLFormElement): HTMLInputElement {
@@ -120,6 +122,14 @@ function mount(form: HTMLFormElement): void {
   const endpoint = form.dataset.endpoint ?? '';
   const email = form.dataset.email ?? '';
   const placement = form.dataset.source ?? 'contact';
+  const context = (extra: Params = {}): Params => ({
+    offer: form.dataset.offer,
+    location: locationOf(form),
+    topic: form.querySelector<HTMLSelectElement>('[data-key="interest"]')?.value,
+    first: slotting ? (slotting.demo() ? 'demo' : 'call') : undefined,
+    date_proposed: slotting ? Boolean(slotting.slot()) : undefined,
+    ...extra,
+  });
   const done = scope.querySelector<HTMLElement>('[data-contact-done]');
   const fallback = scope.querySelector<HTMLAnchorElement>('[data-contact-fallback]');
   // The field a person never sees: added here, so a visitor without scripts, whose form
@@ -153,6 +163,7 @@ function mount(form: HTMLFormElement): void {
     // Every field is checked, not only those before the first error, so all of them are marked at once.
     const invalid: (Field)[] = [...(slotting?.check() ?? []), ...fieldsOf(fieldKeys).filter((element) => !check(element))];
     invalid[0]?.focus();
+    if (invalid.length) track('form_error', placement, context({ error: 'validation', fields: invalid.length }));
     if (invalid.length) status.textContent = invalid.length === 1 ? 'One field needs your attention.' : `${invalid.length} fields need your attention.`;
     return invalid.length === 0;
   };
@@ -160,7 +171,7 @@ function mount(form: HTMLFormElement): void {
   form.addEventListener('focusin', () => {
     if (started) return;
     started = true;
-    track('business_contact_form_start', placement);
+    track('business_contact_form_start', placement, context());
   });
   // A marked field is cleared while it is being corrected, not when the visitor leaves it: leaving it is
   // often the press on the submit button, and a message vanishing at that instant moves the button from
@@ -178,17 +189,18 @@ function mount(form: HTMLFormElement): void {
   };
   const withdrawEmail = (): void => { if (fallback) fallback.hidden = true; };
   // Measured by placement only: the link itself holds the request and must never be sent as an event value.
-  fallback?.addEventListener('click', () => track('business_contact_intent', `${placement}-email-fallback`));
+  fallback?.addEventListener('click', () => track('business_contact_intent', `${placement}-email-fallback`, context({ transport: 'email' })));
 
   const report = (outcome: Outcome, request: ContactValues): void => {
     if (outcome.state === 'sent') {
-      track('business_contact_sent', placement);
+      track('business_contact_sent', placement, context({ transport: 'endpoint' }));
       withdrawEmail();
       form.hidden = true;
       status.textContent = '';
       if (done) { done.hidden = false; done.focus(); }
       return;
     }
+    track('form_error', placement, context({ error: outcome.state }));
     if (outcome.state === 'invalid') {
       const rejected = fieldsOf(outcome.fields);
       for (const element of rejected) mark(element, false);
@@ -249,10 +261,11 @@ function mount(form: HTMLFormElement): void {
     event.preventDefault();
     if (submit.disabled || !validate()) return;
     const request = requestOf();
+    track('form_submit', placement, context({ transport: endpoint ? 'endpoint' : 'email' }));
     offerCalendar();
     if (endpoint) { void send(request); return; }
     const { href, shortened } = briefMailto(email, request);
-    track('business_contact_intent', placement);
+    track('business_contact_intent', placement, context({ transport: 'email' }));
     window.location.href = href;
     // The button said what happens (Clément Cazaud, 1 December 2026: "remove blabla"); a word only when the draft could
     // not carry the whole message.

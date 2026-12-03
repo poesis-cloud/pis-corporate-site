@@ -94,6 +94,15 @@ const insights = inInsights(Astro.url.pathname.replace(/\/+$/, '') || '/');
 const insightsIndex = insights && (Astro.url.pathname.replace(/\/+$/, '') === insightsPath.replace(/\/$/, ''));
 /** The documentation (src/layouts/DocsLayout.astro), which gives its own trail, from "Docs" to the page. */
 const docs = /^\/docs(\/|$)/.test(Astro.url.pathname);
+/** The content group of the page in Google Analytics: which part of the site it is (src/scripts/analytics.ts). */
+const contentGroup = Astro.url.pathname === '/' ? 'Home'
+  : /^\/agentic-transformation(\/|$)/.test(Astro.url.pathname) ? 'Services'
+  : docs ? 'Docs'
+  : knowledge.inKnowledge ? 'Knowledge'
+  : insights ? 'Insights'
+  : /^\/legal\//.test(Astro.url.pathname) ? 'Legal'
+  : /^\/(about|contact)\//.test(Astro.url.pathname) ? 'Company'
+  : 'Other';
 /** Where a page is: shown in a bar that stays under the header (Clément Cazaud, 30 November 2026: the same bar in the
  * documentation, and fixed under the header), and given to search engines. Knowledge and Insights derive it; the
  * documentation and every other page but the home page give theirs (Clément Cazaud, 1 December 2026: a breadcrumb on
@@ -227,10 +236,10 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u00
         it on grant. The cookie is pinned to the parent domain, so that a single _ga cookie
         is shared across poesis.cloud and docs.poesis.cloud (no duplicate same-name
         host-only and parent-domain cookies when both sites load the same ID).
-        Delegated conversion events: the gtag stub only queues them in dataLayer; they
-        leave the browser if and when GA4 is loaded after consent. `data-track` names one
-        event of the measurement plan (src/data/site.ts); `data-demo-cta` is kept for
-        Knowledge pages. The comments stay here, out of the script, which every page carries. */}
+        Its configuration carries the page, its content group, its type and its area, onto every
+        event; then it tells the measurement of the site (src/scripts/analytics.ts) that GA4 is
+        configured, which sends the events of the page it kept until then, in order. The
+        comments stay here, out of the script, which every page carries. */}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -254,31 +263,20 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u00
         s.src = 'https://www.googletagmanager.com/gtag/js?id=G-KZGGY5D9GW';
         document.head.appendChild(s);
         gtag('js', new Date());
-        gtag('config', 'G-KZGGY5D9GW', { anonymize_ip: true, cookie_domain: 'poesis.cloud' });
+        var page = document.body ? document.body.dataset : {};
+        gtag('config', 'G-KZGGY5D9GW', {
+          anonymize_ip: true,
+          cookie_domain: 'poesis.cloud',
+          content_group: page.contentGroup || '',
+          page_type: page.pageType || '',
+          page_area: page.area || '',
+        });
+        gtag('set', 'user_properties', { theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' });
+        document.dispatchEvent(new Event('poesis:analytics'));
       };
-      document.addEventListener('click', function (e) {
-        var t = e.target && e.target.closest ? e.target : null;
-        if (!t) return;
-        var tracked = t.closest('[data-track]');
-        if (tracked) {
-          gtag('event', tracked.getAttribute('data-track'), {
-            cta_id: tracked.getAttribute('data-track-id') || '',
-            link_url: tracked.getAttribute('href') || '',
-            page_path: location.pathname,
-          });
-        }
-        var demo = t.closest('[data-demo-cta]');
-        if (demo) {
-          gtag('event', 'demo_cta_click', {
-            cta_id: demo.getAttribute('data-demo-cta'),
-            link_url: demo.getAttribute('href'),
-            page_path: location.pathname,
-          });
-        }
-      });
     </script>
   </head>
-  <body data-page-type={pageType} data-area={knowledge.inKnowledge ? 'knowledge' : insights ? 'insights' : docs ? 'docs' : 'site'} data-path={Astro.url.pathname}>
+  <body data-page-type={pageType} data-area={knowledge.inKnowledge ? 'knowledge' : insights ? 'insights' : docs ? 'docs' : 'site'} data-content-group={contentGroup} data-path={Astro.url.pathname}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Nav />
     {trail && <KnowledgeTrail trail={trail} archive={knowledge.archive} search={trailSearch} />}
@@ -296,6 +294,10 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u00
         documentation, until then). */}
     <Footer actions={editFile ? { edit: `${docsRepository}/edit/main/${editFile}`, issue: issueHref(title, Astro.url.pathname), id: Astro.url.pathname.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home' } : undefined} />
     <ConsentBanner />
+    {/* What the visitor does, for Google Analytics, once analytics are accepted (src/scripts/analytics.ts). */}
+    <script>
+      import '../scripts/analytics.ts';
+    </script>
     <script>
       // A link to a place on the page it is on scrolls there smoothly, instead of loading the page
       // again and jumping (Clément Cazaud, 26 November 2026). The page is known by its own path, so

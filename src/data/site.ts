@@ -64,10 +64,12 @@ export const contact = contactTransport((import.meta as unknown as { env?: Recor
 export const externalLinkAttributes = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 /**
- * Consent-gated measurement plan. The names are queued in `dataLayer` and leave
- * the browser only after the visitor accepts analytics. No event carries what a
- * visitor typed: only the name of the placement and the path of the page.
+ * Consent-gated measurement plan (src/scripts/analytics.ts). The events leave the browser only after the visitor
+ * accepts analytics. No event carries what a visitor typed: only where it happened (the page, its content group, its
+ * type and area, and the place on it, `location`), what was clicked (its id, its text, its kind, where it leads) and
+ * what was chosen among listed options (a topic, a domain, a demo first).
  *
+ * Calls to action, named by `data-track`:
  *   business_transformation_click   a link to the Transformation page
  *   business_contact_intent         a call to action leading to the contact form
  *   business_contact_form_start     first interaction with the form
@@ -78,6 +80,21 @@ export const externalLinkAttributes = { target: '_blank', rel: 'noopener norefer
  *   developer_install_click         the install commands were copied or opened
  *   audience_subscribe_click        the email asking for SAF news was prepared in the mail app
  *   audience_follow_click           a link to a channel of Poesis: LinkedIn, GitHub, YouTube
+ * Every other step of a visit (Clément Cazaud, 3 December 2026: "which CTA they take, which path; we want to analyse
+ * everything"):
+ *   cta_click            any other button that leads somewhere
+ *   navigation_click     any other link: menus, Services panel, trail, docs menu and pager, footer, links in the text
+ *   demo_cta_click       a call to the demo in Knowledge
+ *   section_view         a section of a page seen for the first time, with its order
+ *   scroll_depth         25, 50, 75 and 100 % of a page
+ *   menu_open            the Services panel, or the folded menu, opened
+ *   faq_open             a question of an FAQ opened
+ *   deck_select          a card picked in a deck (a concern, a way of the community)
+ *   use_case_select      a workflow picked in the demo of the use cases
+ *   domain_select        a domain chosen
+ *   theme_change         the theme switched
+ *   form_submit          a form sent, by its endpoint or as an email draft
+ *   form_error           a form not sent: a field to correct, refused, throttled or failed
  * The funnel these events measure, and its weekly review: poesis/strategy/site-funnel-and-audience.md.
  */
 export type TrackEvent =
@@ -90,6 +107,22 @@ export type TrackEvent =
   | 'developer_install_click'
   | 'audience_subscribe_click'
   | 'audience_follow_click';
+
+/** The steps of a visit measured beside the calls to action (src/scripts/analytics.ts). */
+export type VisitEvent =
+  | 'cta_click'
+  | 'navigation_click'
+  | 'demo_cta_click'
+  | 'section_view'
+  | 'scroll_depth'
+  | 'menu_open'
+  | 'faq_open'
+  | 'deck_select'
+  | 'use_case_select'
+  | 'domain_select'
+  | 'theme_change'
+  | 'form_submit'
+  | 'form_error';
 
 // What Poesis sells is in src/data/services.ts since 2 December 2026: three offers, a pilot, an agentic transformation
 // and premium support, where there was one, Agentic Transformation (`offerName`, with its qualifier).
