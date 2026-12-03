@@ -1,198 +1,742 @@
 ---
+/**
+ * Home — Poesis automates organizations: it helps them become agentic organizations, built and
+ * run with SAF. It serves two goals: a conversation about a transformation led by Poesis, and
+ * builders who install, use and contribute to SAF.
+ *
+ * Merged on 27 November 2026, at Clément Cazaud's request, with the CRO's notes (POESIS: Website Redesign &
+ * Conversion Strategy, 27 November 2026; poesis/strategy/website-redesign-conversion-strategy.md), into one page
+ * better than either: the CRO's argument (attract, prove, show the need, show the difference, explain, convert),
+ * its words and its two actions (start building; book a demo), on Clément Cazaud's page (its animated story, its
+ * app windows, its path guide, its sections led one to the next). What changed:
+ *   - the hero says the CRO's promise ("Build your agentic organization. Scale without losing control."), under
+ *     the CRO's eyebrow, over the same animated story, its three sentences merged; its actions are the CRO's,
+ *     "Start building" and "Book a demo", and "Find your path" stays, quieter (the CRO: the guide qualifies, it is
+ *     not the hero's main action); the CRO's four trust indicators close it;
+ *   - the proof comes right under it (the CRO's "Built for real work"): the open source core, Poesis on SAF, an
+ *     enterprise integration under way, unnamed;
+ *   - the outcomes are the CRO's six pillars, each a pain point turned into its outcome, all shown at once (the
+ *     CRO: no tabs), in place of one class at a time;
+ *   - SAF in action, the CRO's demonstration: authorization, quality and traceability, without and with the
+ *     harness, from the ready-made organization's real grants and schemas;
+ *   - the solution is "How it works": the CRO's three steps name the three products of the drawing, and a feature
+ *     not delivered yet says so (the CRO: what exists apart from what does not);
+ *   - the closing is the CRO's final call, with its two ways: build it yourself, with SAF, or transform with
+ *     Poesis; never "for developers" or "for enterprises", the two sides of SAF being activities, not audiences.
+ * The earlier decisions stand where the merge does not change them.
+ *
+ * Reviewed by Clément Cazaud on 28 November 2026, who kept part of the merge and undid the rest:
+ *   - the title is "Become an agentic organization." again: Poesis builds it with its clients, and
+ *     "build" puts the work on the prospect, and may scare them; no second line under it; the three
+ *     sentences of the story are his;
+ *   - "Get started" (the former "Find your path") is the main action of the hero and of every
+ *     section again, with the rule of the second action as it was (27 November);
+ *   - the proof section is gone: proof is where it belongs, further down (the community);
+ *     the page sells value first;
+ *   - SAF in action is gone: the solution's replay plays the same scene (a write refused, then
+ *     checked and committed), and the outcomes say each control without and with Poesis;
+ *   - the outcomes keep the CRO's lead under their former title, and are a synthesis of both
+ *     versions: the CRO's six pillars and pain points, the mechanics and the points of the former
+ *     classes; then, the same day, a deck of cards, so that supervision and regulation are back
+ *     without the page showing more at once (src/components/OutcomeDeck.astro), all in one colour;
+ *     the CRO's lead left the page for the SAF documentation, which it now opens
+ *     (pis-documentation-site, saf/index.md);
+ *   - the use cases and the solution are as they were, the use cases first; then the open source DNA;
+ *     the case studies section was dropped later the same day: the cases are in Knowledge;
+ *   - "Get started" is the former "Find your path" and the CRO's closing in one; later the same day, its
+ *     domain first, then three simple cards, one per path of a tree of two layers (src/data/situations.ts), each
+ *     with its time to build and who can take it, no pilot or demo on the cards, and no path guide to answer;
+ *   - the FAQ is the last section.
+ *
+ * Decisions of Clément Cazaud, 22–26 November 2026:
+ *   - the two sides of SAF are activities, never audiences: Build and Run, each for many profiles;
+ *   - the hero states the offer with the category a buyer searches for ("agentic organization");
+ *     it is a short animated story (27 November): its words stay real text, and its lead plays
+ *     sentence by sentence with a drawing (PeerMirror.astro). First the organization alone, its
+ *     people passing the work from hand to hand; then each sentence, and after it what it says:
+ *     the framework building the agents; running them, the people as supervisors, the work going
+ *     on in a loop, where people exchange intents and decisions and agents the work (29 November).
+ *     On a wide screen the hero is one screen, the sentences laid around the drawing; everything
+ *     is shown at once and nothing waits for the drawing (27 November, later the same day), whose
+ *     story can be paused. The times are in src/data/hero-story.ts;
+ *     no film and no picture file; how the mirror is built is drawn on
+ *     path B, in the SAF documentation since 29 November 2026, its use shown in Running workflows;
+ *   - under the hero, the outcomes, before and after, by class: productivity, quality,
+ *     supervision, regulation, governance and sovereignty (26 November; moved under the hero on
+ *     27 November); then the use case, a demonstration of an organization at work, shown here only;
+ *     then the solution: in the AI assistant, one plugin (29 November, after the SAF work items:
+ *     poesis#64, saf#13, saf#16, saf#17, saf#18, saf#8) embedding the SAF Agentic Organization,
+ *     which declares to the SAF Agentic Harness, each with its features as the platform map lists
+ *     them and the target of the work items (the two managers and the host adapter were drawn until
+ *     30 November, then taken off); the agent runtime with its harness and its hooks, numbered in
+ *     the order of a session; then the SAF Agentic Workspace, the context tools the agent runtime
+ *     reads and writes into, each with its artifacts, each write checked by the SAF harness at the
+ *     hook (30 November; until then a Git repository). The four boxes read alike: constituents,
+ *     features, hooks, context tools;
+ *   - "Find your path" is the home page's own section, and the hero's first action leads to it, as
+ *     does the main button at the end of every other section; the hero's second action leads to
+ *     the use case, and so does a second button in every other section but the use case and
+ *     "Find your path" (26 November).
+ *     Becoming an agentic organization is the aim; the visitor enters a situation, and the guide
+ *     gives the path (the hero's action reads "Find your path", 26 November); no single AI assistant is targeted;
+ *   - checked deliverables land as commits in a Git log, drawn in the solution (27 November; the
+ *     earlier rule of no Git in the words is lifted there);
+ *   - proof is a case study, never a count; the case studies are in Knowledge (28 November), and the home page grounds
+ *     its paths in one, Poesis's own, word for word (1 December: "The grounding: Poesis runs on Poesis");
+ *   - every section keeps the same dark tone;
+ *   - where adoption stalls is said on path B and in Running workflows, each for its side, not here (26 November).
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DomainOptions from '../components/DomainOptions.astro';
+import AgentPrompt from '../components/AgentPrompt.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
-import DeliveryStatus from '../components/DeliveryStatus.astro';
-import ArchMap from '../components/ArchMap.astro';
-import PlatformValues from '../components/PlatformValues.astro';
-import CatalogCard from '../components/CatalogCard.astro';
-import { poesisUsage, useCaseStatus } from '../data/usage.ts';
-import { qualityCard, serviceCard, useCaseCard } from '../data/catalog-card.ts';
-import { plannedClass } from '../data/poesis-platform.ts';
-import { qualityCategories, qualitiesPublishedBy } from '../data/qualities.ts';
-import ThinkBottleneckDiagram from '../components/ThinkBottleneckDiagram.astro';
-import ThinkTherapyDiagram from '../components/ThinkTherapyDiagram.astro';
-import { actorTypes } from '../data/usage-actors.ts';
-import { services } from '../data/services.ts';
+import PathCta from '../components/PathCta.astro';
+import OutcomeDeck from '../components/OutcomeDeck.astro';
+import PeerMirror from '../components/PeerMirror.astro';
+import SolutionCard from '../components/SolutionCard.astro';
+import { faqLd, homeFaq } from '../data/faq.ts';
+import { eyebrowOf } from '../data/site-navigation.ts';
+import { heroStory } from '../data/hero-story.ts';
+import { aiAssistants, discussionsIn, harness, installOneLiner, newDiscussionIn, safLinks } from '../data/saf.ts';
+import { serviceName, services } from '../data/services.ts';
+import { channels, contactEmail, externalLinkAttributes } from '../data/site.ts';
+import { entryOf, poesisOn, situations } from '../data/situations.ts';
+import { platformSolutions, type DeliveryState, type Feature } from '../data/poesis-platform.ts';
+import { builds, runs } from '../data/grounding.ts';
 
-/** The homepage shows what the platform already serves; the catalogs hold the full backlog. */
-const currentUseCases = poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'delivered');
-/** Only the qualities the platform itself bears; solution and product qualities live on their own pages. */
-const platformQualityCards = qualityCategories
-  .flatMap((category) => qualitiesPublishedBy(category.slug, 'platform'))
-  .map(qualityCard);
-const platformQualityNotes = qualityCategories.filter((category) => category.note && qualitiesPublishedBy(category.slug, 'platform').length);
-const serviceCards = services.map(serviceCard);
-const usageActorGroups = [
-  { label: 'People', actors: actorTypes.filter((actor) => actor.kind === 'human') },
-  { label: 'Systems', actors: actorTypes.filter((actor) => actor.kind === 'system') },
-].filter((group) => group.actors.length > 0);
+/** The title of the page and its H1: what Poesis offers, with the category a buyer searches for (Clément Cazaud,
+ * 26 November 2026); "Become", not "Build": Poesis builds it with its clients (28 November 2026). */
+const heroTitle = 'Become an agentic organization';
+/** What search engines and shared links show (Clément Cazaud, 1 December 2026): the title, then the slogan, by SAF. */
+const description = 'Become an agentic organization: your expertise, encoded and executed under deterministic control by SAF, the open source agentic framework by Poesis.';
+
+/**
+ * The solution: the three products of SAF, in the order an artifact goes through them (Clément
+ * Cazaud, 26 November 2026), each said for what it is technically, then listed by its features as
+ * the platform map has them (src/data/catalog/poesis-platform.json), with their delivery state.
+ *   - Organizations are extensions of the harness, installed as plugins; the box says only their
+ *     features (Clément Cazaud, 26 November 2026).
+ * The features are drawn as the platform map of the catalog drew them until 29 November 2026 (a line
+ * per feature, its delivery state at the right), without links. Each product's name is a heading, for its
+ * keyword; the workspace's says "shared memory", a keyword too.
+ *   - The harness is a deterministic CLI (saf-agentic-harness: `harness.py <function>`), portable:
+ *     its core knows no host, and an adapter plugs it into the harness of each AI assistant.
+ *   - The workspace is a Git repository: artifacts in Git, journals beside them. Here, Git is
+ *     named on purpose: this section says what the products are.
+ */
+const saf = platformSolutions.find((solution) => solution.slug === 'saf')!;
+const productOf = (slug: string) => saf.products.find((product) => product.slug === slug)!;
+/**
+ * The features are named without their delivery state: the home page lists what each product does
+ * (Clément Cazaud, 26 November 2026); the states stay on the platform map.
+ * Features the home page shows beyond the platform map, added by Clément Cazaud (26 November
+ * 2026) and written into the roadmap register (poesis/strategy/roadmap.md); the Knowledge catalog
+ * stays at its published baseline until he decides to update it. States checked in the repositories:
+ * the ACL and the workspace are declared in saf-agentic-organization/conf
+ * (access-control-list.conf.yaml, workspace.conf.yaml).
+ */
+interface ShownFeature { name: string; blurb: string; state: DeliveryState }
+/** Names the home page shows in place of the catalog's (Clément Cazaud, 26 and 27 November 2026); the catalog keeps its own. */
+const shownNames: { [slug: string]: string } = {
+  artifacts: 'Artifact schemas & templates',
+  'skills-instructions-prompt-injection': 'Skill & instruction injection',
+};
+/** Descriptions the home page shows in place of the catalog's, in the words of the SAF specifications (Clément Cazaud,
+ * 1 December 2026: "reuse as much as possible Poesis terms; see the specs"): an artifact, not a deliverable, its schema
+ * validated at every write and its template the file a worker starts from (saf-agentic-harness/def/core/spec.md,
+ * saf-agentic-organization/instructions/shared/step-contract.instructions.md); orchestrators, SAFe roles and experts
+ * (saf-agentic-organization/docs/catalog.md). The catalog keeps its own. */
+const shownBlurbs: { [slug: string]: string } = {
+  agents: 'Declare the agents of the organization: orchestrators, which drive its workflows; SAFe roles, which own its artifacts; experts, which challenge them.',
+  artifacts: 'Declare each artifact kind: its schema, against which every write is validated, and its template, from which a worker starts.',
+};
+const fromCatalog = (feature: Feature): ShownFeature => ({ name: shownNames[feature.slug] ?? feature.name, blurb: shownBlurbs[feature.slug] ?? feature.blurb, state: feature.delivery.state });
+/* The target the SAF work items set (Clément Cazaud, 29 November 2026: "integrate the target defined more or less by
+   these work items"), beside what the catalog lists: the intelligence models an organization integrates (poesis#64,
+   R3), planned. The organization's workspace, named "Workspace structure" until 30 November 2026, is "Workspace". The
+   same day Clément Cazaud took off the organization its context tools and its auto development workflow, and off the
+   harness its semantic validation, its artifact transaction and its organization contracts: the harness shows what
+   the platform map lists. */
+const added: { [product: string]: { after: string; features: ShownFeature[] }[] } = {
+  'safe-agentic-organization': [{
+    after: 'artifacts',
+    features: [
+      { name: 'Access Control List (ACL)', blurb: 'Declare roles, each granting the creation, update or deletion of artifact kinds, and the agents that hold them; the harness checks these grants at every write.', state: 'delivered' },
+      { name: 'Workspace', blurb: 'Declare the workspace: where every artifact kind lives, with its template and cardinality.', state: 'delivered' },
+      { name: 'Cognition', blurb: 'Integrate the intelligence models your organization allows, each rated on the capabilities the harness defines, as Cognify sets them; the harness resolves one for each step.', state: 'planned' },
+    ],
+  }],
+};
+/** The order the home page shows a box's rows in, where it is not the catalog's (Clément Cazaud, 2 December 2026:
+ * "workflows under the ACL; more logical, structured, consistent"): what an organization's agents are and know, the
+ * kinds of artifacts and the grants on them, the workflows that use both, then where it works and what it thinks with.
+ * Its intelligence models are named Cognition the same day, as Cognify integrates them and as the workspace holds the
+ * context tools ("it is not clear what intelligence models are"). */
+const shownOrder: { [product: string]: string[] } = {
+  'safe-agentic-organization': ['Agents', 'Skills', 'Instructions', 'Artifact schemas & templates', 'Access Control List (ACL)', 'Workflows', 'Workspace', 'Cognition'],
+};
+const featuresOf = (slug: string) => {
+  const features = productOf(slug).features.flatMap((feature) => [
+    fromCatalog(feature),
+    ...(added[slug] ?? []).filter((insert) => insert.after === feature.slug).flatMap((insert) => insert.features),
+  ]);
+  const order = shownOrder[slug];
+  return order ? [...features].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)) : features;
+};
+/** The SAF components, named with their prefix (Clément Cazaud, 27 November 2026). */
+const solutionParts = [
+  { icon: 'org-agents', product: 'SAF Agentic Organization', label: 'Constituents', features: featuresOf('safe-agentic-organization') },
+  { icon: 'shield-check', product: 'SAF Agentic Harness', features: featuresOf('agentic-harness') },
+];
+/**
+ * One plugin (Clément Cazaud, 29 November 2026: "one plugin only, embedding the agentic organization, the
+ * harness"), the organization's: named "Agentic Org Plugin" on 30 November 2026, then "SAF as plugin" (1 December 2026). Since 30 November 2026 the drawing shows
+ * those two alone in it: the two managers and the host adapter were taken off it (Clément Cazaud: "from the solution,
+ * remove manager and the adapter").
+ */
+
+/**
+ * The AI assistant (Clément Cazaud, 27 November 2026): GitHub Copilot today, Claude and other AI
+ * assistants next. It holds one SAF plugin (29 November 2026), embedding the organization and the harness, and its agent
+ * runtime, apart from them. The runtime holds only its own harness, whose hooks fire at each
+ * boundary of a session; each reaches ours as one of the twelve commands of its host-agnostic core
+ * (saf-agentic-harness/def: harness.sd.puml). The core reads the organization's validated configuration.
+ * The agent runtime writes into the context tools of the workspace, outside the assistant, each write
+ * checked by our harness at the hook before it is made (30 November 2026, saf#19). The drawing
+ * replays one step in that order, the hook lit on the runtime's harness and the command on its way to
+ * ours, a write refused once then let through into a tool (src/scripts/solution-flow.ts). The agent runtime is named
+ * by what it brings to the drawing, its hooks (Clément Cazaud, 2 December 2026: "add hooks, plural, to the title of the
+ * agent runtime; clearer"), on every screen; since 3 December 2026 its hooks are a panel of their own, as the features
+ * and the constituents ("detach hooks"), and its title is its name alone.
+ */
+/** The demo, asked for on the form of the Discovery, its option chosen (src/scripts/contact-form.ts, ?first=demo; Clément
+ * Cazaud, 3 December 2026: "beside your domain, a CTA book a demo"). */
+const demoRequest = `${services.discovery.href}?first=demo#contact`;
+const assistant = { window: 'Your AI Assistant augmented by the Poesis SAF plugin', runtime: 'Agent Runtime' };
+/**
+ * The SAF Agentic Workspace (Clément Cazaud, 30 November 2026: "no more specifically a Git repo as workspace; a workspace
+ * is a group of context tools used by the agent and human organization; it is the agent runtime that writes in these
+ * tools; the SAF harness just controls its writing at the hook"; then "SAF Agentic Workspace", "artefacts under their
+ * respective context tools", "the flow is bidirectional between context tools and the assistant: read/write"; saf#19
+ * Harnessed Context Tools, rules R14 to R17 of poesis#64). Its tools, in this order (Clément Cazaud, 30 November 2026:
+ * "backlog, reference framework, code, documents, remove the rest"; pull requests and a wiki were drawn until then): the
+ * payments team at Acme of the example registry of the Agentic Organization Manager (saf#13), its tracker in Jira, its
+ * reference framework (saf#10: it lives in the workspace) and its code in files under Git, its documents in Microsoft
+ * 365 (below). Under each tool, the artifacts it holds, the newest first, each named by a URI with its scheme (the same
+ * day: "reference artefacts as URIs, with protocols"). Since 2 December 2026 each is the artifact's own address, as the
+ * tool gives it (Clément Cazaud: "a real URI, technically conformant to the standards"): MCP names a resource by any URI
+ * of RFC 3986, with no scheme of its own, and the MCP servers of Atlassian and Microsoft serve tools that take an issue
+ * by its key or a file in a library, not resources of a scheme of theirs; so an issue is its https address in Jira, a
+ * file in Microsoft 365 its https address in SharePoint, here in a document library named Docs, and a file under Git
+ * its file: URI. jira:// and sharepoint:// stood for them for a day, schemes no server defines. The replay writes one at
+ * each write
+ * it lets through, and reads others (src/scripts/solution-flow.ts). Each tool shows its last two (three until
+ * 2 December 2026, when the workspace was set as tall as the plugin beside it). Until 27 November
+ * 2026 a managed Git repository shown by its commits; then, for a day, the tools above a list of the checked writes.
+ *
+ * They are the visitor's own, the tools they chose to integrate into their workspace, neither imposed nor hosted by
+ * Poesis (Clément Cazaud, 2 December 2026: "the user must not read the context tools as the ones we impose or carry; they
+ * are the context tools they will have chosen to integrate into the agentic workspace… keep it consistent and simple"):
+ * "Your context tools", as the window is "Your AI Assistant". The same day, the reference framework in files under Git,
+ * as Poesis recommends it ("not an MCP server; files and Git"): its rules are artifacts of the workspace, managed by
+ * workflows (saf#10); and the documents in Microsoft 365, reached through an MCP server ("PowerPoint, XLS…, with
+ * SharePoint"): each an artifact kind of the SAF Agentic Organization in the Office format a
+ * team would keep it in, PI objectives in Excel, a product roadmap in PowerPoint, and the features and their challenges
+ * the replay writes in Word. Confluence held the
+ * reference framework, and files under Git the documents, until then. The documents left the drawing on 3 December 2026
+ * (Clément Cazaud: "delete the context tool documents"): three tools, the backlog, the reference framework and the code;
+ * the address of an issue shortened the same day ("you can shorten it: https://acme.atlassian.net/PAY-151"), without
+ * the /browse/ of Jira.
+ */
+/** A URI in its parts: its scheme with its slashes, then each segment of its path with the slash after it. Where its
+ * line is short, a URI wraps between two parts only, after a slash (src/styles/site.css, .tools__artifact); the replay
+ * cuts the URIs it writes the same way (src/scripts/solution-flow.ts). */
+const uriParts = (uri: string) => {
+  const [, scheme = '', path = uri] = /^([a-z][a-z0-9+.-]*:\/*)(.*)$/.exec(uri) ?? [];
+  return [scheme, ...path.split(/(?<=\/)/)].filter(Boolean);
+};
+const contextTools = [
+  { slug: 'backlog', name: 'Backlog', kind: 'MCP server', artifacts: ['https://acme.atlassian.net/PAY-142', 'https://acme.atlassian.net/PAY-97'] },
+  { slug: 'reference-framework', name: 'Reference framework', kind: 'Files and Git', artifacts: ['file:///reference/api-rules.md', 'file:///reference/secure-coding.md'] },
+  { slug: 'code', name: 'Code', kind: 'Files and Git', artifacts: ['file:///src/cart/save-cart.ts', 'file:///src/cart/cart.test.ts'] },
+];
+/**
+ * The grounding (Clément Cazaud, 1 December 2026: "The grounding, or landing, double semantic: target of the path, and
+ * grounded, proved by real industrial usage"; then "SAF builds and runs Poesis; give indicators, see at the repos; we
+ * don't want to justify defensively"): where the paths land, Poesis itself; its teams run it on SAF (2 December 2026:
+ * "Poesis teams"; no ready-made organization named, nor a path, since Poesis built its own from scratch). What SAF runs
+ * and what it builds, in indicators counted in Poesis's repositories (src/data/grounding.ts). Until 1 December, a diagram
+ * of three orchestrators and their controls, the limits of the case and links to its repositories; until 2 December, a
+ * note under the indicators, the day they were counted and a link to the case study, both removed with the case study
+ * (Clément Cazaud: "remove the part counted in the repositories, read the case study").
+ */
+const groundingPanels = [
+  { icon: 'org-agents', title: 'SAF runs Poesis', label: 'Its organization', items: runs },
+  { icon: 'layers', title: 'SAF builds Poesis', label: 'Its platform', items: builds },
+];
+/** YouTube, once it opens: demos beside the use cases, tutorials in what the community gives (27 November 2026). */
+const youtube = channels.find((channel) => channel.key === 'youtube');
+
+/**
+ * The open source community, as an app (Clément Cazaud, 27 November 2026: the section was too
+ * verbose; something interactive, as the sections above): two lists, what the community gives you,
+ * support in the broad sense, up to the maintainers of SAF and Poesis, and how you give back; the item chosen
+ * beside them, with its action. The monthly call and the help to get started are the bridges from
+ * the community to Poesis.
+ *
+ * Each action leads to one precise place (Clément Cazaud, 29 November 2026): a category of GitHub Discussions, to read
+ * it or to open a discussion in it (Q&A for questions and help, Announcements for the call, Show and tell for what
+ * you built, Ideas for an improvement), or the documentation. Help to get started is asked in the open, not through
+ * the contact form; contributing is the guide of SAF as a whole, every product and repository, not one product's.
+ */
+type CommunityItem = {
+  key: string;
+  icon: 'message' | 'book-open' | 'youtube' | 'download' | 'users' | 'handshake' | 'lightbulb' | 'repos' | 'network' | 'star' | 'spark';
+  title: string;
+  text: string;
+  /** A command, where one makes the item concrete. */
+  code?: string;
+  action: string;
+  href: string;
+  track: 'developer_repo_click' | 'developer_docs_click' | 'developer_install_click' | 'business_contact_intent' | 'audience_follow_click';
+};
+const community: { key: string; title: string; items: CommunityItem[] }[] = [
+  {
+    key: 'gets',
+    title: 'What the community gives you',
+    items: [
+      { key: 'answers', icon: 'message', title: 'Answers to your questions', text: 'Search the Q&A of GitHub Discussions, or ask there: users and maintainers answer, with no response-time commitment (for one, Support by Poesis). A bug goes to the issues of its repository.', action: 'Open the Q&A', href: discussionsIn('q-a'), track: 'developer_repo_click' },
+      { key: 'docs', icon: 'book-open', title: 'Documentation and guides', text: 'The path of an agentic transformation, how an organization is built, integrated and run, and the products of SAF.', action: 'Read the documentation', href: safLinks.docs, track: 'developer_docs_click' },
+      ...(youtube ? [{ key: 'tutorials', icon: 'youtube', title: 'Demos and tutorials', text: 'SAF at work, and how to start, on the YouTube channel of Poesis.', action: 'Watch on YouTube', href: youtube.href, track: 'audience_follow_click' }] : []),
+      { key: 'install', icon: 'download', title: 'Ready-made organizations, free', text: `Plugins for your AI assistant: ${aiAssistants}. Install them, fork them and run them, with the community behind you.`, code: installOneLiner, action: 'Install one', href: '/docs/saf/agentic-transformation/pilot/#install-it', track: 'developer_install_click' },
+      { key: 'call', icon: 'users', title: 'A monthly community call', text: 'A live demo of SAF and your questions, open to everyone; each date is posted in the Announcements of GitHub Discussions.', action: 'See the announcements', href: discussionsIn('announcements'), track: 'developer_repo_click' },
+      { key: 'help', icon: 'handshake', title: 'Help to get started', text: 'Setting up your first organization or your first workflow? Say where you are in a new Q&A discussion: the community and the maintainers of SAF help you through it.', action: 'Ask for help', href: newDiscussionIn('q-a'), track: 'developer_repo_click' },
+    ],
+  },
+  {
+    key: 'gives',
+    title: 'How you give back',
+    items: [
+      { key: 'share', icon: 'spark', title: 'Share your experience', text: 'Transforming, integrating or using SAF: show the community what you built, what worked and what did not, in Show and tell.', action: 'Share in Show and tell', href: newDiscussionIn('show-and-tell'), track: 'developer_repo_click' },
+      { key: 'ideas', icon: 'lightbulb', title: 'Propose an improvement', text: 'An idea for any part of SAF, its harness, its organizations or its workspace: propose it in Ideas, where the community and the maintainers discuss it.', action: 'Propose an idea', href: newDiscussionIn('ideas'), track: 'developer_repo_click' },
+      { key: 'improve', icon: 'repos', title: 'Contribute to SAF', text: 'Issues and pull requests in the repository of each SAF product, each commit signed off under the Developer Certificate of Origin.', code: 'git commit -s', action: 'Read the contributing guide', href: safLinks.contributing, track: 'developer_docs_click' },
+      { key: 'publish', icon: 'network', title: 'Publish an organization of your own', text: 'Build an organization for your trade, share it as open source for others to use, and show it in Show and tell.', action: 'Build one', href: safLinks.createOrganization, track: 'developer_docs_click' },
+      { key: 'spread', icon: 'star', title: 'Spread the word', text: 'Star SAF and follow poesis-cloud on GitHub: it helps others find SAF, and shows you each new release.', action: 'Star SAF', href: safLinks.repositories, track: 'developer_repo_click' },
+    ],
+  },
+];
+/**
+ * "Get started", the former "Find your path" and the CRO's closing in one (Clément Cazaud, 28 November 2026): the
+ * visitor's domain first, nothing chosen beforehand, then three simple cards, one per path, A to C (src/data/situations.ts;
+ * the same day, five paths in a grid laid out as their tree were tried, then the adapt paths dropped and the cards
+ * put back). Each card: its letter and name, how it is taken under it (every path with the community, free, or with
+ * Poesis, which offers on it: src/data/services.ts, 2 December 2026), its time to build, and its guide; no
+ * situation it would fit (Clément Cazaud, later the same day: it "should not always be the case to take that path").
+ * No pilot and no demo on the cards, and no path guide to answer. Path A starts from a ready-made organization: it is
+ * greyed out, still shown, until a domain one covers is chosen (src/scripts/path-tree.ts).
+ *
+ * The night of 2 December 2026 (Clément Cazaud), the paths became situations (src/data/situations.ts): one path, the
+ * same for every organization, design, pilot and scale, a page of the SAF documentation for each stage; a situation
+ * says where you enter it, and its guide is the page of that stage, never the page that sums the path up.
+ */
+
+/** When each part of the hero's story starts, for its styles (src/styles/site.css). */
+const storyBeats = Object.entries({
+  mirror: heroStory.mirror.words,
+  agents: heroStory.mirror.agents,
+  supervise: heroStory.supervise.words,
+  result: heroStory.result.words,
+}).map(([beat, seconds]) => `--beat-${beat}:${seconds}s`).join(';');
+
+/**
+ * The sections above "Get started", in the order they are read (Clément Cazaud, 27 and 28 November 2026): each ends
+ * with "Get started" and "See" the next one; the last, just above it, with "Get started" alone, as every section
+ * under it.
+ */
+const aboveGuide = [
+  { id: 'concerns', name: 'the concerns' },
+  { id: 'use-case', name: 'the use cases' },
+  { id: 'solution', name: 'the solution' },
+  { id: 'open-source', name: 'the open source DNA' },
+];
+const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => section.id === id) + 1];
 ---
-<BaseLayout title="The Organizational Intelligence Platform" pageType="Home">
-  <section class="hero home-hero hero--split">
+<BaseLayout
+  title={heroTitle}
+  description={description}
+  pageType="Home"
+  jsonLd={[
+    { '@type': 'WebSite', name: 'Poesis', url: 'https://poesis.cloud/', description },
+    faqLd(homeFaq),
+  ]}
+>
+  <section class="masthead" id="hero" aria-labelledby="hero-title">
     <div class="container">
-      <p class="eyebrow">The foundation of the autonomous enterprise</p>
-      <h1>The Organizational Intelligence Platform.</h1>
-      <p class="lead">AI is entering sociotechnical organizations it doesn't understand. Humans have always scrambled in the same way. No technology has ever supplied a satisfactory capability to understand, define and realize the organization coherently end-to-end.</p>
-      <p class="lead">Poesis grounds humans and AI in a coherent end-to-end system that manages Definitions of any sociotechnical organization — its DNA — <strong>to efficiently and continuously define, govern and generate that organization</strong>.</p>
-      <div class="hero-promise">
-        <p>The DNA of the organization constitutes a living digital twin — the foundation for <strong>accelerating THINK, BUILD and RUN adequately</strong>, <strong>ultimately leading to the autonomous enterprise</strong>.</p>
-      </div>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="/pilot" data-demo-cta="homepage-hero-pilot"><Icon name="play" /> Shape a Pilot</a>
-      </div>
-      <p class="hero-note">Human-governed Definitions that people and AI can act on.</p>
-      <nav class="hero-sections" aria-label="On this page">
-        <a href="#pains"><span>Pain points</span></a>
-        <a href="#affordances"><span>Affordances</span></a>
-        <a href="#usage"><span>Usage</span></a>
-        <a href="#qualities"><span>Qualities</span></a>
-        <a href="#services"><span>Services</span></a>
-        <a href="#portfolio"><span>Platform</span></a>
-      </nav>
-    </div>
-  </section>
-
-  <section id="pains" class="section section--soft home-inversion">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Pain points</p>
-        <h2>Drift at machine speed, or align at human speed.</h2>
-        <p class="lead">This is the central tension of industrial GenAI adoption. GenAI accelerates the production of artifacts, but not the production of Definition and governance required to viably deliver these artifacts.</p>
-        <p class="lead">The scarce resource is now more than ever the THINK: the AI and human capacity to define and govern these Definitions for BUILD to generate from and RUN to maintain from.</p>
-      </div>
-      <ThinkBottleneckDiagram />
-    </div>
-  </section>
-
-  <section id="affordances" class="section home-therapy">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Affordances</p>
-        <h2>The Poesis Gene Therapy</h2>
-        <p class="lead">Poesis resolves the historical THINK pathology &mdash; for AI, people, and programmatic tools, to accelerate THINK, BUILD and RUN at the expected rate and safety.</p>
-      </div>
-      <ThinkTherapyDiagram />
-    </div>
-  </section>
-
-  <section id="usage" class="section section--soft home-usage">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Usage</p>
-        <h2>The organization becomes intelligible.</h2>
-        <p class="lead">To the people and the machines who think, build, and run it. Definitions stop being prose: a structured causal context that can be reasoned over, taught, governed, simulated, and continuously evaluated.</p>
-      </div>
-
-      <h3 class="home-usage-subhead" id="usage-actor-heading">Who is it for</h3>
-      <div class="home-usage-filter">
-        <div class="field home-usage-field">
-          <select id="usage-actor" aria-labelledby="usage-actor-heading">
-            <option value="">Everyone</option>
-            {usageActorGroups.map((group) => (
-              <optgroup label={group.label}>
-                {group.actors.map((actor) => <option value={actor.slug} data-hook={actor.hook}>{actor.name}</option>)}
-              </optgroup>
-            ))}
-          </select>
+      {/* One story, in the order it is read on a phone (Clément Cazaud, 27 November 2026): the title, the
+          drawing under it, the lead, one sentence per beat of the drawing, and the actions. The lead is two
+          paragraphs: what the framework does, builds and runs; then the outcome, apart.
+          The story waits for the drawing's script, which adds what moves (src/scripts/peer-mirror.ts).
+          Over it, the CRO's eyebrow (27 November 2026), which names SAF (Clément Cazaud, 29 November 2026); the CRO's trust indicators under it were taken off, and the actions
+          set a little lower (Clément Cazaud, 29 November 2026). The first sentence is what the framework builds (the
+          same day: no mirror, no orchestrator in it); the first sentence is labelled Build, the second Run, not the drawing; the third Grow,
+          each label with the number of its sentence (Clément Cazaud, 29 November 2026). Then the first two sentences
+          became what the framework does, builds and runs, each with what it brings, and the third the outcome, the
+          people as the supervisors of their peers in it (the same day); the first two then said the value the platform's
+          roadmap sells (poesis#64, #63, #65): built from proven methods, fitted to the client's models and tools, in the
+          assistants the teams use; run within the client's rules, checked, gated by a human, improving itself. Then
+          Clément Cazaud's own wording of the first two (the same day), and the third a summary of the outcomes the page
+          details next, class by class, under the title it leads to ("Industrial-grade AI operations. No AI pain points."). Then the first says
+          what the framework encodes, your expertise, in the slogan's word, and the third is labelled Outcome, what it is,
+          not a third phase (Clément Cazaud, 1 December 2026; Grow until then). Then the third says what your operations
+          become, in the words of that title, where it said your AI operations alone (Clément Cazaud, 2 December 2026: "too
+          limiting a scope… your operations become AI industrial grade… be rigorous on the coherence between the hero and
+          The concerns"): its eight qualities are the eight classes of the concerns, in their order. */}
+      <div class="masthead__story" data-story="off" style={storyBeats}>
+        {/* The H1 is the title of the page, word for word (SEO register, rule 12). */}
+        <div class="masthead__head">
+          <p class="eyebrow masthead__eyebrow">{eyebrowOf('hero')}</p>
+          <h1 id="hero-title">Become an <span class="masthead__accent">agentic organization</span>.</h1>
+          {/* No line under the title: the slogan of Poesis was there for a day, then dropped from the hero (Clément
+              Cazaud, 1 December 2026: "drop from hero"); it follows the name in the footer (src/data/slogan.ts). */}
         </div>
-        <p class="home-usage-hook" id="usage-actor-hook" hidden></p>
-      </div>
-
-      <h3 class="home-usage-subhead">What they do with it</h3>
-      <ul class="think-consequence-list catalog-grid usage-case-list home-usage-cases">
-        {currentUseCases.map((useCase) => <CatalogCard card={useCaseCard(useCase)} as="h4" />)}
-      </ul>
-      <p class="home-usage-empty" id="usage-empty" hidden>No delivered use case names this actor type yet. <a href="/catalog/usage">Browse all use cases &rarr;</a></p>
-
-      <h3 class="home-usage-subhead">What it is worth</h3>
-      <PlatformValues />
-
-      <div class="hero-cta home-usage-cta">
-        <a class="btn btn-primary" href="/pilot" data-demo-cta="homepage-usage-pilot"><Icon name="play" /> Shape your Pilot</a>
-        <a class="btn btn-ghost" href="/catalog"><Icon name="grid" /> Discover the catalog</a>
+        <PeerMirror id="story" />
+        <p class="masthead__lead"><span class="masthead__beat masthead__beat--mirror"><span class="masthead__phase">Build</span> SAF <strong>encodes your expertise into agentic organizations</strong>, built on proven methods and fitted to your organization, its context and capabilities.</span> <span class="masthead__beat masthead__beat--supervise"><span class="masthead__phase">Run</span> It then <strong>runs</strong> your agentic organizations <strong>within your rules toward your objectives</strong>, through the popular AI assistants your teams already use.</span></p>
+        <p class="masthead__lead masthead__lead--result"><span class="masthead__beat masthead__beat--result"><span class="masthead__phase">Outcome</span> As a result, your operations become <strong>industrial-grade AI operations</strong>: more productive, <span style="white-space:nowrap">cost-efficient</span> and of higher quality, yet secure, supervised, regulated, governed and sovereign.</span></p>
+        {/* What the page shows under the hero, then "Get started", on their right (Clément Cazaud, 29 November 2026;
+            it came first since 27 and 28 November 2026), each with its arrow. */}
+        <div class="masthead__actions">
+          <a class="btn btn-ghost btn-lg" href="/#concerns" data-track="business_transformation_click" data-track-id="home-hero-outcomes">See the concerns <Icon name="arrow-down" size={18} /></a>
+          <a class="btn btn-ghost btn-lg" href="/#use-case" data-track="business_transformation_click" data-track-id="home-hero-use-case">See the use cases <Icon name="arrow-down" size={18} /></a>
+          <a class="btn btn-primary btn-lg" href="/#get-started" data-track="business_transformation_click" data-track-id="home-hero-path">Get started <Icon name="arrow-down" size={18} /></a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="qualities" class="section home-postures">
+  {/* The concerns, at #concerns since 1 December 2026; links published as /#outcomes land here too. Their measures keep
+      the name "outcomes" (data-track-id), so that the counts before and after read as one. */}
+  <section class="band band--raised" id="concerns" aria-labelledby="concerns-title">
+    <span id="outcomes" aria-hidden="true"></span>
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Qualities</p>
-        <h2>It joins your estate. It never owns it.</h2>
-        <p class="lead">A governance layer earns trust only if you can leave it. The Definition model is an open, inspectable standard rather than a proprietary format; execution runs inside a control boundary you define, on infrastructure you already operate &mdash; cloud where it serves you, never as a condition. And because governance claims are worthless without their limits, each quality below states what it guarantees and where that guarantee stops.</p>
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('concerns')}</p>
+        {/* What the concerns come to, and what they no longer are (Clément Cazaud, 1 December 2026), broken between its
+            two sentences where a line does not hold them. */}
+        <h2 id="concerns-title" class="sentences"><span>Industrial-grade AI operations.</span> <span>No AI pain points.</span></h2>
       </div>
+      {/* A deck of cards (Clément Cazaud, 28 November 2026): eight classes, supervision and regulation back among
+          them, each shown by its suit; the one picked lands on the table with all it holds (src/data/outcomes.ts). */}
+      <OutcomeDeck />
+      <PathCta source="outcomes" direction="down" next={nextOf('concerns')} />
+    </div>
+  </section>
 
-      <div class="home-posture">
-        <ul class="think-therapy__grid catalog-grid home-posture__list">
-          {platformQualityCards.map((card) => <CatalogCard card={card} as="h3" variant="platform" />)}
-        </ul>
-        {platformQualityNotes.map((category) => (
-          <p class="home-posture__note">{category.noteState && <DeliveryStatus state={category.noteState} />} {category.note}</p>
-        ))}
+  <section class="band" id="use-case" aria-labelledby="use-case-title">
+    <div class="container intro--demo-band">
+      <div class="band-head band-head--line">
+        <p class="eyebrow">{eyebrowOf('use-case')}</p>
+        <h2 id="use-case-title">See a SAF agentic organization at work.</h2>
       </div>
+      <AgentPrompt id="home-prompt" source="home" />
+      {youtube && <p class="demo-more"><a href={youtube.href} {...externalLinkAttributes} data-track="audience_follow_click" data-track-id="home-use-case-youtube"><Icon name="youtube" size={18} /> More demos on YouTube</a></p>}
+      <PathCta source="use-case" direction="down" next={nextOf('use-case')} />
+    </div>
+  </section>
 
-      <div class="hero-cta">
-        <a class="btn btn-ghost" href="/catalog/qualities"><Icon name="check-badge" /> All qualities</a>
+  <section class="band band--raised" id="solution" aria-labelledby="solution-title">
+    <div class="container">
+      {/* Its title on one line where the screen allows it (Clément Cazaud, 29 November 2026). */}
+      <div class="band-head band-head--line">
+        <p class="eyebrow">{eyebrowOf('solution')}</p>
+        <h2 id="solution-title">See the SAF agentic framework at runtime.</h2>
+      </div>
+      <div class="components components--runtime" data-solution-flow>
+        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and its agent runtime, with its hooks. The plugin embeds the SAF Agentic Organization, made of its constituents, and the SAF Agentic Harness, made of its features; the constituents of the organization are declared to the harness. As the organization's agents work, the harness of the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. The SAF Agentic Workspace is made of your context tools, the ones you choose to integrate into it, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files under Git, a backlog in Jira, reached through an MCP server. The agent runtime reads these tools and writes into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
+        {/* The window of the AI assistant of the use cases, seen from behind (Clément Cazaud, 30 November 2026): the
+            same frame and the same bar, its dots and its title, mirrored by the styles as one sees a window from its
+            back, to show what happens behind the scene (2 December 2026: "as we had done before, the other way round");
+            the letters stay in their order here, for whoever reads them without the drawing. */}
+        <div class="runtime app-window app-window--behind">
+          <div class="runtime__head app-window__bar">
+            <span class="app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="app-window__title">{assistant.window}</span>
+          </div>
+          {/* One plugin, the organization's, embedding the organization and the harness (Clément Cazaud, 29 November
+              2026); the managers and the adapter are no longer drawn (30 November 2026). Its frame a hairline, its name
+              inside, as far from its boxes and from the window as every box nested in another is. The constituents of
+              the organization are declared to the harness: a line of close dots, its tip at the harness. */}
+          <div class="plugin">
+            <span class="plugin__pill">SAF as plugin</span>
+            <div class="runtime__org"><SolutionCard {...solutionParts[0]} /></div>
+            <div class="runtime__config" aria-hidden="true"><span class="runtime__config-line"></span><span class="runtime__config-label">constituent declarations</span></div>
+            <div class="runtime__harness"><SolutionCard {...solutionParts[1]} /></div>
+          </div>
+          {/* The agent runtime: its frame drawn as the plugin's (Clément Cazaud, 30 November 2026: "agent runtime frame same
+              as plugin"). It holds no box any more (2 December 2026: "no need to show a box for the harness of the
+              assistant and its hooks; labels that change, a hook as the source and a command of the harness as the
+              target"): the hook that fires, where the link that takes it to the SAF harness leaves, whose command is
+              named at the other end. Its harness, its hooks in their pairs, stood in a box of their own from 30 November
+              to 2 December 2026. Since the same day a rail beside the plugin, at its right, written down its length
+              ("beside SAF as plugin, at its level; vertical, the reading turned by 90 degrees"); under the plugin until
+              then. The hook by its name alone, its start fixed (the same day: "no need to add in grey 'before a tool
+              call'; align the hooks at their start"); at rest and without scripts it says nothing, the title naming the
+              hooks. */}
+          {/* The agent runtime, a card as the components of SAF are, its name their title without an icon (Clément
+              Cazaud, 3 December 2026: "frame the agent runtime with a card rather than the hooks; no space between its
+              edges and the hooks; the agent runtime in white, in the style of the SAF components, without an icon"); a
+              frame as the plugin's that morning. Its hooks shown as the features and the constituents are (the same
+              day: "detach hooks"): its band "Hooks", then the hook that fires, its name in the type of the items, lit
+              over the whole of its fixed place ("the background of the hook's name takes all its fixed place"). */}
+          <div class="component runtime__host">
+            {/* Its name, not a title: bold and white, at the size of what it holds (Clément Cazaud, 3 December 2026: "a font
+                size adapted to its content; it should not be a title; just fat and white"); the title of the cards that
+                morning. */}
+            <p class="runtime__name">{assistant.runtime}</p>
+            <p class="component__label">Hooks</p>
+            <p class="runtime__hook" data-hook-label><span class="runtime__hook-name" data-hook-name></span></p>
+          </div>
+          {/* Across the gap, from the agent runtime to the plugin: the commands, the name of the one on its way, and the
+              verdict on a write, drawn as the hero draws a decision (src/components/PeerMirror.astro; Clément Cazaud,
+              30 November 2026): a ring, a cross for a write refused, a tick for a write let through, finely drawn in the
+              tones of the drawing (2 December 2026). */}
+          <div class="runtime__link runtime__link--commands" aria-hidden="true">
+            <span class="runtime__line"><i></i></span>
+            <span class="runtime__label" data-command>harness commands</span>
+            <span class="components__verdict">
+              <svg class="is-no" viewBox="-10 -10 20 20" focusable="false"><circle r="8.5" /><path d="M-3-3 3 3M3-3-3 3" /></svg>
+              <svg class="is-ok" viewBox="-10 -10 20 20" focusable="false"><circle r="8.5" /><path d="M-3.6.3-1.2 2.7 3.6-2.4" /></svg>
+            </span>
+          </div>
+        </div>
+        {/* Between the agent runtime and the tools of the workspace, both ways: it reads them, and writes into them, each
+            write checked at the hook first; their artifacts' I/O (Clément Cazaud, 2 December 2026: "rather artifact I/O";
+            "artifact reads / writes" until then). The workspace stands beside the window, as tall as the plugin and the
+            agent runtime (Clément Cazaud, 30 November 2026: "put the workspace at the height of the two other SAF
+            products"; 2 December 2026: "adjust its height to SAF as plugin and the agent runtime"). */}
+        <div class="components__flow components__flow--land" aria-hidden="true">
+          <span class="components__line"><i></i></span>
+          <span class="components__artifact">artifact I/O</span>
+        </div>
+        <div class="tools">
+          <SolutionCard icon="database" product="SAF Agentic Workspace" features={[]}>
+            <p class="component__label">Your context tools</p>
+            <ul class="tools__list" aria-label="Your context tools, in the SAF Agentic Workspace">
+              {contextTools.map((tool) => (
+                <li class="tools__tool" data-tool={tool.slug}>
+                  <p class="tools__row"><span class="tools__name">{tool.name}</span> <span class="tools__kind">{tool.kind}</span></p>
+                  <ul class="tools__artifacts" data-artifacts aria-label={`Artifacts in ${tool.name}, the newest first`}>
+                    {tool.artifacts.map((artifact) => <li class="tools__artifact">{uriParts(artifact).map((part) => <span>{part}</span>)}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </SolutionCard>
+        </div>
+        {/* The flows, drawn over the boxes by src/scripts/solution-flow.ts as the hero draws its own, and their names. */}
+        <svg class="flows" data-flows aria-hidden="true" focusable="false"></svg>
+        <div class="flows__labels" data-flow-labels aria-hidden="true"></div>
+      </div>
+      <PathCta source="solution" direction="down" next={nextOf('solution')} />
+    </div>
+  </section>
+
+  <section class="band" id="open-source" aria-labelledby="open-source-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('open-source')}</p>
+        {/* Clément Cazaud, 29 November 2026 (it was "Built in the open, with its open source community."). */}
+        <h2 id="open-source-title">Get free support from the open source community and become part of it.</h2>
+      </div>
+      {/* The community as a deck of cards, as the outcomes are (Clément Cazaud, 28 November 2026): two hands, what the
+          community gives you and how you give back, side by side in one row, each under its name (the same day); the
+          card picked moves to the table, where its words, its command and its action show (src/scripts/outcome-deck.ts).
+          Without the script, every face shows, one under the other. The menu's "Contribute" leads here. */}
+      <div class="deck deck--community" data-deck data-community style={`--fit:${Math.max(...community.flatMap((side) => side.items.flatMap((item) => item.title.split(/\s+/).map((word) => word.length))))}`}>
+        <div class="deck__hands" style={`--sides:${community.map((side) => `minmax(0, ${side.items.length}fr)`).join(' ')};--most:${Math.max(...community.map((side) => side.items.length))}`}>
+          {community.map((side) => (
+            <div class="deck__side">
+              <p class="deck__group">{side.title}</p>
+              <div class="deck__hand" data-deck-hand data-community-tabs aria-label={side.title} style={`--cards:${side.items.length}`}>
+                {side.items.map((item) => (
+                  <button class="deck__card" type="button" data-deck-card data-community-tab>
+                    <span class="deck__glyph"><Icon name={item.icon} size={34} /></span>
+                    <span class="deck__name">{item.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="deck__table" data-deck-table>
+          <p class="deck__hint" data-deck-hint>Pick a card.</p>
+          {community.flatMap((side) => side.items.map((item) => (
+            <article class="deck__face deck__face--plain" id={`community-${item.key}`} data-deck-face data-community-panel>
+              <h3 class="deck__title">{item.title}</h3>
+              <p class="community__text">{item.text}</p>
+              {item.code && <pre class="community__code"><code>{item.code}</code></pre>}
+              <a class="community__action" href={item.href} {...(item.href.startsWith('http') ? externalLinkAttributes : {})} data-track={item.track} data-track-id={`home-oss-${item.key}`}>{item.action}</a>
+            </article>
+          )))}
+        </div>
+      </div>
+      <PathCta source="open-source" direction="down" next={nextOf('open-source')} />
+    </div>
+  </section>
+
+  {/* "The paths" (named so on 30 November 2026; "Get started" until then, which the buttons leading here still say),
+      the former "Find your path" and the CRO's closing in one (Clément Cazaud, 28 November 2026): the visitor's
+      domain, then the three situations, a simple card each; the visitor selects their path from their starting point,
+      each situation entering the one path at its stage (the night of 2 December 2026, when the section was "The
+      situations" for an hour, its title and eyebrow then put back). Links published as /#find-your-path land here too. */}
+  <section class="band band--raised" id="get-started" aria-labelledby="get-started-title">
+    <span id="find-your-path" aria-hidden="true"></span>
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('get-started')}</p>
+        <h2 id="get-started-title">Get your path to becoming an agentic organization.</h2>
+      </div>
+      {/* Two ways in (Clément Cazaud, 2 December 2026, at the request of the CRO): first Poesis, from a first call, its
+          Discovery, which takes the visitor by the hand to a proposal, with nothing to read first (src/data/services.ts:
+          the pre-sale of Poesis, offered as a service); then the guide, from the situation the visitor qualifies alone.
+          One row of four cards of one size since 3 December 2026 ("the layout is unbalanced; the cards the same height"):
+          with Poesis, its title over it as the guide's is, its demo asked for beside the domain of the guide, then the
+          card of the Discovery drawn as the three others; a line of the teal of the site between the two ways ("separate
+          it by a discreet or flashy separator, in the colour of the site"). */}
+      <div class="ways">
+        <div class="ways__poesis" data-poesis-way>
+          <h3 class="tree__title">Find your path with Poesis</h3>
+          {/* The demo, a line over it leading to it, as the domain has its label (Clément Cazaud, 3 December 2026: "add a
+              little text above it to lead to it"); at its natural width (the same day), as wide as its column for an
+              hour. */}
+          <div class="ways__demo">
+            <p class="ways__demo-lead">See SAF at work first</p>
+            {/* A secondary call (Clément Cazaud, 3 December 2026: "book a demo as secondary CTA"): the discovery call is the
+                main one. */}
+            <a class="btn btn-ghost" href={demoRequest} data-track="business_contact_intent" data-track-id="home-paths-demo">Book a demo</a>
+          </div>
+          <div class="path5 path5--poesis" data-discovery-card>
+            <p class="path5__key">{services.discovery.name}</p>
+            <h3 class="path5__name">Guided by Poesis, from the first call</h3>
+            <p class="path5__desc">{serviceName}</p>
+            <ol class="path5__steps">
+              {services.discovery.steps!.map((step) => <li><strong>{step.name}</strong> <span>{step.brief}</span></li>)}
+            </ol>
+            <p class="path5__actions">
+              {/* A main call as the demo is (Clément Cazaud, 3 December 2026: "book a discovery call is a primary CTA too"). */}
+              <a class="btn btn-primary btn-sm" href={services.discovery.action.href} data-track="business_contact_intent" data-track-id="home-paths-discovery-call">{services.discovery.action.label}</a>
+            </p>
+          </div>
+        </div>
+        {/* "Or", blended into the line between the two ways (Clément Cazaud, 3 December 2026). */}
+        <span class="ways__rule" aria-hidden="true"><span class="ways__or">or</span></span>
+        <div class="ways__guide">
+      {/* "Find your path with the community guide" (Clément Cazaud, 3 December 2026; "in the guide, with the community"
+          until then). */}
+      <h3 class="tree__title">Find your path with the community guide</h3>
+      <div class="tree" data-tree>
+        {/* The domain, one choice with the use cases' (src/scripts/domain-choice.ts); nothing chosen beforehand. */}
+        <div class="tree__domain">
+          <label class="tree__domain-label" for="get-started-domain">Your domain</label>
+          <select class="tree__select" id="get-started-domain" data-tree-domain data-domain-choice>
+            <option value="" selected disabled>Choose your domain</option>
+            <DomainOptions preselect={false} />
+          </select>
+          <p class="tree__none" data-tree-none hidden>No ready-made organization covers your domain yet: generate your own, situation B or C.</p>
+        </div>
+        <ol class="paths5">
+          {situations.map((situation) => (
+            <li class="path5" data-path-card data-path={situation.key} data-ready-made={situation.readyMade ? '' : undefined}>
+              <p class="path5__key">Situation {situation.key}</p>
+              {/* Its title, the transformation it leads to from its starting point, then its name, what it does (Clément
+                  Cazaud, 2 December 2026, late). */}
+              <h3 class="path5__name">{situation.title}</h3>
+              <p class="path5__desc">{situation.name}</p>
+              {/* Where it enters the path (the night of 2 December 2026): the stage its guide starts at, marked by a pin,
+                  as a starting point is on a map. */}
+              <p class="path5__entry" data-entry={situation.entry}><Icon name="map-pin" size={16} /> Starts at the {entryOf(situation).name.toLowerCase()}</p>
+              {/* How it is taken (2 December 2026): with the community, free, or with Poesis, its offers at the stages of
+                  the transformation in this situation; said, not linked. */}
+              <p class="path5__who">With the community, free</p>
+              <p class="path5__poesis">By Poesis: {poesisOn(situation)}</p>
+              <p class="path5__time" data-build-time><Icon name="clock" size={16} /> {situation.time}</p>
+              {situation.readyMade && <p class="path5__none" data-path-none hidden data-none-text="No ready-made organization covers your domain yet." data-unset-text="Choose your domain: situation A starts from a ready-made organization that covers it.">No ready-made organization covers your domain yet.</p>}
+              {/* One button (Clément Cazaud, the night of 2 December 2026): the guide, in the documentation, the page of
+                  the stage the situation enters the path at; each stage page leads to the offer of Poesis at its stage.
+                  "Take it with Poesis", to the page of the offers, was its second button that day. */}
+              <p class="path5__actions">
+                <a class="btn btn-ghost btn-sm path5__guide" href={entryOf(situation).docs} data-path-link data-track="business_transformation_click" data-track-id={`home-paths-${situation.key.toLowerCase()}-guide`}>Follow the guide</a>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+        </div>
       </div>
     </div>
   </section>
 
-
-  <section id="services" class="section section--soft" aria-labelledby="services-heading">
+  {/* The grounding (src/pages/index.astro, groundingPanels): SAF builds and runs Poesis. The organization it runs and
+      the platform it builds, each a box of SAF as in the solution, its indicators as rows, the figure first. */}
+  <section class="band" id="grounding" aria-labelledby="grounding-title">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Services</p>
-        <h2 id="services-heading">From first proof to organizational transformation.</h2>
-        <p class="lead">Evaluate Poesis on a real problem, shape your path toward enterprise autonomy, or prepare the workflows and context that make AI useful. Our service roadmap extends from transformation and context engineering to managed OIP and SIE, and GSM practitioner certification. Start today with a Poesis Pilot by agreement; all other offers are planned.</p>
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('grounding')}</p>
+        <h2 id="grounding-title">SAF builds and runs Poesis.</h2>
       </div>
-      <ul class="think-therapy__grid catalog-grid">
-        {serviceCards.map((card) => <CatalogCard card={card} variant="platform" />)}
-      </ul>
+      <div class="grounding">
+        <p class="grounding__lead">Poesis teams run its portfolio, its products and its delivery on SAF, and develop SAF itself that way.</p>
+        <div class="grounding__panels">
+          {groundingPanels.map((panel) => (
+            <SolutionCard icon={panel.icon} product={panel.title} features={[]}>
+              <p class="component__label">{panel.label}</p>
+              <ul class="grounding__figures">
+                {panel.items.map((item) => (
+                  <li class="grounding__figure">
+                    <span class="grounding__value">{item.value}</span>
+                    <span class="grounding__what"><span class="grounding__name">{item.name}</span> <span class="grounding__detail">{item.detail}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </SolutionCard>
+          ))}
+        </div>
+      </div>
+      <PathCta source="grounding" />
     </div>
   </section>
 
-  <section id="portfolio" class="section home-platform">
+  {/* The questions, the last section of the page (Clément Cazaud, 28 November 2026), under the grounding since
+      1 December 2026: on the raised ground, so that the bands still alternate. */}
+  <section class="band band--raised" id="questions" aria-labelledby="questions-title">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Platform</p>
-        <h2>Explore the complete solutions and products map.</h2>
-        <p class="lead">Specification, source content, local controls and planned integrations contribute in different ways. Explore each product for feature scope and historical version metadata.</p>
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('questions')}</p>
+        {/* Clément Cazaud, 29 November 2026 (it was "Questions about agentic organizations and the agentic framework."). */}
+        <h2 id="questions-title">Find your answers.</h2>
       </div>
-      <ArchMap />
+      <Faq items={homeFaq} />
+      <PathCta source="questions" />
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  const picker = document.querySelector<HTMLSelectElement>('#usage-actor');
-  const cases = [...document.querySelectorAll<HTMLElement>('.home-usage-cases > [data-usage-case]')];
-  const hook = document.querySelector<HTMLElement>('#usage-actor-hook');
-  const empty = document.querySelector<HTMLElement>('#usage-empty');
-  if (picker && cases.length && hook && empty) {
-    const apply = () => {
-      const actor = picker.value;
-      let shown = 0;
-      for (const card of cases) {
-        card.hidden = Boolean(actor) && !card.dataset.actors?.split(' ').includes(actor);
-        if (!card.hidden) shown++;
-      }
-      const selected = picker.selectedOptions[0];
-      hook.textContent = selected?.dataset.hook ?? '';
-      hook.hidden = !selected?.dataset.hook;
-      empty.hidden = shown > 0;
-    };
-    picker.addEventListener('change', apply);
-    apply();
-  }
+  import '../scripts/solution-flow.ts';
+  import '../scripts/outcome-deck.ts';
+  import '../scripts/path-tree.ts';
 </script>
 
-<style>
-  .home-usage-filter { margin: 0 0 1rem; }
-  .home-usage-field { max-width: 24rem; }
-  .home-usage-hook { margin: 1rem 0 0; font-size: 1.05rem; }
-  .home-usage-subhead { margin: 2.5rem 0 1.75rem; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .home-usage-cases > li[hidden] { display: none; }
-  .home-usage-empty { margin: 1.5rem 0 0; color: var(--muted); }
-  .home-usage-cta { margin-top: 2.5rem; }
-  @media (max-width: 640px) { .home-usage-cases { grid-template-columns: minmax(0, 1fr); } }
-</style>
+{/* Links published before the redesign pointed at sections of the former homepage, now the
+    platform overview of the Knowledge corpus. An anchor unknown to this page is looked up in
+    the overview and followed only if it exists there. */}
+<script is:inline>
+  (function () {
+    var hash = location.hash.slice(1);
+    if (!hash || !/^[A-Za-z0-9_-]+$/.test(hash) || document.getElementById(hash) || !window.fetch) return;
+    fetch('/knowledge/platform/')
+      .then(function (response) { return response.ok ? response.text() : ''; })
+      .then(function (html) { if (html.indexOf(' id="' + hash + '"') > -1) location.replace('/knowledge/platform/#' + hash); })
+      .catch(function () { /* the home page stays as it is */ });
+  })();
+</script>

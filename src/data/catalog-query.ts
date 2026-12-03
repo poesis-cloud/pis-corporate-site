@@ -4,12 +4,21 @@ export interface CatalogRecord { slug: string; actors: string[]; pains: string[]
 export interface CatalogSource { label: string; targets: Record<CatalogType, string[]> }
 export interface CatalogSnapshot { sources: Record<string, CatalogSource>; records: Record<CatalogType, CatalogRecord[]>; actors: string[]; pains: string[] }
 
+/**
+ * The type of the Knowledge Catalog each catalog type is (src/data/knowledge-catalog.ts). Since 29 November 2026 the
+ * views of each type are folded into the Knowledge Catalog (Clément Cazaud): the list of a type is the catalog narrowed
+ * to it, and the resources a resource relates to are the catalog narrowed to them (`source`).
+ */
+export const knowledgeTypeOf: Record<CatalogType, string> = {
+  actors: 'actor', pains: 'pain', usage: 'usage', values: 'value', features: 'feature', capabilities: 'capability', affordances: 'affordance', qualities: 'quality', solutions: 'solution', products: 'product',
+};
+
 export function catalogPath(type: CatalogType): string {
-  return `/catalog/${type}`;
+  return `/knowledge/?${new URLSearchParams({ type: knowledgeTypeOf[type] })}`;
 }
 
 export function catalogHref(type: CatalogType, source: string): string {
-  return `${catalogPath(type)}?${new URLSearchParams({ source })}`;
+  return `/knowledge/?${new URLSearchParams({ type: knowledgeTypeOf[type], source })}`;
 }
 
 export function filterCatalog(snapshot: CatalogSnapshot, type: CatalogType, query: URLSearchParams) {

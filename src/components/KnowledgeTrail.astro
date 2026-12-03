@@ -1,0 +1,73 @@
+---
+/**
+ * KnowledgeTrail — where a page is, in the bar above it, which stays under the header as the page scrolls (Clément
+ * Cazaud, 30 November 2026): a page of Knowledge, of Insights or of the documentation, and every other page but the home
+ * page (1 December 2026: "in the same form"), without a search. The bar is one line of a fixed height,
+ * so that what stays in place under it (a menu, the sections of a page) and a link to a section can count it
+ * (--trail-h, site.css): a trail longer than the screen scrolls sideways, and shows its end, the page, first.
+ *
+ * Clément Cazaud, 29 November 2026: the sub-menu of sections above every Knowledge page is gone, and Knowledge has a
+ * breadcrumb: Poesis, the Knowledge Catalog, the type of the resource (the catalog narrowed to it), the resource that
+ * holds it if any, the page (src/data/knowledge-catalog.ts). Beside it, the search of the catalog, which opens the
+ * catalog with the result of the query; on the catalog the search is the page's own. The page beneath it is rendered
+ * as it was published.
+ */
+import type { Crumb } from '../data/knowledge-catalog.ts';
+import { servicePage } from '../data/site-navigation.ts';
+
+interface Props {
+  trail: Crumb[];
+  /** Earlier commercial material: kept for reference, not the current offer. */
+  archive?: boolean;
+  /**
+   * The search of the section, at the right of the bar on every page of it (Clément Cazaud, 30 November 2026: always
+   * in the bar of the trail, and the same box everywhere).
+   * - Knowledge and Insights: a field that opens the index of the section with the words (`?q=`). On the index itself
+   *   it is the field of the page's own query (`form`, the id of that form), which narrows the page as one types.
+   * - The documentation ('docs'): the search of its own index, which shows its results under the field
+   *   (src/scripts/docs.ts mounts it).
+   */
+  search?: { action: string; label: string; form?: string } | 'docs';
+}
+const { trail, archive = false, search } = Astro.props;
+---
+<div class="kb-trail" data-pagefind-ignore>
+  <div class="container kb-trail__inner">
+    <nav class="kb-trail__crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Poesis</a></li>
+        {trail.map((crumb) => <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>)}
+      </ol>
+    </nav>
+    {search === 'docs' ? (
+      <div class="kb-trail__search docs-search" data-docs-search hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <div id="docs-search"></div>
+      </div>
+    ) : search?.form ? (
+      <div class="kb-trail__search" role="search" aria-label={search.label}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" name="q" form={search.form} placeholder={search.label} aria-label={search.label} autocomplete="off" />
+      </div>
+    ) : search && (
+      <form class="kb-trail__search" action={search.action} method="get" role="search" aria-label={search.label}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" name="q" placeholder={search.label} aria-label={search.label} autocomplete="off" />
+      </form>
+    )}
+  </div>
+</div>
+{archive && (
+  <div class="kb-trail-note" data-pagefind-ignore>
+    <div class="container">
+      <p class="kb-trail__archive" role="note">
+        <strong>Archived offer.</strong> This page records an earlier Poesis offer and is kept as published, for reference. What Poesis offers today: <a href={servicePage.href}>{servicePage.label}</a>, stage by stage.
+      </p>
+    </div>
+  </div>
+)}
+
+<script>
+  // A trail longer than its bar shows its end: the page, and what holds it.
+  for (const list of document.querySelectorAll<HTMLElement>('.kb-trail__crumbs ol')) list.scrollLeft = list.scrollWidth;
+</script>

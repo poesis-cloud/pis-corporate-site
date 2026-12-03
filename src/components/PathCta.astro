@@ -1,0 +1,46 @@
+---
+/**
+ * PathCta — the actions at the end of each section of the home page (Clément Cazaud, 27 November
+ * 2026): "Get started" (the former "Find your path", renamed on 28 November 2026), always the main
+ * action, wherever a visitor is reading. Above "Get started", "See" the section under this one
+ * beside it, as the visitor reads down; under it, "Get started" alone. "Get started" itself has no
+ * such actions: it is where they lead.
+ *
+ * The main action is on the right of the other, in every section (Clément Cazaud, 29 November 2026), as it is in
+ * the hero: "See" the next section, then "Get started", the two on the left of the section (the same day; for a few
+ * hours they sat at its right).
+ */
+import Icon from './Icon.astro';
+
+type Direction = 'up' | 'down';
+
+interface Props {
+  /** Names the section in the measurement events. */
+  source: string;
+  /** Inline, beside other actions, rather than on a line of its own. */
+  inline?: boolean;
+  /** Large buttons, as in the closing section. */
+  large?: boolean;
+  /** Where "Get started" is from here. */
+  direction?: Direction;
+  /** The section under this one, above the guide: its anchor and its name. */
+  next?: { id: string; name: string };
+}
+
+const { source, inline = false, large = false, direction = 'up', next } = Astro.props;
+const size = large ? ' btn-lg' : '';
+const iconSize = large ? 18 : 16;
+const arrow = (to: Direction) => (to === 'down' ? 'arrow-down' : 'arrow-up');
+const track = 'business_transformation_click';
+---
+{inline ? (
+  <>
+    {next && <a class={`btn btn-ghost${size}`} href={`/#${next.id}`} data-track={track} data-track-id={`home-${source}-next`} data-next-cta>See {next.name} <Icon name="arrow-down" size={iconSize} /></a>}
+    <a class={`btn btn-primary${size}`} href="/#get-started" data-track={track} data-track-id={`home-${source}-path`} data-path-cta>Get started <Icon name={arrow(direction)} size={iconSize} /></a>
+  </>
+) : (
+  <div class="path-cta actions">
+    {next && <a class={`btn btn-ghost${size}`} href={`/#${next.id}`} data-track={track} data-track-id={`home-${source}-next`} data-next-cta>See {next.name} <Icon name="arrow-down" size={iconSize} /></a>}
+    <a class={`btn btn-primary${size}`} href="/#get-started" data-track={track} data-track-id={`home-${source}-path`} data-path-cta>Get started <Icon name={arrow(direction)} size={iconSize} /></a>
+  </div>
+)}

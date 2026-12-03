@@ -1162,8 +1162,8 @@
       "tags": [
         "Systemic Agentic Framework"
       ],
-      "excerpt": "Local control foundations, SAFe-shaped method content and planned distribution and sourcing integrations.",
-      "tagline": "The Systemic Agentic Framework: local agentic workflows, explicit artifact contracts and planned evidence-backed SIE integration.",
+      "excerpt": "Local control foundations, SAFe-shaped method content and planned distribution.",
+      "tagline": "The Systemic Agentic Framework: local agentic workflows and explicit artifact contracts.",
       "description": "Deterministic decisions support probabilistic agents on declared hosts. Artifact quality, authenticated human gates and effect safety need acceptance; documents are not automatically tested or deployed systems.",
       "qualities": [
         "local-first-execution",
@@ -1224,39 +1224,36 @@
         {
           "slug": "local-first-delivery-plane",
           "name": "Local-first delivery plane",
-          "blurb": "Maintain a local delivery baseline by combining Git-backed artifacts, separate execution journals and contract checks when agent outputs are reconciled. Manual setup is available; collaboration, contract integration and transaction behavior remain incomplete. Installer and CI/publication pipelines are planned optional extensions, independent of hosted offerings.",
+          "blurb": "Maintain a local delivery baseline by combining Git-backed artifacts, separate execution journals and contract checks when agent outputs are reconciled. Manual setup is available; collaboration, contract integration and transaction behavior remain incomplete. Workspace set-up and an artifacts pipeline are planned optional extensions in the organization manager, independent of hosted offerings.",
           "state": "partial",
           "kind": "implementation",
           "features": [
-            "agentic-workspace/installer",
-            "agentic-workspace/workspace-data-plane",
-            "agentic-workspace/cicd-pipelines",
+            "agentic-organization-manager/integrate",
             "agentic-harness/logging",
             "agentic-harness/artifact-validation",
             "safe-agentic-organization/artifacts"
           ],
           "optional": [
-            "agentic-workspace/installer",
-            "agentic-workspace/cicd-pipelines"
+            "agentic-organization-manager/integrate"
           ]
         },
         {
-          "slug": "delivery-history-as-governed-context",
-          "name": "Delivery evidence sourcing",
-          "blurb": "Combine versioned workspace artifacts with captured execution journals to derive reviewable definition candidates carrying provenance and uncertainty. Bridge inference and draft promotion are planned; evidence covers captured work only, and contributions establish neither accepted definitions nor tested or deployed systems.",
+          "slug": "organization-lifecycle",
+          "name": "Build, integrate and run an organization",
+          "blurb": "Build an organization (generate, validate, test, package, publish), integrate it into its environment (its context tools, its intelligence models, a trial) and run it (observe the runs, feed back what they show) with one tool, the organization manager, which the organization’s plugin carries. Planned: none of it is released; today the SAF Agentic Organization builds itself with scripts of its own.",
           "state": "planned",
           "kind": "implementation",
           "features": [
-            "saf-sie-bridge/harness-history-sourcing",
-            "agentic-workspace/workspace-data-plane",
-            "agentic-harness/logging"
+            "agentic-organization-manager/build",
+            "agentic-organization-manager/integrate",
+            "agentic-organization-manager/run"
           ]
         }
       ],
       "products": [
         {
           "slug": "agentic-harness",
-          "name": "Agentic Harness",
+          "name": "SAF Agentic Harness",
           "currentVersion": "1.0",
           "tagline": "Give local agentic work explicit steps, artifact checks and traceable decisions.",
           "description": "On supported host adapters, the harness resolves workflow steps and model profiles, supplies instructions, checks mediated writes and records invocations. Checks cover declared schemas and Markdown metadata. Authenticated human approval is planned; atomic writes and cross-host compatibility remain integration boundaries.",
@@ -1421,73 +1418,43 @@
           ]
         },
         {
-          "slug": "agentic-workspace",
-          "name": "Agentic Workspace",
+          "slug": "agentic-organization-manager",
+          "name": "SAF Agentic Organization Manager",
           "currentVersion": "0.0",
-          "tagline": "Keep delivery artifacts in your working tree with a repeatable path to setup and checks.",
-          "description": "Git-backed artifact conventions and separate journals support manual local setup today. A pinned installer and reusable validation/publication pipelines are planned. The harness owns write validation; remotes, backups and collaboration retain their own policies.",
-          "repos": [
-            "saf-agentic-workspace"
-          ],
+          "tagline": "Build, integrate and run an agentic organization with one tool.",
+          "description": "The one tool that builds an organization (generate, validate, test, package, publish), integrates it into your environment (your context tools, your intelligence models, a trial) and runs it (observe the runs, feed back what they show), used alike by a person, a pipeline or the organization’s own agents; the organization’s plugin carries it. Planned: none of it is released, and the SAF Agentic Organization builds itself today with scripts of its own.",
           "features": [
             {
-              "slug": "workspace-data-plane",
-              "name": "Workspace data plane",
-              "blurb": "Keep artifacts in Git and execution records in separate journals. Reconcile overlapping agent outputs against a shared baseline with attribution and revalidation of the combined artifacts; transaction and collaboration behavior remains under integration.",
-              "state": "partial",
+              "slug": "build",
+              "name": "Build",
+              "blurb": "Generate every constituent of an organization from what defines it, validate it against the contracts of the harness, test every workflow end to end on a scripted model, package one plugin per AI assistant and publish it; validate, test and package on each pull request.",
+              "state": "planned",
               "kind": "implementation",
               "milestone": {
-                "version": "1.0",
-                "label": "MVP/GA — workspace data plane, installer, CI/CD artifact pipelines",
-                "ga": true
+                "version": "1.x",
+                "label": "Organization manager — build, integrate and run (not yet sequenced)"
               }
             },
             {
-              "slug": "installer",
-              "name": "Installer",
-              "blurb": "Set up pinned harness, organization and host versions while preserving existing work, alongside the manual local setup route.",
+              "slug": "integrate",
+              "name": "Integrate",
+              "blurb": "Register the context tools that make up the workspace and set it up for a team, check its artifacts on each pull request, rate your intelligence models by your own judgment, and try the organization with your tools and your models.",
               "state": "planned",
               "kind": "implementation",
               "milestone": {
-                "version": "1.0",
-                "label": "MVP/GA — workspace data plane, installer, CI/CD artifact pipelines",
-                "ga": true
+                "version": "1.x",
+                "label": "Organization manager — build, integrate and run (not yet sequenced)"
               }
             },
             {
-              "slug": "cicd-pipelines",
-              "name": "CI/CD artifacts pipelines",
-              "blurb": "Reuse validation and controlled publication pipelines with pinned artifact contracts and environment-specific checks.",
+              "slug": "run",
+              "name": "Run",
+              "blurb": "Observe the runs of the whole team from logs shared in full, replay a run and recover one that stopped; take what the runs show back to Build, where the organization’s own workflows propose a change and people decide.",
               "state": "planned",
               "kind": "implementation",
               "milestone": {
-                "version": "1.0",
-                "label": "MVP/GA — workspace data plane, installer, CI/CD artifact pipelines",
-                "ga": true
-              }
-            }
-          ]
-        },
-        {
-          "slug": "saf-sie-bridge",
-          "name": "SIE Bridge",
-          "currentVersion": "0.0",
-          "tagline": "Turn captured delivery history into proposals for governed context.",
-          "description": "The planned bridge will derive typed candidates from pinned SAF artifacts and journals, retaining provenance and uncertainty for review. Client-owned reconciliation and draft promotion connect those proposals to SIE; sourcing itself does not approve or deploy them.",
-          "repos": [
-            "saf-sie-bridge"
-          ],
-          "features": [
-            {
-              "slug": "harness-history-sourcing",
-              "name": "Harness history sourcing",
-              "blurb": "Derive typed Blackboard candidates from pinned artifacts and journals, retaining provenance and uncertainty for review before separate draft promotion.",
-              "state": "planned",
-              "kind": "implementation",
-              "milestone": {
-                "version": "1.0",
-                "label": "MVP/GA — harness history sourcing into GSM contributions on the Blackboard Manager",
-                "ga": true
+                "version": "1.x",
+                "label": "Organization manager — build, integrate and run (not yet sequenced)"
               }
             }
           ]
@@ -1644,7 +1611,7 @@
       ],
       "icon": "github",
       "claim": "Trust cannot be proprietary",
-      "body": "GSM specification content exists in source, with publication pending. SAF local tools use Apache-2.0; SIE and the planned bridge have separate licenses. Inspect each product and its terms."
+      "body": "GSM specification content exists in source, with publication pending. SAF local tools use Apache-2.0; SIE has a separate license. Inspect each product and its terms."
     },
     {
       "slug": "repository-sourcing",
@@ -1974,13 +1941,12 @@
       "slug": "truth-sourcing",
       "name": "Evidence-backed definition sourcing",
       "title": "Review candidates from selected sources",
-      "blurb": "Build a reviewable account of IT and delivery work by comparing and reconciling code-derived and delivery-derived evidence as retained candidates with provenance. End-to-end acquisition, review and draft registration are planned; confidence is not truth, source history is not deployed reality, and draft promotion remains separate from acceptance.",
+      "blurb": "Build a reviewable account of IT work by comparing and reconciling code-derived evidence as retained candidates with provenance. End-to-end acquisition, review and draft registration are planned; confidence is not truth, source history is not deployed reality, and draft promotion remains separate from acceptance.",
       "state": "planned",
       "scope": "Acquisition and end-to-end review/promotion are planned.",
       "capabilities": [
         "sis/automatic-it-truth-sourcing",
-        "sis/collaborative-definition-sourcing",
-        "saf/delivery-history-as-governed-context"
+        "sis/collaborative-definition-sourcing"
       ]
     },
     {
@@ -2009,7 +1975,8 @@
         "saf/enforced-artifact-contracts",
         "saf/agentic-safe-operating-model",
         "saf/local-first-delivery-plane",
-        "saf/human-gated-advancement"
+        "saf/human-gated-advancement",
+        "saf/organization-lifecycle"
       ]
     }
   ],
@@ -2201,18 +2168,11 @@
       }
     },
     "truth-sourcing": {
-      "scope": "Accepted IT or SAF candidate sourcing with contribution intake; neither intake alone nor automatic promotion.",
+      "scope": "Accepted IT candidate sourcing with contribution intake; neither intake alone nor automatic promotion.",
       "requires": {
         "all": [
           {
-            "any": [
-              {
-                "ref": "sis/automatic-it-truth-sourcing"
-              },
-              {
-                "ref": "saf/delivery-history-as-governed-context"
-              }
-            ]
+            "ref": "sis/automatic-it-truth-sourcing"
           },
           {
             "ref": "sis/collaborative-definition-sourcing"

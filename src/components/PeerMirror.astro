@@ -1,0 +1,681 @@
+---
+/**
+ * PeerMirror — the drawing of the home page's hero (Clément Cazaud, 27 November 2026). It plays
+ * the hero's lead, sentence by sentence, with the words the page lays beside it: "SAF
+ * encodes your expertise into agentic organizations, built on proven methods and fitted to your
+ * organization, its context and capabilities. It then runs your agentic organizations within your
+ * rules toward your objectives, through the popular AI assistants your teams already use. As a result,
+ * your operations become industrial-grade AI operations: more productive, cost-efficient and of higher
+ * quality, yet secure, supervised, regulated, governed and sovereign." (reworded with Clément Cazaud,
+ * 29 November 2026: Build, Run, Grow; 1 December 2026: the first sentence's verb, and Outcome for Grow;
+ * 2 December 2026: your operations, in the words of The concerns)
+ *
+ * One drawing, on either side of a line. Not a mirror (Clément Cazaud, 29 November 2026): the
+ * agentic organization is a hierarchy, the same way up as the human one, in two teams:
+ *   - above the line, your organization: two teams, each a lead and four workers, with its chart
+ *     (who asks whom); the two leads talk to each other; the eight workers, evenly spread, form one
+ *     value chain, end to end across the teams, from a cross (what is to be done) to a check (what
+ *     is done);
+ *   - below it, the agentic organization built from it: each team's orchestrator just under the
+ *     line, for its lead, and under it four AI agents, one for each worker, its peer, with the same
+ *     chart. The agents never talk to one another, only to their orchestrator.
+ *
+ * Who talks to whom, and in which order (the same rule everywhere, so the picture stays coherent):
+ *   - a worker works with the orchestrator of the workflows their peer is in (Clément Cazaud,
+ *     29 November 2026): their word goes to their peer by it, and their peer's work comes back to
+ *     them by it. The orchestrator never messages a person who has not messaged it first;
+ *   - the orchestrator hands the work to the peer and takes its draft back; it has the agent before
+ *     the peer in the team challenge it and takes its challenge back, then the agent after it, the
+ *     same way, where there is one, never an agent of the other team (Clément Cazaud, 1 December
+ *     2026), and returns the whole to the worker. Each challenger answers with a thumb up or a thumb
+ *     down; on a thumb down the orchestrator has the peer do the work again, and the challenges start
+ *     over, as a person sends work back at their gate (the same day). On each node's corners, all one
+ *     size (the same day): on the left, what it does, in its own colour, an agent's pencil while it
+ *     writes its draft, a person's word as it leaves them for the orchestrator; on the right, a
+ *     verdict, in green or red, a reviewer's thumb, a person's tick or cross;
+ *   - before deciding, the worker reviews the work with their first neighbours on the value chain,
+ *     the worker before them and the worker after them: the work goes to each, and each answers with
+ *     a thumb up or a thumb down (Clément Cazaud, 1 December 2026);
+ *   - sometimes, after a thumb down, the worker sends the work back, a cross rather than a tick (Clément Cazaud,
+ *     29 November 2026: the framework does its job at run time): their word goes down to the
+ *     orchestrator, which has the peer do it again and returns the new draft; the worker decides again;
+ *   - when the worker approves, the orchestrator calls the next peer, while the worker hands over to
+ *     the next worker, the fourth to the fifth across the teams, who sends their own word to their
+ *     orchestrator; the last worker's hand-over reaches the check;
+ *   - the first lead tells the second, and each lead asks their orchestrator; the last worker of each
+ *     team reports to its lead, its orchestrator returns the result to the lead, who decides; then
+ *     the second lead tells the first.
+ *
+ * The story, timed in src/data/hero-story.ts:
+ *   1. the organization alone, working by hand: the work passes from the cross, from worker to
+ *      worker, to the check (in the people's ink: no agent yet);
+ *   2. Build: the line is drawn, each lead is echoed down into their team's orchestrator and each
+ *      worker into an agent, the agents' charts are drawn, and the work no longer flows by hand;
+ *   3. Run: each worker receives a ring, and the work starts, in a loop (no exchange of every
+ *      worker with their peer all together before it, Clément Cazaud, 29 November 2026);
+ *   4. Outcome, the work going on, in a loop of `LOOP` seconds, by the rule above.
+ *
+ * Two colours for the two organizations, reversed from one to the other (Clément Cazaud, 1 December 2026: "teal and
+ * dark, with teal edge when dark background on dark theme"; then "on white theme... with white, not black"): the site's
+ * teal, whichever it is in the theme, with dark on the dark theme and white on the light one. A person takes the dark
+ * or the white, their icon and edge teal; an agent is teal, its icon dark or white. What belongs to the people, their chart, their words (an intent, a
+ * decision, a hand-over), their rings, the work they pass by hand, is in the ink of the page, light on the dark theme,
+ * dark on the light one; the agents' work is teal; sand is what is not final (a draft on its way to a person). A
+ * mark takes the colours of the nodes of its organization, a verdict read by its icon; the pain point and the value,
+ * the ends of the people's value chain, are drawn as the people.
+ *
+ * Inline drawing, no picture file and no text in it: the words are the hero's own, real text
+ * laid beside it by the page. The geometry and the times are in src/data/peer-mirror.ts, in
+ * seconds, from which the keyframes are generated, so a time can be changed without recomputing
+ * percentages. The building of the agents is written in the styles below. Only `opacity`, `transform` and
+ * `stroke-dashoffset` move.
+ *
+ * The page carries the still picture: with reduced motion, and without the script, it is
+ * complete, every decision ticked. Where motion is accepted, the script (src/scripts/peer-mirror.ts)
+ * adds what moves, at the places the picture leaves for it (`data-peers-lights`, `data-agent`,
+ * `data-person`); some two hundred elements the page does not have to carry.
+ *
+ * While a worker interacts with their peer, from the moment their word leaves them until the work is
+ * back with them, their way to it is lit: their link to the agent coordinator, and the coordinator's
+ * branch to the peer (Clément Cazaud, 29 November 2026). Each node shows its name under the pointer:
+ * human coordinator, human worker, agent coordinator, agent worker (the same day); the agent coordinator named
+ * "Orchestrator agent" on 1 December 2026, the specs' word (saf-agentic-harness/def/core/spec.md).
+ *
+ * The story plays while the drawing is on screen and waits while it is not; it has no controls
+ * (Clément Cazaud, 29 November 2026: the play, pause and replay buttons were taken off). Its state is
+ * written on the nearest ancestor that carries `data-story` (the hero, so its words wait with the
+ * drawing), or on the drawing itself; the page writes it `off`, so that the story
+ * waits for the script. The drawing fills the box it is given and is cut on its sides when the box
+ * is narrower than it: never, since it is whole at every width (Clément Cazaud, 29 November 2026).
+ */
+import { CENTRE, CHECK, CROSS, HEIGHT, INTRO, LINK, LOOP, MIRROR, ROW_Y, WIDTH, agents, appear, at, branch, columns, curve, done, leadLine, link, people, rail, rails, seconds, spine, start, teams } from '../data/peer-mirror.ts';
+
+interface Props {
+  /** Prefix of the element ids. */
+  id?: string;
+}
+const { id = 'peers' } = Astro.props;
+---
+<figure class="peers" data-peers={id} aria-labelledby={`${id}-caption`} style={`--loop:${LOOP}s;--intro:${INTRO}s`}>
+  <figcaption id={`${id}-caption`} class="sr-only">Illustration. Above a line, your organization: two teams, each a lead and four workers; the two leads talk to each other, and the eight workers form one value chain, from a cross, what is to be done, to a check, what is done, the fourth worker handing over to the fifth across the teams. Below the line, its agentic organization, built from it, the same way up: for each team an orchestrator, and under it four AI agents, one for each worker, its peer. Each worker works with their team’s orchestrator, which answers only a person who has messaged it: their word goes to their peer by it; the peer writes its draft, the orchestrator has the agent before the peer in the team challenge it, then the agent after it, where there is one, each answering with a thumb up or a thumb down; on a thumb down the peer does the work again and the challenges start over; then the orchestrator returns the whole to the worker. The worker reviews it with the workers before and after them, who each answer with a thumb up or a thumb down, then approves it, or, after a thumb down, sends it back to be done again, and hands over to the next worker. The last worker of each team reports to its lead, and its orchestrator returns the result to the lead, who decides. The agents never talk to one another.</figcaption>
+
+  <svg class="peers__svg" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <symbol id={`${id}-person`} viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6" /></symbol>
+      {/* The marks on a node's corners (Clément Cazaud, 1 December 2026), all one size, each in the colours of the nodes
+          of its organization (the same day: "all action icons on each organization, matching their node colors"),
+          which its node gives it (below): on the left, what the node does, the pencil of an agent writing its draft, a
+          person's word as it leaves them for the orchestrator, their intent; on the right, a verdict, read by its icon,
+          a person's decision, a tick, or a cross that sends the work back, or a reviewer's answer, agent or person, a
+          thumb up or a thumb down ("the human reviewer also thumb up or down"). */}
+      <g id={`${id}-tick`}><circle class="peers__tick" cx="24" cy="-24" r="13" /><path class="peers__icon" transform="translate(24 -24) scale(.72) translate(-12 -12)" d="M20 6 9 17l-5-5" /></g>
+      <g id={`${id}-sent-back`}><circle class="peers__tick" cx="24" cy="-24" r="13" /><path class="peers__icon" transform="translate(24 -24) scale(.72) translate(-12 -12)" d="M18 6 6 18M6 6l12 12" /></g>
+      <g id={`${id}-write`}><circle class="peers__tick" cx="-24" cy="-24" r="13" /><path class="peers__icon" transform="translate(-24 -24) scale(.72) translate(-12 -12)" d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" /></g>
+      <g id={`${id}-say`}><circle class="peers__tick" cx="-24" cy="-24" r="13" /><path class="peers__icon" transform="translate(-24 -24) scale(.72) translate(-12 -12)" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></g>
+      <g id={`${id}-thumb-up`}><circle class="peers__tick" cx="24" cy="-24" r="13" /><path class="peers__icon" transform="translate(24 -24) scale(.72) translate(-12 -12)" d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></g>
+      <g id={`${id}-thumb-down`}><circle class="peers__tick" cx="24" cy="-24" r="13" /><path class="peers__icon" transform="translate(24 -24) rotate(180) scale(.72) translate(-12 -12)" d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></g>
+      <symbol id={`${id}-agent`} viewBox="0 0 24 24"><path d="M12 3.5v2.5" /><rect x="5" y="6" width="14" height="11" rx="3.5" /><path d="M9.5 11v1.5M14.5 11v1.5" /><path d="M3 10.5v3M21 10.5v3" /></symbol>
+      {/* A node's body, drawn once: an agent's box and icon, a person's disc and icon; each node points at its own. */}
+      <g id={`${id}-agent-body`}><rect class="peers__box" x="-25" y="-25" width="50" height="50" rx="15" /><use class="peers__glyph peers__glyph--agent" href={`#${id}-agent`} x="-14" y="-14" width="28" height="28" /></g>
+      <g id={`${id}-person-body`}><circle class="peers__disc" r="25" /><use class="peers__glyph peers__glyph--person" href={`#${id}-person`} x="-14" y="-14" width="28" height="28" /></g>
+      <linearGradient id={`${id}-line`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={WIDTH} y2="0">
+        <stop offset="0" class="peers__stop peers__stop--line" stop-opacity="0" />
+        <stop offset=".2" class="peers__stop peers__stop--line" stop-opacity=".75" />
+        <stop offset=".5" class="peers__stop peers__stop--bright" stop-opacity="1" />
+        <stop offset=".8" class="peers__stop peers__stop--line" stop-opacity=".75" />
+        <stop offset="1" class="peers__stop peers__stop--line" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id={`${id}-link`} gradientUnits="userSpaceOnUse" x1="0" y1={LINK.from} x2="0" y2={LINK.to}>
+        <stop offset="0" class="peers__stop peers__stop--gov" />
+        <stop offset="1" class="peers__stop peers__stop--flow" />
+      </linearGradient>
+      <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="peers__stop peers__stop--flow" stop-opacity=".13" />
+        <stop offset="1" class="peers__stop peers__stop--flow" stop-opacity="0" />
+      </linearGradient>
+      {/* The light under the line fades out on both sides, as the line does. */}
+      <linearGradient id={`${id}-sides`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={WIDTH} y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0" />
+        <stop offset=".2" stop-color="#fff" />
+        <stop offset=".8" stop-color="#fff" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+      <mask id={`${id}-fade`} maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}><rect width={WIDTH} height={HEIGHT} fill={`url(#${id}-sides)`} /></mask>
+      <radialGradient id={`${id}-halo`}>
+        <stop offset="0" class="peers__stop peers__stop--flow" stop-opacity=".42" />
+        <stop offset=".55" class="peers__stop peers__stop--flow" stop-opacity=".12" />
+        <stop offset="1" class="peers__stop peers__stop--flow" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* The line between the people and the agents, and the light it throws on the side of the agents. */}
+    <g class="peers__mirror" style={`transform-origin:${CENTRE}px ${MIRROR}px;--d:${seconds(appear.mirror)}`}>
+      <rect x="0" y={MIRROR} width={WIDTH} height="86" fill={`url(#${id}-floor)`} mask={`url(#${id}-fade)`} />
+      <path class="peers__mirror-glow" d={`M0 ${MIRROR}H${WIDTH}`} stroke={`url(#${id}-line)`} />
+      <path class="peers__mirror-line" d={`M0 ${MIRROR}H${WIDTH}`} stroke={`url(#${id}-line)`} />
+    </g>
+
+    {/* The organization chart, and its reflection. */}
+    {columns.map((x) => <path class="peers__branch" d={curve(branch(x))} pathLength="1" style={`--d:${seconds(appear.branches)}`} />)}
+    {columns.map((x) => <path class="peers__branch peers__branch--agents" d={curve(branch(x, true))} pathLength="1" style={`--d:${seconds(appear.below)}`} />)}
+
+    {/* The people hand over to one another, before the agents and after; the work flows there by hand until the
+        agents are built. The agents have no such line: they talk only to the orchestrator. */}
+    <g class="peers__fade" style={`--d:${seconds(appear.handRail)}`}>
+      {rails.map(([from, to]) => <path class="peers__rail peers__rail--people" d={rail(from, to)} />)}
+    </g>
+    {/* The two leads talk to each other. */}
+    <g class="peers__fade" style={`--d:${seconds(appear.handRail)}`}><path class="peers__rail peers__rail--leads" d={leadLine} /></g>
+    {/* The ends of the value chain: a cross, what is to be done, where the work enters; a check, what is done, where
+        the last hand-over arrives. Each lights up then, in every loop. Under the pointer, the cross is the pain point,
+        the check the value (Clément Cazaud, 29 November 2026). */}
+    <g class="peers__fade" style={`--d:${seconds(appear.handRail)}`}>
+      <g class="peers__end peers__end--cross" transform={at(CROSS, ROW_Y)} data-name="Pain point"><circle r="14" /><path d="M-5-5 5 5M5-5-5 5" /><circle class="peers__ring-flash is-flash" r="14" style={`--at:${seconds(start)}`} /></g>
+      <g class="peers__end peers__end--check" transform={at(CHECK, ROW_Y)} data-name="Value"><circle r="14" /><path d="M-6 .5-2 4.5 6-4" /><circle class="peers__ring-flash is-flash" r="14" style={`--at:${seconds(done)}`} /></g>
+    </g>
+
+    {/* Every person to the orchestrator of the workflows their peer is in, across the line; the lead too. Each link is
+        drawn down to its orchestrator once the orchestrator is there (Clément Cazaud, 1 December 2026: the links showed
+        before the agents, which looked broken). */}
+    <g class="peers__fade" style={`--d:${seconds(appear.leadLink)}`}>{teams.map((team) => <path class="peers__link" d={spine(team)} pathLength="1" stroke={`url(#${id}-link)`} />)}</g>
+    {columns.map((x) => (
+      <g class="peers__fade" style={`--d:${seconds(appear.link(x))}`}><path class="peers__link" d={link(x)} pathLength="1" stroke={`url(#${id}-link)`} /></g>
+    ))}
+
+    {/* The way from a worker to their peer by the agent coordinator, lit while they interact, added by the script. */}
+    <g data-peers-routes></g>
+
+    {/* What travels, added by the script: work passed by hand, a person's word, a draft, the agents' work. */}
+    <g data-peers-lights></g>
+
+    {/* The AI agents. */}
+    {agents.map((agent) => (
+      <g transform={at(agent.x, agent.y, agent.scale)}>
+        <g class="peers__in" style={`--d:${seconds(agent.appear)}`} data-agent data-name={agent.name}>
+          <circle class="peers__halo peers__halo--rest" r="46" fill={`url(#${id}-halo)`} style={`--phase:${seconds(agent.phase * -0.9)}`} />
+          <use class="peers__body" href={`#${id}-agent-body`} />
+        </g>
+      </g>
+    ))}
+
+    {/* The people, each with the ring of a supervisor. */}
+    {people.map((person) => (
+      <g transform={at(person.x, person.y, person.scale)}>
+        <g class="peers__in" style={`--d:${seconds(person.appear)}`} data-person data-name={person.name}>
+          <use class="peers__body" href={`#${id}-person-body`} />
+          <g class="peers__ring-in" style={`--d:${seconds(person.ring)}`}><circle class="peers__ring" r="31" /></g>
+          {/* The still picture's tick; the script adds one per decision, which come and go. */}
+          <use class="peers__check peers__check--still" href={`#${id}-tick`} />
+        </g>
+      </g>
+    ))}
+
+  </svg>
+
+  {/* The name of the node under the pointer (Clément Cazaud, 29 November 2026), shown by the script; the caption above
+      says the same for who cannot see the drawing. */}
+  <div class="peers__tip" data-peers-tip aria-hidden="true" hidden></div>
+</figure>
+
+<script>
+  import '../scripts/peer-mirror.ts';
+</script>
+
+<style is:global>
+  /* Global on purpose: every class is prefixed, and the drawing's two hundred elements carry no
+     scope attribute, which keeps the home page within its weight budget. */
+  .peers {
+    /* The colours of a node's body, drawn once and pointed at (<use>): a rule written for the light
+       theme does not reach inside it, a custom property does. */
+    /* The site's teal (--accent), whichever it is in the theme, and the other colour of the theme: dark here, white on
+       the light theme (Clément Cazaud, 1 December 2026). */
+    --peers-disc-fill: #0b1020;
+    --peers-disc-stroke: var(--accent);
+    --peers-disc-glow: drop-shadow(0 0 10px rgba(45, 212, 191, .35));
+    --peers-box-fill: var(--accent);
+    --peers-box-stroke: #99f6e4;
+    --peers-person-ink: var(--accent);
+    --peers-agent-ink: #0b1020;
+    /* What belongs to the people, their chart, their words, their rings: the ink of the page. */
+    --peers-people: #e6fffa;
+    position: relative;
+    width: 100%;
+    max-width: 64rem;
+    margin: 0 auto;
+    /* What the drawing draws beyond its frame never widens the page (WCAG 1.4.10, at 320 px). */
+    overflow-x: clip;
+  }
+
+  /* Only the nodes take the pointer, for their name; nothing else in the drawing does, not even what is invisible. */
+  .peers__svg {
+    pointer-events: none;
+  }
+
+  .peers__svg .peers__body,
+  .peers__svg .peers__end {
+    pointer-events: auto;
+  }
+
+  .peers__tip {
+    position: absolute;
+    z-index: 2;
+    padding: .28rem .6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg-soft);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    color: var(--ink);
+    font-size: .78rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .peers__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Whole at every width: the value chain has its two ends, the cross and the check. */
+    aspect-ratio: 760 / 500;
+  }
+
+  /* ---- the drawing ---- */
+  .peers__stop--line { stop-color: #7dd3fc; }
+  .peers__stop--bright { stop-color: #e0f7ff; }
+  .peers__stop--gov { stop-color: var(--peers-people); }
+  .peers__stop--flow { stop-color: #2dd4bf; }
+
+  .peers__mirror-line,
+  .peers__mirror-glow {
+    fill: none;
+    stroke-width: 1.6;
+  }
+
+  .peers__mirror-glow {
+    stroke-width: 9;
+    opacity: .2;
+  }
+
+  /* The human organization, above the mirror, in the people's ink (in indigo from 27 November to 1 December 2026): the
+     people, their organization chart, the line of work between them, the work passed by hand. Every
+     link is a plain line, thin and quiet at rest (Clément Cazaud, 1 December 2026: "make all links
+     plain, no dotted"), as the links of the solution are; what passes along it lights it. */
+  /* A branch is a plain line too: its one dash is as long as the branch (pathLength 1), so that the branch can be drawn
+     as it appears (peers-draw); without it, the agents' chart showed before the agents were built (fixed 1 December
+     2026). */
+  .peers__branch {
+    fill: none;
+    stroke: color-mix(in srgb, var(--peers-people) 30%, transparent);
+    stroke-width: 1.2;
+    stroke-dasharray: 1 1;
+  }
+
+  .peers__branch--agents {
+    stroke: rgba(45, 212, 191, .32);
+  }
+
+  /* The people's lines, the value chain and the leads' word to each other, in their ink. */
+  .peers__rail {
+    fill: none;
+    stroke: color-mix(in srgb, var(--peers-people) 36%, transparent);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+
+  /* A link, as a branch, keeps one dash as long as itself, so that it can be drawn down to its orchestrator. */
+  .peers__link {
+    fill: none;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    opacity: .55;
+  }
+
+
+  /* The nodes are filled, flat (Clément Cazaud, 27 November 2026), in two colours reversed from one organization to the
+     other (1 December 2026: "teal and dark, with teal edge when dark background on dark theme"; on the light theme, its
+     teal and white): an agent teal, its icon dark, or white; a person dark, or white, their icon teal, edged in teal so
+     that the ground, of their colour, does not swallow them, with a soft glow. */
+  .peers__disc {
+    fill: var(--peers-disc-fill);
+    stroke: var(--peers-disc-stroke);
+    stroke-width: 2;
+    filter: var(--peers-disc-glow);
+  }
+
+  .peers__box {
+    fill: var(--peers-box-fill);
+    stroke: var(--peers-box-stroke);
+    stroke-width: 1.6;
+  }
+
+  .peers__glyph {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .peers__glyph--person,
+  .peers__glyph--agent {
+    stroke-width: 1.9;
+  }
+
+  .peers__glyph--person {
+    stroke: var(--peers-person-ink);
+  }
+
+  .peers__glyph--agent {
+    stroke: var(--peers-agent-ink);
+  }
+
+  .peers__ring,
+  .peers__ring-flash,
+  .peers__ripple {
+    fill: none;
+    stroke: var(--peers-people);
+    stroke-width: 1.4;
+  }
+
+  .peers__ring {
+    opacity: .75;
+  }
+
+  .peers__ring-flash {
+    stroke-width: 3.2;
+    opacity: 0;
+  }
+
+  .peers__ripple {
+    opacity: 0;
+  }
+
+  .peers__check {
+    transform-origin: 24px -24px;
+    opacity: 0;
+  }
+
+  /* The ends of the value chain, the cross, the pain point, what is not done, and the check, the value, both filled
+     (Clément Cazaud, 29 November 2026), in one colour (1 December 2026), drawn as the people whose chain it is (the
+     same day: "the pain point and the value in the flow matching the human nodes colors"; in sand until then). */
+  .peers__end circle:first-child {
+    fill: var(--peers-disc-fill);
+    stroke: var(--peers-disc-stroke);
+    stroke-width: 2;
+  }
+
+  .peers__end path {
+    fill: none;
+    stroke: var(--peers-person-ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* A mark in the colours of the nodes of its organization (Clément Cazaud, 1 December 2026: "all action icons on each
+     organization, matching their node colors"), given by its node through custom properties, which reach inside a
+     mark drawn once and pointed at, where a rule for a theme does not: on a person, their disc, edged in teal, and
+     their teal icon; on an agent, its teal and its icon's colour, a ring of the ground's colour setting it apart from
+     the box. */
+  .peers [data-person] {
+    --peers-mark-fill: var(--peers-disc-fill);
+    --peers-mark-edge: var(--peers-disc-stroke);
+    --peers-mark-ink: var(--peers-person-ink);
+  }
+
+  .peers [data-agent] {
+    --peers-mark-fill: var(--peers-box-fill);
+    --peers-mark-edge: var(--bg);
+    --peers-mark-ink: var(--peers-agent-ink);
+  }
+
+  .peers__tick {
+    fill: var(--peers-mark-fill);
+    stroke: var(--peers-mark-edge);
+    stroke-width: 2;
+  }
+
+  .peers__icon {
+    fill: none;
+    stroke: var(--peers-mark-ink);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* A mark comes in from its own centre: a verdict on the right corner, what the node does on the left one. */
+  .peers__mark {
+    transform-origin: 24px -24px;
+    opacity: 0;
+  }
+
+  .peers__mark--act {
+    transform-origin: -24px -24px;
+  }
+
+  .peers__halo--rest {
+    opacity: .6;
+  }
+
+  .peers__halo--work {
+    opacity: 0;
+  }
+
+  .peers__spin {
+    fill: none;
+    stroke: var(--flow-ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 44 164;
+    opacity: 0;
+  }
+
+  .peers__echo {
+    fill: none;
+    stroke: var(--flow-ink);
+    stroke-width: 1.6;
+    opacity: 0;
+  }
+
+  /* An artefact on its way: the line swells where it passes. */
+  .peers__pulse {
+    fill: none;
+    stroke-width: 7.5;
+    stroke-linecap: round;
+    stroke-dasharray: var(--dash) 3;
+    stroke-dashoffset: var(--dash);
+    opacity: 0;
+  }
+
+  .peers__pulse.is-hand { stroke: color-mix(in srgb, var(--peers-people) 65%, transparent); }
+  .peers__pulse.is-word { stroke: var(--peers-people); }
+  .peers__pulse.is-draft { stroke: var(--alpha); }
+
+  /* A worker's way to their peer, lit while they interact: thicker and bright over the plain link, the peer's branch
+     brighter. */
+  .peers__route {
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px rgba(45, 212, 191, .5));
+  }
+
+  .peers__route--branch {
+    stroke: #5eead4;
+    filter: drop-shadow(0 0 4px rgba(45, 212, 191, .55));
+  }
+  .peers__pulse.is-work { stroke: var(--flow-ink); }
+
+
+  /* Still, the picture is complete: every decision is ticked; without the script, by its still tick. */
+  @media (prefers-reduced-motion: reduce) {
+    .peers__check {
+      opacity: 1;
+    }
+  }
+
+  html:not(.js) .peers__check--still {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The mirroring, once. Each sign ends on the style it has above. */
+    .peers__in {
+      animation: peers-in .7s cubic-bezier(.2, .8, .3, 1.25) both;
+      animation-delay: var(--d);
+    }
+
+    .peers__fade {
+      animation: peers-fade .8s ease-out both;
+      animation-delay: var(--d);
+    }
+
+    .peers__branch {
+      animation: peers-draw 1s ease-in-out both;
+      animation-delay: var(--d);
+    }
+
+    .peers__link {
+      animation: peers-draw .8s ease-in-out both;
+      animation-delay: var(--d);
+    }
+
+    .peers__mirror {
+      animation: peers-mirror 1.1s cubic-bezier(.3, .7, .2, 1) both;
+      animation-delay: var(--d);
+    }
+
+    .peers__echo {
+      animation: peers-echo var(--seconds) cubic-bezier(.5, 0, .3, 1) both;
+      animation-delay: var(--d);
+    }
+
+    .peers__ring-in {
+      animation: peers-ring-in .7s cubic-bezier(.2, .8, .3, 1) both;
+      animation-delay: var(--d);
+    }
+
+    .peers__halo--rest {
+      animation: peers-breathe 5s ease-in-out infinite alternate;
+      animation-delay: var(--phase);
+    }
+
+    /* What travels and what happens: its keyframes are generated from the times in the component.
+       In every loop, from the loop's start; or once, at a time of the story. */
+    .is-flash,
+    .is-ripple,
+    .is-check,
+    .is-refuse,
+    .is-write,
+    .is-spin,
+    .peers__route,
+    .peers__pulse {
+      animation-duration: var(--loop);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-delay: calc(var(--intro) + var(--at));
+    }
+
+    .is-once {
+      animation-iteration-count: 1;
+      animation-delay: var(--at);
+    }
+
+    .is-flash { animation-name: peers-flash; }
+    .is-ripple { animation-name: peers-ripple; }
+    .is-check { animation-name: peers-check; }
+    .is-refuse { animation-name: peers-refuse; }
+    .is-write { animation-name: peers-write; }
+    .peers__route { animation-name: var(--run); }
+    .is-spin { animation-name: peers-spin; }
+
+    .peers__pulse {
+      animation-name: var(--run);
+      animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+    }
+
+    /* Off screen, the story waits: the drawing, and the words that play with it. Before the script
+       has run, it waits too, so that what the script adds starts with the rest; without it, it plays. */
+    .js [data-story="off"],
+    .js [data-story="off"] *,
+    .js [data-story="off"] *::before {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes peers-in {
+    from { opacity: 0; transform: scale(.55); }
+  }
+
+  @keyframes peers-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes peers-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes peers-mirror {
+    from { opacity: 0; transform: scaleX(0); }
+  }
+
+  /* Build: a person's outline leaves them, crosses the line and takes the shape of an agent. */
+  @keyframes peers-echo {
+    0% { opacity: 0; transform: translateY(0); rx: 25px; }
+    14% { opacity: .9; }
+    55% { rx: 25px; }
+    78% { opacity: .8; }
+    100% { opacity: 0; transform: translateY(var(--travel)); rx: 15px; }
+  }
+
+  @keyframes peers-ring-in {
+    from { opacity: 0; transform: scale(1.8); }
+  }
+
+  @keyframes peers-breathe {
+    from { opacity: .45; }
+    to { opacity: .8; }
+  }
+
+  /* Narrow screens: the two teams, larger. */
+  @media (max-width: 759px) {
+    .peers__disc,
+    .peers__box,
+    .peers__ring,
+    .peers__glyph {
+      stroke-width: 2.1;
+    }
+
+    .peers__branch,
+    .peers__rail,
+    .peers__link {
+      stroke-width: 1.8;
+    }
+  }
+
+  /* Light theme: derived at build time (scripts/light-theme.mjs), which would turn the bright
+     centre of the mirror black; it stays a colour. */
+  :root[data-theme="light"] .peers__stop--bright {
+    stop-color: #0e7490;
+  }
+
+  /* On a light ground the nodes take the teal of the light theme and white (Clément Cazaud, 1 December 2026: "on white
+     theme, the secondary color changes, and node color should reuse this secondary color, with white, not black anymore
+     as the other color"): a person white, their icon and edge teal, the edge setting them apart from the ground as on
+     the dark theme; an agent teal, its icon white. What belongs to the people turns dark, the ink of the page. Last, so
+     that it wins over the values derived from the dark theme. */
+  :root[data-theme="light"] .peers {
+    --peers-disc-fill: #ffffff;
+    --peers-disc-stroke: var(--accent);
+    --peers-disc-glow: drop-shadow(0 2px 8px rgba(26, 127, 114, .2));
+    --peers-box-fill: var(--accent);
+    --peers-box-stroke: var(--accent);
+    --peers-person-ink: var(--accent);
+    --peers-agent-ink: #ffffff;
+    --peers-people: #0b1020;
+  }
+</style>

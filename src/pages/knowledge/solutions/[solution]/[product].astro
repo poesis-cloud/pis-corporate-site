@@ -1,0 +1,121 @@
+---
+/**
+ * Product sub-page — one page per Product inside each Solution.
+ * URL: /solutions/[solution]/products/[product] (e.g. /solutions/sie/products/definition-manager).
+ * Structure: hero (solution pill · product name · catchy lead · description promise · CTAs) →
+ * Values → Features (one entry per feature, anchored) → Roadmap.
+ * Section rhythm and item formats mirror the homepage.
+ */
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import DeliveryStatus from '../../../../components/DeliveryStatus.astro';
+import ProductRoadmap from '../../../../components/ProductRoadmap.astro';
+import UsageCases from '../../../../components/UsageCases.astro';
+import CatalogCard from '../../../../components/CatalogCard.astro';
+import QualityList from '../../../../components/QualityList.astro';
+import { useCasesForProduct, productValues, usageFeatures } from '../../../../data/usage.ts';
+import { featureCard, roadmapCard, valueCard } from '../../../../data/catalog-card.ts';
+import { productQualities } from '../../../../data/qualities.ts';
+import { platformSolutions, productTimeline, plannedClass, productStatus } from '../../../../data/poesis-platform.ts';
+
+export function getStaticPaths() {
+  return platformSolutions.flatMap((solution) =>
+    solution.products.map((product) => ({
+      params: { solution: solution.slug, product: product.slug },
+      props: { solution, product },
+    }))
+  );
+}
+
+const { solution, product } = Astro.props;
+const state = productStatus(product);
+const qualities = productQualities(solution.slug, product.slug);
+const values = productValues(solution.slug, product.slug);
+const productFeatureCards = usageFeatures
+  .filter((entry) => entry.solution.slug === solution.slug && entry.product.slug === product.slug)
+  // On its owning product page a feature anchors under its own slug; the
+  // catalog needs a platform-wide anchor. Same card, local address.
+  .map((entry) => ({ ...featureCard(entry), anchor: entry.feature.slug }));
+---
+<BaseLayout
+  title={`${product.name} — ${solution.fullName}`}
+  description={`${product.name}, a product of ${solution.fullName} (${solution.name}). ${product.tagline}`}
+  pageType="Product"
+>
+  <section class="hero hero--split">
+    <div class="container">
+      <p class="eyebrow">{solution.tags.join(' · ')} · Solution <DeliveryStatus state={state} /></p>
+      <h1>{product.name} — {solution.fullName}.</h1>
+      <p class="lead">{product.tagline}</p>
+      <div class="hero-promise">
+        {product.description.split('\n\n').map((para) => (
+          <p>
+            {para.split('\n').map((line, index, lines) => (
+              <>
+                {line}
+                {index < lines.length - 1 && <br />}
+              </>
+            ))}
+          </p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {values.length > 0 && (
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">The values</p>
+          <h2>{product.valuesHeadline}</h2>
+        </div>
+        <ul class="think-consequence-list catalog-grid portfolio-values">
+          {values.map((value) => <CatalogCard card={valueCard(value)} />)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The features</p>
+        <h2>{product.featuresHeadline}</h2>
+      </div>
+      {productFeatureCards.length > 0 ? (
+        <ul class="think-therapy__grid catalog-grid portfolio-features">
+          {productFeatureCards.map((card) => <CatalogCard card={card} variant="platform" />)}
+        </ul>
+      ) : (
+        <p>No feature of {product.name} is catalogued yet.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The roadmap</p>
+        <h2>Where {product.name} is going.</h2>
+      </div>
+      {/* The roadmap of the product, a resource of the catalog of its own (Clément Cazaud, 29 November 2026). */}
+      <ul class="think-consequence-list catalog-grid roadmap-cards">
+        <CatalogCard card={roadmapCard(solution, product)}>
+          <ProductRoadmap features={product.features} milestones={productTimeline(product)} />
+        </CatalogCard>
+      </ul>
+    </div>
+  </section>
+  {qualities.length > 0 && (
+    <section id="qualities" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">The qualities</p>
+          <h2>What {product.name} claims about how it behaves.</h2>
+        </div>
+        <QualityList qualities={qualities} />
+      </div>
+    </section>
+  )}
+  <UsageCases cases={useCasesForProduct(solution.slug, product.slug)} title={`Use cases involving ${product.name}`} />
+</BaseLayout>
+

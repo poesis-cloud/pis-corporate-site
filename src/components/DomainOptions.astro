@@ -1,0 +1,25 @@
+---
+/**
+ * DomainOptions — the options of a domain select: the groups of domains, each opening on itself,
+ * then the domains that stand alone. The same list in "Find your path" and in the use case
+ * (Clément Cazaud, 26 November 2026: one choice, made in either, holds for both). Each option says
+ * whether a ready-made organization covers it.
+ */
+import { defaultDomain, organizationDomainGroups, organizationDomains } from '../data/organization-domains.ts';
+
+interface Props {
+  /** Whether the default domain is selected; "Find your path" selects none until the visitor does. */
+  preselect?: boolean;
+}
+const { preselect = true } = Astro.props;
+
+/** Whether a ready-made organization covers a domain. */
+const readiness = (domain: { organizations: unknown[] }) => (domain.organizations.length ? 'some' : 'none');
+---
+{organizationDomainGroups.map((group) => (
+  <optgroup label={group.name}>
+    <option value={group.key} data-ready={readiness(group)} selected={preselect && group.key === defaultDomain}>All {group.name}</option>
+    {organizationDomains.filter((domain) => domain.group === group.key).map((domain) => <option value={domain.key} data-ready={readiness(domain)}>{domain.name}</option>)}
+  </optgroup>
+))}
+{organizationDomains.filter((domain) => !domain.group).map((domain) => <option value={domain.key} data-ready={readiness(domain)}>{domain.name}</option>)}

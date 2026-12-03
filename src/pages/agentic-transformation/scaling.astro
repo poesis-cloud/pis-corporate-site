@@ -1,0 +1,34 @@
+---
+/**
+ * Scaling — the offer of Poesis after a pilot: each next scope designed, built and integrated with Poesis
+ * architects, on the evidence of the last, team after team in situation A. A page of its own since 2 December 2026
+ * (src/components/OfferPage.astro).
+ */
+import OfferPage from '../../components/OfferPage.astro';
+import { scalingFaq } from '../../data/faq.ts';
+import { methodSteps } from '../../data/method.ts';
+---
+<OfferPage
+  offer="scale"
+  title="Scaling: your agentic organization, scope after scope"
+  description="Scaling, by Poesis: after a pilot, Poesis architects design, build and integrate each next scope of your agentic organization with you, on the evidence of the last."
+  lead="After a pilot, Poesis architects take your agentic organization to each next scope with you, on the evidence of the last."
+  offerTitle="At each scope, the method of SAF: design, then build, integrate, run."
+  ask="Ask for the scaling of your agentic organization."
+  faq={scalingFaq}
+  faqTitle="Questions about scaling."
+>
+  <Fragment slot="offer-lead">
+    <p>Other teams, functions and organizations, each designed, built and integrated with you, with your context tools and your intelligence models, and planted on real work. Your agentic organization stays plain files in your repositories, not a black box.</p>
+  </Fragment>
+  <Fragment slot="offer">
+    <dl class="spec">
+      {methodSteps.map((step) => (
+        <div>
+          <dt>{step.title}</dt>
+          <dd>{step.summary}</dd>
+        </div>
+      ))}
+    </dl>
+  </Fragment>
+</OfferPage>

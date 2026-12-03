@@ -1,0 +1,44 @@
+---
+/**
+ * ContactSection — the last section of a commercial page: why write, what
+ * happens next, and the form itself. A reader who reached the end of the page
+ * can act without leaving it.
+ */
+import ContactForm from './ContactForm.astro';
+
+interface Props {
+  /** Placement name carried by the request and the measurement events. */
+  source: string;
+  title: string;
+  /** The offer of Poesis the page sells, which starts the message of the form (src/data/services.ts). */
+  offer?: string;
+  /** What happens after the request, where the page says it otherwise: the Discovery's leads to a demo (2 December 2026). */
+  steps?: string[];
+}
+const {
+  source,
+  title,
+  offer,
+  // Every request for an offer starts with the Discovery (the night of 2 December 2026): the call gathers the needs,
+  // the context and the objectives, which no form asks for, and a proposal follows.
+  steps = [
+    'You tell us in a few lines who you are and what you would like to start.',
+    'We reply to set a discovery call, or say that Poesis is not the right fit.',
+    'After the call, a tailored proposal in writing: nothing starts before you accept it.',
+  ],
+} = Astro.props;
+---
+<section class="closing closing--form" id="contact" aria-labelledby="contact-title">
+  <div class="container closing__grid">
+    <div>
+      {/* "The contact", named as the other sections are (Clément Cazaud, 3 December 2026; "Contact" until then). */}
+      <p class="eyebrow">The contact</p>
+      <h2 id="contact-title">{title}</h2>
+      <slot />
+      <ol class="next-steps">
+        {steps.map((step) => <li>{step}</li>)}
+      </ol>
+    </div>
+    <ContactForm source={source} offer={offer} />
+  </div>
+</section>

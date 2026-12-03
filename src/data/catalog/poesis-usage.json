@@ -1213,7 +1213,7 @@
         "value:qualified-runtime-selection",
         "value:sis/code-sourcer/04",
         "value:saf/04",
-        "value:saf/agentic-workspace/01"
+        "value:saf/agentic-organization-manager/02"
       ],
       "features": [
         "saf/agentic-harness/llm-resolution"
@@ -1253,7 +1253,8 @@
         "value:saf/03"
       ],
       "features": [
-        "saf/agentic-workspace/workspace-data-plane"
+        "saf/agentic-harness/artifact-validation",
+        "saf/agentic-organization-manager/integrate"
       ]
     },
     {
@@ -1995,34 +1996,12 @@
       ],
       "values": [
         "value:saf/04",
-        "value:saf/agentic-workspace/01",
-        "value:saf/agentic-workspace/02",
-        "value:saf/agentic-workspace/03"
+        "value:saf/agentic-organization-manager/01",
+        "value:saf/agentic-organization-manager/02"
       ],
       "capabilities": [
-        "saf/local-first-delivery-plane"
-      ]
-    },
-    {
-      "slug": "reuse-delivery-evidence",
-      "name": "Reuse captured delivery evidence as definition proposals",
-      "goal": "Turn a pinned artifact and its captured journal into inspectable candidates without confusing generated work with deployed behavior.",
-      "actorTypes": [
-        "integration-client",
-        "it-architect"
-      ],
-      "addressedPains": [
-        "it-handcrafted-deliverables",
-        "manual-decision-handoff"
-      ],
-      "values": [
-        "value:platform/resource-economy",
-        "value:saf/01",
-        "value:saf/05",
-        "value:saf/saf-sie-bridge/01"
-      ],
-      "capabilities": [
-        "saf/delivery-history-as-governed-context"
+        "saf/local-first-delivery-plane",
+        "saf/organization-lifecycle"
       ]
     },
     {
@@ -2274,10 +2253,11 @@
         "it-unverified-generated-output"
       ],
       "values": [
-        "value:saf/agentic-workspace/02"
+        "value:saf/agentic-organization-manager/01"
       ],
       "features": [
-        "saf/safe-agentic-organization/artifacts"
+        "saf/safe-agentic-organization/artifacts",
+        "saf/agentic-organization-manager/build"
       ]
     },
     {
@@ -2291,10 +2271,10 @@
         "it-unqualified-agent-runtime"
       ],
       "values": [
-        "value:saf/agentic-workspace/01"
+        "value:saf/agentic-organization-manager/02"
       ],
       "features": [
-        "saf/agentic-workspace/installer"
+        "saf/agentic-organization-manager/integrate"
       ]
     },
     {
@@ -2309,28 +2289,30 @@
         "it-unverified-generated-output"
       ],
       "values": [
-        "value:saf/agentic-workspace/03"
+        "value:saf/agentic-organization-manager/02"
       ],
       "features": [
-        "saf/agentic-workspace/cicd-pipelines"
+        "saf/agentic-organization-manager/integrate"
       ]
     },
     {
-      "slug": "extract-delivery-history-candidates",
-      "name": "Extract definition candidates from delivery history",
-      "goal": "Derive typed Blackboard candidates from supplied pinned artifacts and journals, inspecting provenance and uncertainty before the separate client-owned draft-promotion step.",
+      "slug": "improve-organization-from-runs",
+      "name": "Improve an organization from what its runs show",
+      "goal": "Read what the runs of the whole team did, from logs shared in full, record their pain points and take a proposed change to the organization back to its build, where people decide on it before it is published again.",
       "actorTypes": [
-        "integration-client",
-        "it-architect"
+        "it-head-of-ai",
+        "it-business-process-owner",
+        "delivery-agent"
       ],
       "addressedPains": [
-        "it-handcrafted-deliverables"
+        "it-ungoverned-agents",
+        "it-ungoverned-change"
       ],
       "values": [
-        "value:saf/saf-sie-bridge/01"
+        "value:saf/agentic-organization-manager/03"
       ],
       "features": [
-        "saf/saf-sie-bridge/harness-history-sourcing"
+        "saf/agentic-organization-manager/run"
       ]
     },
     {
@@ -2754,7 +2736,6 @@
       ],
       "values": [
         "value:saf/agentic-harness/02",
-        "value:saf/agentic-workspace/02",
         "value:platform/accountable-autonomy"
       ],
       "capabilities": [
@@ -2817,33 +2798,11 @@
         "it-ungoverned-agents"
       ],
       "values": [
-        "value:saf/agentic-workspace/01",
-        "value:saf/agentic-workspace/03",
+        "value:saf/agentic-organization-manager/02",
         "value:saf/03"
       ],
       "capabilities": [
         "saf/local-first-delivery-plane"
-      ]
-    },
-    {
-      "slug": "turn-delivery-history-into-candidates",
-      "name": "Turn delivery history into definition candidates",
-      "goal": "Correlate pinned artifact revisions with captured invocation history and derive typed candidates whose provenance, uncertainty and source limitations remain inspectable. Candidate contributions are neither accepted definitions nor evidence of deployed systems.",
-      "actorTypes": [
-        "integration-client",
-        "it-architect"
-      ],
-      "addressedPains": [
-        "it-handcrafted-deliverables",
-        "manual-decision-handoff"
-      ],
-      "values": [
-        "value:saf/05",
-        "value:saf/saf-sie-bridge/01",
-        "value:platform/resource-economy"
-      ],
-      "capabilities": [
-        "saf/delivery-history-as-governed-context"
       ]
     },
     {
@@ -2919,7 +2878,7 @@
     {
       "slug": "review-candidates-from-sources",
       "name": "Review candidates from selected sources",
-      "goal": "Compare code-derived and delivery-derived candidates against their pinned source evidence, retain competing contributions and acquisition gaps, and select what may proceed to draft review. Confidence does not settle truth or establish deployed reality.",
+      "goal": "Compare code-derived candidates against their pinned source evidence, retain competing contributions and acquisition gaps, and select what may proceed to draft review. Confidence does not settle truth or establish deployed reality.",
       "actorTypes": [
         "it-platform",
         "integration-client",
@@ -3551,12 +3510,6 @@
       "body": "Choose local tools and Git workflows, with explicit policies for model/tool egress, telemetry, remotes and backups."
     },
     {
-      "slug": "value:saf/05",
-      "originalTitle": "Delivery history becomes governed context.",
-      "title": "Reuse delivery evidence.",
-      "body": "Derive candidates from pinned artifacts and journals through the planned bridge, then review and promote them through a client-owned stage."
-    },
-    {
       "slug": "value:saf/agentic-harness/01",
       "originalTitle": "Deterministic rails for probabilistic agents.",
       "title": "Inspect control decisions.",
@@ -3593,28 +3546,22 @@
       "body": "Bind advancement to authenticated human decisions on exact revisions and scope through the planned approval workflow."
     },
     {
-      "slug": "value:saf/agentic-workspace/01",
-      "originalTitle": "Your files, your history, your state.",
-      "title": "Keep artifacts in a chosen working tree.",
-      "body": "Own the Git working tree and its artifact history, with separate disclosure policies for journals, remotes, tools, models and backups."
+      "slug": "value:saf/agentic-organization-manager/01",
+      "originalTitle": "One tool, from build to run.",
+      "title": "Build an organization with one tool.",
+      "body": "Generate, validate, test, package and publish an organization with the same commands, run alike by a person, a pipeline or the organization’s own agents."
     },
     {
-      "slug": "value:saf/agentic-workspace/02",
-      "originalTitle": "Install once, deliver governed.",
-      "title": "Make supported setup repeatable.",
-      "body": "Use the planned installer for pinned setup, reruns, upgrades and rollback while preserving existing work."
+      "slug": "value:saf/agentic-organization-manager/02",
+      "originalTitle": "Your tools, your models.",
+      "title": "Integrate it with your own tools and models.",
+      "body": "Register the context tools that make up its workspace and rate your own intelligence models: no tool and no model catalog imposed."
     },
     {
-      "slug": "value:saf/agentic-workspace/03",
-      "originalTitle": "The same gates run in CI.",
-      "title": "Reuse declared checks in CI.",
-      "body": "Carry pinned artifact checks into planned CI pipelines, with environment validation and human decisions handled explicitly."
-    },
-    {
-      "slug": "value:saf/saf-sie-bridge/01",
-      "originalTitle": "What agents actually did, made governed context.",
-      "title": "Reuse captured delivery evidence.",
-      "body": "Make captured delivery evidence available for review and further reasoning through planned sourcing, with missing records and uncertainty kept visible."
+      "slug": "value:saf/agentic-organization-manager/03",
+      "originalTitle": "It improves from its runs.",
+      "title": "Let it improve from its runs.",
+      "body": "Read what the runs of the whole team did and take it back to Build: the organization’s own workflows propose a change, and people decide."
     }
   ]
 }

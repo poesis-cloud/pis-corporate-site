@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parse } from 'parse5';
 import { poesisPlatform, solutionHref, commitmentStatus, capabilityStatus, affordanceStatus } from '../src/data/poesis-platform.ts';
 import {
@@ -27,6 +27,13 @@ import {
   usageAffordances,
   valueAnchor,
   valueHref,
+  valueHasPage,
+  valuePageSlug,
+  actorHref,
+  painHref,
+  featureHref,
+  capabilityHref,
+  affordanceHref,
   valueStatus,
   valueSupports,
   valueEdges,
@@ -46,97 +53,29 @@ import { profiles } from '../src/data/profiles.ts';
 import { pains, homepagePainGroups } from '../src/data/pains.ts';
 import { catalogSnapshot, catalogRelations, platformRelations, relationRules } from '../src/data/catalog.ts';
 import { cardTypeLabels } from '../src/data/catalog-card.ts';
-import { catalogTypes, catalogPath, catalogHref, filterCatalog } from '../src/data/catalog-query.ts';
-import { catalogViews, siteNavigation } from '../src/data/site-navigation.ts';
-import { projectPilotCatalog } from '../src/data/pilot-catalog.ts';
-import { emailHandoff, filterCases, normalizeSelection, safePilotJson, selectionFromQuery, selectionQuery, serializeBrief } from '../src/data/pilot.ts';
-
-test('pilot projection preserves canonical needs, relationships and delivery states', () => {
-  const catalog = projectPilotCatalog();
-  assert.equal(catalog.values.length, usageValues.length);
-  assert.equal(catalog.pains.length, poesisUsage.pains.length);
-  for (const pain of catalog.pains) assert.equal(pain.href, `/catalog/pains#${pain.slug}`);
-  for (const useCase of catalog.cases) {
-    assert.deepEqual(useCase.values, valuesForUseCase(useCase.slug).map((value) => value.slug));
-    assert.deepEqual(useCase.pains, painsForUseCase(useCase.slug).map((pain) => pain.slug));
-    assert.equal(useCase.state, useCaseStatus(useCase) ?? null);
-    assert.ok(useCase.supports.every((key) => catalog.supports.some((support) => support.key === key)));
-  }
-  for (const value of catalog.values) {
-    assert.deepEqual(
-      value.supports.map((key) => catalog.supports.find((support) => support.key === key).state).slice().sort(),
-      valueSupports(value.slug).map((support) => support.state).slice().sort(),
-    );
-  }
-});
-
-test('pilot query accepts only deduplicated canonical selections, not personal details', () => {
-  const catalog = projectPilotCatalog();
-  const slug = catalog.values[0].slug;
-  const selection = selectionFromQuery(new URLSearchParams(`value=${encodeURIComponent(slug)}&value=${encodeURIComponent(slug)}&case=unknown&scope=private`), catalog);
-  assert.deepEqual(selection, { values: [slug], pains: [], cases: [] });
-  assert.equal(selectionQuery(selection, catalog), `value=${encodeURIComponent(slug)}`);
-  assert.equal(selectionQuery({ values: ['unknown'], pains: [], cases: [] }, catalog), '');
-});
-
-test('pilot suggestions use any explicit need relation, never shared actors', () => {
-  const catalog = projectPilotCatalog();
-  const selection = { values: [catalog.values[0].slug], pains: [catalog.pains[0].slug], cases: [] };
-  const expected = catalog.cases.filter((record) => record.values.includes(selection.values[0]) || record.pains.includes(selection.pains[0]));
-  assert.deepEqual(filterCases(catalog, selection), expected);
-  const unsupported = catalog.values.find((value) => value.slug === 'value:service-accountability');
-  assert.ok(unsupported);
-  assert.deepEqual(filterCases(catalog, { values: [unsupported.slug], pains: [], cases: [] }).map((record) => record.slug), ['accept-service-baseline', 'transfer-service-ownership']);
-  assert.deepEqual(filterCases(catalog, selection, 'nonexistent exact phrase'), []);
-  const withActor = expected.find((record) => record.actors.length);
-  assert.ok(withActor);
-  assert.deepEqual(filterCases(catalog, selection, '', withActor.actors[0]), expected.filter((record) => record.actors.includes(withActor.actors[0])));
-  assert.ok(filterCases(catalog, selection, withActor.description).some((record) => record.slug === withActor.slug));
-  assert.deepEqual(selection.cases, []);
-});
-
-test('pilot exports support value-only, pain-only, partial and unsupported scope honestly', () => {
-  const catalog = projectPilotCatalog();
-  const empty = normalizeSelection({}, catalog);
-  assert.match(serializeBrief(catalog, empty), /^No registered/);
-  const unsupported = catalog.values.find((value) => value.slug === 'value:service-accountability');
-  const brief = serializeBrief(catalog, { ...empty, values: [unsupported.slug] }, { criteria: '<script>alert("literal")</script>', timing: 'My own window' });
-  assert.match(brief, /Constituent: Accept a service responsibility baseline \| No registered support/);
-  assert.match(brief, /Gap: no registered platform support/);
-  assert.match(brief, /OIP \+ SIE SaaS/);
-  assert.match(brief, /<script>alert\("literal"\)<\/script>/);
-  assert.match(brief, /My own window/);
-  assert.match(brief, /commercial terms/);
-  assert.match(serializeBrief(catalog, { ...empty, pains: [catalog.pains[0].slug] }), /value\/pain-led brief remains valid/);
-  const cases = catalog.cases.filter((record) => record.state === 'partial' || record.state === null);
-  const withCases = serializeBrief(catalog, { ...empty, cases: cases.map((record) => record.slug) });
-  assert.match(withCases, /Registered support: Partial/);
-  assert.match(withCases, /No registered support \(not a planned-delivery claim\)/);
-  const lines = withCases.split('\n').filter((line) => line.startsWith('- ') && line.includes(' | '));
-  assert.equal(new Set(lines).size, lines.length);
-  const longEmail = emailHandoff(brief.repeat(10));
-  assert.equal(longEmail.shortened, true);
-  assert.ok(longEmail.href.length < 1800);
-  assert.equal(emailHandoff('A short brief').shortened, false);
-  assert.match(longEmail.href, /^mailto:partner@poesis.cloud/);
-  assert.doesNotMatch(safePilotJson({ ...catalog, actors: [{ slug: 'safe', name: '</script>&\u2028' }] }), /<|>|&|\u2028/);
-});
-
+import { catalogTypes, catalogPath, catalogHref, filterCatalog, knowledgeTypeOf } from '../src/data/catalog-query.ts';
+import { siteNavigation } from '../src/data/site-navigation.ts';
+/** The catalog type a link of the Knowledge Catalog narrows to (`?type=`), as the snapshot names it. */
+const typeOfHref = (href) => Object.entries(knowledgeTypeOf).find(([, type]) => type === new URL(href, 'https://poesis.cloud').searchParams.get('type'))?.[0];
+import { platformOverviewPath } from '../src/data/knowledge.ts';
 test('usage is separate from platform and covers its stable identity ledger', () => {
   assert.deepEqual(Object.keys(poesisUsage).sort(), ['actorTypes', 'pains', 'useCases']);
   assert.equal(poesisPlatform.solutions.length, 6);
   assert.doesNotThrow(() => validateUsage());
   const coverage = usageCoverage();
-  assert.deepEqual(coverage, { features: 73, capabilities: 26, affordances: 6 });
-  assert.equal(usageFeatures.length, 73);
+  // 2 December 2026 (Clément Cazaud: the products of SAF aligned with its documentation): the SAF Agentic Organization
+  // Manager in place of the Agentic Workspace, three features for three, under a capability of its own; a use case for
+  // its run phase, Improve an organization from what its runs show, planned.
+  assert.deepEqual(coverage, { features: 72, capabilities: 26, affordances: 6 });
+  assert.equal(usageFeatures.length, 72);
   assert.equal(usageCapabilities.length, 26);
   assert.equal(usageAffordances.length, 6);
-  assert.equal(usageValues.length, 84);
+  assert.equal(usageValues.length, 82);
   assert.equal(poesisUsage.pains.length, 33);
   assert.equal(poesisUsage.actorTypes.length, 26);
-  assert.equal(poesisUsage.useCases.length, 122);
+  assert.equal(poesisUsage.useCases.length, 120);
   assert.equal(poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'delivered').length, 26);
-  assert.equal(poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'partial').length, 34);
+  assert.equal(poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'partial').length, 32);
   assert.equal(poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'planned').length, 46);
   assert.equal(poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === undefined).length, 16);
   assert.equal(valueStatus('value:service-accountability'), undefined);
@@ -165,7 +104,6 @@ test('constitutive compositions retain distinct function and whole-level use cas
     ['review-scoped-appraisal', 'features', 'oip/web-application/it-compliance-evaluation'],
     ['validate-mediated-write', 'features', 'saf/agentic-harness/artifact-validation'],
     ['propose-appraisal-remediation', 'capabilities', 'oip/continuous-it-compliance-evaluation'],
-    ['reuse-delivery-evidence', 'capabilities', 'saf/delivery-history-as-governed-context'],
     ['reconcile-code-evidence', 'affordances', 'truth-sourcing'],
     ['deliver-reviewed-artifact', 'affordances', 'generative-delivery'],
   ]) {
@@ -218,16 +156,16 @@ test('use cases own exclusive support references and every inverse reference res
 
 test('value ownership preserves placement while support follows constituent use cases', () => {
   assert.equal(platformValues.length, 6);
-  assert.equal(usageValues.filter((value) => valueOwnerDepth(value.slug) === 2).length, 17);
-  assert.equal(usageValues.filter((value) => valueOwnerDepth(value.slug) === 3).length, 42);
+  assert.equal(usageValues.filter((value) => valueOwnerDepth(value.slug) === 2).length, 16);
+  assert.equal(usageValues.filter((value) => valueOwnerDepth(value.slug) === 3).length, 41);
   assert.ok(valueSupports(platformValues[0].slug).some((support) => support.type === 'feature'));
   for (const solution of poesisPlatform.solutions) {
     for (const value of solutionValues(solution.slug)) {
-      assert.ok(valueHref(value).startsWith(`/solutions/${solution.slug}#`));
+      assert.ok(valueHref(value).startsWith(`/knowledge/solutions/${solution.slug}/#`));
     }
     for (const product of solution.products) {
       for (const value of productValues(solution.slug, product.slug)) {
-        assert.ok(valueHref(value).startsWith(`/solutions/${solution.slug}/products/${product.slug}#`));
+        assert.ok(valueHref(value).startsWith(`/knowledge/solutions/${solution.slug}/${product.slug}/#`));
       }
     }
   }
@@ -265,7 +203,9 @@ test('validation rejects dangling references but accepts independent usage recor
   const independentValue = { slug: 'value:unmapped-test-benefit', originalTitle: 'Service accountability', title: 'Service accountability', body: 'Clear responsibility for service commitments.' };
   assert.doesNotThrow(() => validateUsage(unreachable, [...usageValues, independentValue]));
   assert.equal(valueStatus(independentValue.slug), undefined);
-  assert.equal(valueHref(independentValue), `/catalog/values#${valueAnchor(independentValue)}`);
+  // A value of no platform, solution or product page has a page of its own (29 November 2026).
+  assert.equal(valueHref(independentValue), `/knowledge/values/${valuePageSlug(independentValue)}/`);
+  assert.ok(valueHasPage(independentValue));
   const danglingCase = structuredClone(poesisUsage);
   danglingCase.useCases = danglingCase.useCases.filter((useCase) => useCase.slug !== 'read-governance-model');
   assert.throws(() => validateUsage(danglingCase), /Unserved feature: gsm\/specifications\/primitives/);
@@ -408,7 +348,7 @@ test('lookups stay consistent with the declarations that produced them', () => {
   for (const pain of poesisUsage.pains) {
     assert.deepEqual(useCasesForPain(pain.slug), poesisUsage.useCases.filter((useCase) => painsForUseCase(useCase.slug).includes(pain)));
   }
-  assert.deepEqual(useCasesForPain('manual-decision-handoff').map((useCase) => useCase.slug), ['retrieve-decision-basis', 'transfer-service-ownership', 'handover-operational-evidence', 'reuse-delivery-evidence', 'collect-contributions-on-blackboard', 'turn-delivery-history-into-candidates']);
+  assert.deepEqual(useCasesForPain('manual-decision-handoff').map((useCase) => useCase.slug), ['retrieve-decision-basis', 'transfer-service-ownership', 'handover-operational-evidence', 'collect-contributions-on-blackboard']);
   for (const entry of usageFeatures) {
     assert.deepEqual(useCasesForFeature(entry.slug).map((useCase) => useCase.slug), poesisUsage.useCases.filter((useCase) => (useCase.features ?? []).includes(entry.slug)).map((useCase) => useCase.slug));
     assert.deepEqual(useCasesForItem(entry.feature), useCasesForFeature(entry.slug));
@@ -531,10 +471,10 @@ test('catalog navigation exposes only qualified direct relations in the declared
     assert.deepEqual(catalogTypes.filter((target) => record.targets[target].length && !allowed.has(target)), [], `${source}: indirect target`);
     const groups = catalogRelations(source);
     const expected = rules.flatMap((rule) => rule.targets.filter((target) => record.targets[target].length).map((target) => ({ qualifier: rule.qualifier, target })));
-    assert.deepEqual(groups.map((group) => ({ qualifier: group.qualifier, target: new URL(group.href, 'https://poesis.cloud').pathname.split('/').at(-1) })), expected, source);
+    assert.deepEqual(groups.map((group) => ({ qualifier: group.qualifier, target: typeOfHref(group.href) })), expected, source);
     for (const group of groups) {
       const url = new URL(group.href, 'https://poesis.cloud');
-      const target = url.pathname.split('/').at(-1);
+      const target = typeOfHref(group.href);
       assert.equal(url.searchParams.get('source'), source);
       assert.equal(group.href, catalogHref(target, source));
       assert.equal(group.previews.length, record.targets[target].length);
@@ -542,14 +482,14 @@ test('catalog navigation exposes only qualified direct relations in the declared
     }
   }
   // Every affordance declares its own use case, so it carries the full contract without borrowing from lower levels.
-  assert.deepEqual(catalogRelations('affordance:norm-evaluation').map((group) => new URL(group.href, 'https://poesis.cloud').pathname.split('/').at(-1)), ['pains', 'values', 'usage', 'actors', 'capabilities']);
+  assert.deepEqual(catalogRelations('affordance:norm-evaluation').map((group) => typeOfHref(group.href)), ['pains', 'values', 'usage', 'actors', 'capabilities']);
   const actorRelations = catalogRelations('actor:it-architect');
   for (const group of actorRelations) {
-    assert.deepEqual(group.previews.map((preview) => preview.label).length, catalogSnapshot.sources['actor:it-architect'].targets[new URL(group.href, 'https://poesis.cloud').pathname.split('/').at(-1)].length);
+    assert.deepEqual(group.previews.map((preview) => preview.label).length, catalogSnapshot.sources['actor:it-architect'].targets[typeOfHref(group.href)].length);
     assert.ok(group.previews.every((preview) => !preview.href.includes('?source=')));
   }
   const source = 'capability:sis/automatic-it-truth-sourcing';
-  assert.equal(catalogHref('values', source), '/catalog/values?source=capability%3Asis%2Fautomatic-it-truth-sourcing');
+  assert.equal(catalogHref('values', source), '/knowledge/?type=value&source=capability%3Asis%2Fautomatic-it-truth-sourcing');
   const capability = usageCapabilities.find((entry) => `capability:${entry.slug}` === source);
   assert.deepEqual(catalogSnapshot.sources[source].targets.features, capability.capability.relations.features.map((reference) => `${capability.solution.slug}/${reference}`));
   for (const feature of catalogSnapshot.sources[source].targets.features) assert.equal(catalogSnapshot.sources[`feature:${feature}`].targets.capabilities.length, 0);
@@ -591,41 +531,61 @@ test('anchors and hrefs keep the published shape', () => {
   assert.equal(valueAnchor({ slug: 'value:platform/analysis-power' }), 'value-platform-analysis-power');
   assert.equal(valueAnchor({ slug: 'value:oip/01' }), 'value-oip-01');
   assert.equal(valueAnchor({ slug: 'value:oip/web-application/01' }), 'value-oip-web-application-01');
-  assert.equal(valueHref({ slug: 'value:platform/analysis-power' }), '/#value-platform-analysis-power');
-  assert.equal(valueHref({ slug: 'value:oip/01' }), '/solutions/oip#value-oip-01');
-  assert.equal(valueHref({ slug: 'value:oip/web-application/01' }), '/solutions/oip/products/web-application#value-oip-web-application-01');
-  for (const solution of poesisPlatform.solutions) assert.equal(solutionHref(solution), `/solutions/${solution.slug}`);
+  assert.equal(platformOverviewPath, '/knowledge/platform/');
+  assert.equal(valueHref({ slug: 'value:platform/analysis-power' }), '/knowledge/platform/#value-platform-analysis-power');
+  assert.equal(valueHref({ slug: 'value:oip/01' }), '/knowledge/solutions/oip/#value-oip-01');
+  assert.equal(valueHref({ slug: 'value:oip/web-application/01' }), '/knowledge/solutions/oip/web-application/#value-oip-web-application-01');
+  for (const solution of poesisPlatform.solutions) assert.equal(solutionHref(solution), `/knowledge/solutions/${solution.slug}/`);
 });
 
-test('every catalog entity type is browsable from one navigation section', () => {
-  assert.deepEqual(catalogViews.map((view) => view.href), ['/catalog/usage', '/catalog/actors', '/catalog/pains', '/catalog/values', '/catalog/affordances', '/catalog/capabilities', '/catalog/features', '/catalog/qualities', '/catalog/solutions', '/catalog/products', '/catalog/services']);
+test('every catalog entity type is browsable as the Knowledge Catalog narrowed to it', () => {
+  // The views of each type folded into the Knowledge Catalog (Clément Cazaud, 29 November 2026): the list of a type is
+  // the catalog narrowed to it, and the resources a resource relates to, the catalog narrowed to them.
   for (const type of catalogTypes) {
-    assert.equal(catalogPath(type), `/catalog/${type}`);
-    assert.equal(new URL(catalogHref(type, 'test:source'), 'https://poesis.cloud').pathname, `/catalog/${type}`);
+    assert.equal(catalogPath(type), `/knowledge/?type=${knowledgeTypeOf[type]}`);
+    const url = new URL(catalogHref(type, 'test:source'), 'https://poesis.cloud');
+    assert.deepEqual([url.pathname, url.searchParams.get('type'), url.searchParams.get('source')], ['/knowledge/', knowledgeTypeOf[type], 'test:source']);
   }
-  const platform = siteNavigation.find((group) => group.label === 'Platform');
-  const [portfolio, needs, coverage, comparisons] = platform.sections;
-  // What is packaged comes first; demand and supply follow, comparison last.
-  assert.equal(portfolio.label, 'By solution & product');
-  assert.equal(needs.label, 'By need');
-  assert.equal(coverage.label, 'By coverage');
-  assert.equal(comparisons.label, 'By comparison');
-  // Need and coverage are disjoint, and together they publish every catalog view.
-  assert.deepEqual([...needs.items, ...coverage.items], catalogViews);
-  const company = siteNavigation.find((group) => group.label === 'Company');
-  assert.ok(company.sections.flatMap((section) => section.items).some((item) => item.href === '/catalog'));
-  // The solution shortcuts are reachable once, from the solutions section only.
-  const destinations = platform.sections.flatMap((section) => section.items.flatMap((item) => [item.href, ...(item.children ?? []).map((child) => child.href)]));
-  assert.equal(destinations.filter((href) => href.startsWith('/solutions')).length, new Set(destinations.filter((href) => href.startsWith('/solutions'))).size);
+  assert.equal(new Set(Object.values(knowledgeTypeOf)).size, catalogTypes.length);
+  // The conversion menu carries no catalog or solution shortcut: Knowledge, the Knowledge Catalog narrowed to SAF, is
+  // their single entry (Clément Cazaud, 29 November 2026).
+  assert.ok(siteNavigation.some((item) => item.href === '/knowledge/?solution=saf'));
+  assert.ok(siteNavigation.every((item) => !item.href.startsWith('/catalog') && !item.href.startsWith('/knowledge/solutions')));
+});
+
+test('built Knowledge Catalog lists every resource of the catalog, each once, leading to its page', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
+  const catalog = built('/knowledge');
+  const entries = elements(catalog, (node) => attr(node, 'data-kc-entry') !== undefined);
+  const hrefs = entries.map((entry) => attr(elements(entry, (node) => node.tagName === 'a')[0], 'href'));
+  const count = (type) => entries.filter((entry) => attr(entry, 'data-type') === type).length;
+  assert.equal(count('platform'), 1);
+  assert.ok(hrefs.includes(platformOverviewPath));
+  assert.equal(count('usage'), poesisUsage.useCases.length);
+  assert.equal(count('actor'), poesisUsage.actorTypes.length);
+  assert.equal(count('pain'), poesisUsage.pains.length);
+  assert.equal(count('value'), usageValues.length);
+  assert.equal(count('feature'), usageFeatures.length);
+  assert.equal(count('capability'), usageCapabilities.length);
+  assert.equal(count('affordance'), usageAffordances.length);
+  assert.equal(count('solution'), poesisPlatform.solutions.length);
+  for (const solution of poesisPlatform.solutions) {
+    assert.equal(hrefs.filter((href) => href === solutionHref(solution)).length, 1, solution.slug);
+    for (const product of solution.products) assert.equal(hrefs.filter((href) => href === `${solutionHref(solution)}/${product.slug}`).length, 1, product.slug);
+  }
+  // Every entry leads to a page of the site, or to a place on one.
+  for (const href of new Set(hrefs)) {
+    const target = new URL(href, 'https://poesis.cloud');
+    const destination = built(target.pathname);
+    if (target.hash) assert.ok(elements(destination, (node) => attr(node, 'id') === decodeURIComponent(target.hash.slice(1))).length, href);
+  }
 });
 
 test('workspace SEO retains registered platform-linked tasks and all usage titles stay distinct', { skip: process.env.CHECK_WORKSPACE_PORTFOLIO !== '1' }, () => {
   const seo = readFileSync(new URL('../../strategy/seo.md', import.meta.url), 'utf8');
   const section = seo.split('## Usage Page Keyword Ownership (2026-09-15)')[1].split('\n## ')[0];
   const coveredCases = poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) !== undefined);
-  for (const useCase of coveredCases) assert.ok(section.includes(`| \`/usage/${useCase.slug}\` | ${useCase.name} |`), useCase.slug);
+  for (const useCase of coveredCases) assert.ok(section.includes(`| \`/knowledge/use-cases/${useCase.slug}\` | ${useCase.name} |`), useCase.slug);
   assert.equal((section.match(/\| `\/usage/g) ?? []).length, coveredCases.length + 1);
-  for (const view of catalogViews) assert.ok(section.includes(`| \`${view.href}\` |`), view.href);
   assert.equal(new Set(poesisUsage.useCases.map((useCase) => useCase.name.toLowerCase())).size, poesisUsage.useCases.length);
 });
 
@@ -639,227 +599,138 @@ const built = (pathname) => {
   return documents.get(path);
 };
 
-test('built catalogs publish matching filter payloads and compact platform footers on every surface', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const index = built('/catalog');
-  for (const id of ['platform', 'usage', 'services']) {
-    assert.equal(elements(index, (node) => node.tagName === 'section' && attr(node, 'id') === id).length, 1, id);
+test('built relations of the catalog match the snapshot, and compact platform footers lead to them', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
+  // The relations the Knowledge Catalog reads for a query with a source (29 November 2026: the views, which embedded
+  // the snapshot, folded into the catalog).
+  const relations = JSON.parse(readFileSync(new URL('../dist/knowledge/relations.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(relations.sources).sort(), Object.keys(catalogSnapshot.sources).sort());
+  for (const [key, source] of Object.entries(catalogSnapshot.sources)) {
+    assert.equal(relations.sources[key].label, source.label, key);
+    assert.deepEqual(relations.sources[key].ids, catalogTypes.flatMap((type) => source.targets[type].map((slug) => `${knowledgeTypeOf[type]}:${slug}`)), key);
   }
-  for (const view of catalogViews) {
-    assert.ok(elements(index, (node) => node.tagName === 'a' && attr(node, 'href') === view.href).length, view.href);
-  }
-  for (const type of catalogTypes) {
-    const document = built(`/catalog/${type}`);
-    const payload = elements(document, (node) => attr(node, 'id') === 'catalog-filter-data')[0];
-    assert.deepEqual(JSON.parse(text(payload)), { type, snapshot: JSON.parse(JSON.stringify(catalogSnapshot)) });
-    assert.equal(elements(document, (node) => attr(node, 'id') === 'catalog-active-source').length, 1);
-    assert.equal(elements(document, (node) => attr(node, 'id') === 'catalog-clear').length, 1);
-    assert.deepEqual(elements(document, (node) => attr(node, 'data-catalog-slug')).map((node) => attr(node, 'data-catalog-slug')), catalogSnapshot.records[type].map((record) => record.slug));
-  }
-  for (const [type, entries, itemKey] of [['features', usageFeatures, 'feature'], ['capabilities', usageCapabilities, 'capability'], ['affordances', usageAffordances, 'affordance']]) {
+  // Every id a relation reaches is an entry of the catalog.
+  const ids = new Set(elements(built('/knowledge'), (node) => attr(node, 'data-kc-entry') !== undefined).map((node) => attr(node, 'data-id')));
+  for (const source of Object.values(relations.sources)) for (const id of source.ids) assert.ok(ids.has(id), id);
+  for (const [entries, itemKey] of [[usageFeatures, 'feature'], [usageCapabilities, 'capability'], [usageAffordances, 'affordance']]) {
     for (const entry of entries) {
       const source = `${itemKey}:${entry.slug}`;
       const expected = platformRelations(entry[itemKey]);
-      const catalogCard = elements(built(`/catalog/${type}`), (node) => attr(node, 'data-catalog-slug') === entry.slug)[0];
-      const ownerPath = itemKey === 'affordance' ? '/' : itemKey === 'feature' ? `${solutionHref(entry.solution)}/products/${entry.product.slug}` : solutionHref(entry.solution);
+      const ownerPath = itemKey === 'affordance' ? platformOverviewPath : itemKey === 'feature' ? `${solutionHref(entry.solution)}/${entry.product.slug}` : solutionHref(entry.solution);
       const ownerAnchor = itemKey === 'affordance' ? `affordance-${entry.slug}` : entry[itemKey].slug;
-      const ownerCard = elements(built(ownerPath), (node) => attr(node, 'id') === ownerAnchor)[0];
-      for (const card of [catalogCard, ownerCard]) {
-        assert.ok(card, source);
-        const footer = elements(card, (node) => attr(node, 'class')?.split(' ').includes('relation-previews'))[0];
-        assert.ok(footer, source);
-        const disclosures = elements(footer, (node) => node.tagName === 'details');
-        assert.equal(disclosures.length, expected.length, `${source}: one disclosure per relation type`);
-        assert.ok(disclosures.every((details) => attr(details, 'open') === undefined), `${source}: closed by default`);
-        for (const [index, details] of disclosures.entries()) {
-          const summaries = elements(details, (node) => node.tagName === 'summary');
-          assert.equal(summaries.length, 1, `${source}: native summary`);
-          assert.equal(elements(summaries[0], (node) => node.tagName === 'a' || node.tagName === 'button').length, 0, `${source}: summary has no controls`);
-          assert.match(text(summaries[0]), new RegExp(`${expected[index].qualifier} ${expected[index].label}\\(${expected[index].previews.length}\\)`));
-          const itemLinks = elements(details, (node) => node.tagName === 'a' && attr(node, 'class') !== 'relation-preview__all');
-          assert.deepEqual(itemLinks.map((node) => attr(node, 'href')), expected[index].previews.map((preview) => preview.href), `${source}: canonical preview links`);
-          assert.ok(itemLinks.every((node) => attr(node, 'class')?.includes('is-planned') || attr(node, 'class') === undefined), `${source}: status classes remain optional`);
-          const all = elements(details, (node) => node.tagName === 'a' && attr(node, 'class') === 'relation-preview__all');
-          assert.deepEqual(all.map((node) => attr(node, 'href')), [expected[index].href], `${source}: filtered view all`);
-          assert.ok(attr(elements(details, (node) => attr(node, 'class') === 'relation-preview__items')[0], 'class'), `${source}: wrapping hook`);
-        }
+      const card = elements(built(ownerPath), (node) => attr(node, 'id') === ownerAnchor)[0];
+      assert.ok(card, source);
+      const footer = elements(card, (node) => attr(node, 'class')?.split(' ').includes('relation-previews'))[0];
+      assert.ok(footer, source);
+      const disclosures = elements(footer, (node) => node.tagName === 'details');
+      assert.equal(disclosures.length, expected.length, `${source}: one disclosure per relation type`);
+      assert.ok(disclosures.every((details) => attr(details, 'open') === undefined), `${source}: closed by default`);
+      for (const [index, details] of disclosures.entries()) {
+        const summaries = elements(details, (node) => node.tagName === 'summary');
+        assert.equal(summaries.length, 1, `${source}: native summary`);
+        assert.equal(elements(summaries[0], (node) => node.tagName === 'a' || node.tagName === 'button').length, 0, `${source}: summary has no controls`);
+        assert.match(text(summaries[0]), new RegExp(`${expected[index].qualifier} ${expected[index].label}\\(${expected[index].previews.length}\\)`));
+        const itemLinks = elements(details, (node) => node.tagName === 'a' && attr(node, 'class') !== 'relation-preview__all');
+        assert.deepEqual(itemLinks.map((node) => attr(node, 'href')), expected[index].previews.map((preview) => preview.href), `${source}: canonical preview links`);
+        assert.ok(itemLinks.every((node) => attr(node, 'class')?.includes('is-planned') || attr(node, 'class') === undefined), `${source}: status classes remain optional`);
+        const all = elements(details, (node) => node.tagName === 'a' && attr(node, 'class') === 'relation-preview__all');
+        assert.deepEqual(all.map((node) => attr(node, 'href')), [expected[index].href], `${source}: the Knowledge Catalog narrowed to them`);
+        assert.ok(attr(elements(details, (node) => attr(node, 'class') === 'relation-preview__items')[0], 'class'), `${source}: wrapping hook`);
       }
     }
   }
 });
 
 test('built catalog cards keep only type and status in their heads and expose thematic tags', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const views = [
-    ['actors', 'actor'], ['pains', 'pain'], ['usage', 'usage'], ['values', 'value'],
-    ['features', 'feature'], ['capabilities', 'capability'], ['affordances', 'affordance'],
-    ['qualities', 'quality'], ['solutions', 'solution'], ['products', 'product'], ['services', 'service'],
+  // The cards are on the pages of the resources that hold them since the views folded into the Knowledge Catalog
+  // (29 November 2026): the platform, the solutions, the products and the use cases.
+  const routes = [
+    platformOverviewPath,
+    ...poesisPlatform.solutions.flatMap((solution) => [solutionHref(solution), ...solution.products.map((product) => `${solutionHref(solution)}/${product.slug}`)]),
+    ...poesisUsage.useCases.map((useCase) => `/knowledge/use-cases/${useCase.slug}/`),
   ];
-  for (const [route, type] of views) {
-    const document = built(`/catalog/${route}`);
-    const heading = text(elements(document, (node) => node.tagName === 'h1')[0]).trim();
-    const breadcrumb = elements(document, (node) => attr(node, 'class')?.split(' ').includes('eyebrow') && elements(node, (child) => attr(child, 'aria-current') === 'page').length)[0];
-    assert.equal(text(breadcrumb).replace(/\s+/g, ' ').trim(), `Poesis / Catalog / ${heading}`, `${route}: current type breadcrumb`);
-    const cards = elements(document, (node) => attr(node, 'data-catalog-slug'));
-    assert.ok(cards.length, `${route}: cards`);
-    const routeTags = [];
-    for (const card of cards) {
+  const tagged = new Set(['actor', 'pain', 'usage', 'value', 'feature', 'capability', 'affordance', 'quality']);
+  const labels = new Map(Object.entries(cardTypeLabels).map(([type, label]) => [label, type]));
+  const tagsOf = new Map();
+  for (const route of routes) {
+    for (const card of elements(built(route), (node) => attr(node, 'data-catalog-slug'))) {
       const head = elements(card, (node) => attr(node, 'class')?.endsWith('__head'))[0];
-      const step = elements(head, (node) => attr(node, 'class')?.endsWith('__step'))[0];
-      assert.equal(text(step).trim(), cardTypeLabels[type], `${route}: head contains type only`);
+      const step = text(elements(head, (node) => attr(node, 'class')?.endsWith('__step'))[0]).trim();
+      const type = labels.get(step);
+      assert.ok(type, `${route}: head contains the type only (${step})`);
       assert.equal(elements(head, (node) => attr(node, 'class')?.split(' ').includes('delivery-status')).length, 1, `${route}: one status`);
+      if (!tagged.has(type)) continue;
       const tags = elements(card, (node) => attr(node, 'class') === 'catalog-tags')[0];
-      assert.ok(tags, `${route}: thematic tags`);
+      if (!tags) continue;
       const tagLabels = elements(tags, (node) => node.tagName === 'li').map(text).map((label) => label.trim());
       assert.ok(tagLabels.length, `${route}: nonempty metadata tags`);
       assert.ok(tagLabels.every((label) => !/^\d+(?:\/\d+)?\s+(?:actor types?|pains?|values?|constituent use cases?|features?|capabilities|products|qualities|with platform support)/i.test(label)), `${route}: no relationship counts in tags`);
       assert.ok(tagLabels.every((label) => !/^(?:Current v|Cross-solution|Feature-level support|Capability-level support|Affordance-level support|Support unregistered|By agreement|Planned$|implementation$|specification$|content$)/i.test(label)), `${route}: tags are thematic`);
       // Every catalog item is IT, so the domain name is a filler rather than a theme.
       assert.ok(tagLabels.every((label) => !/^(?:IT|Poesis|General|Other)$/i.test(label)), `${route}: tags discriminate beyond the domain`);
-      routeTags.push(tagLabels);
       const directTags = card.childNodes.indexOf(tags);
       const footer = card.childNodes.find((node) => attr(node, 'class')?.split(' ').includes('relation-previews'));
       if (footer) assert.ok(directTags < card.childNodes.indexOf(footer), `${route}: tags precede relation footer`);
+      tagsOf.set(type, [...(tagsOf.get(type) ?? []), ...tagLabels]);
     }
-    if (cards.length > 3) {
-      assert.ok(new Set(routeTags.flat()).size > 1, `${route}: a whole view cannot share one theme`);
-    }
+  }
+  // Every type of card shows, and no type shares one theme across all its cards.
+  for (const type of tagged) {
+    assert.ok(tagsOf.has(type), `${type}: cards on the pages of the resources`);
+    assert.ok(new Set(tagsOf.get(type)).size > 1, `${type}: a whole type cannot share one theme`);
   }
 });
 
-test('built catalog index does not repeat its current breadcrumb segment', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const index = built('/catalog');
-  const breadcrumb = elements(index, (node) => attr(node, 'class')?.split(' ').includes('eyebrow') && elements(node, (child) => attr(child, 'aria-current') === 'page').length)[0];
-  assert.equal(text(breadcrumb).replace(/\s+/g, ' ').trim(), 'Poesis / Catalog');
-  assert.equal(elements(breadcrumb, (node) => node.tagName === 'a' && attr(node, 'href') === '/catalog').length, 0);
-});
-
-test('built catalog index presents shared platform architecture and complete direct usage map', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const catalog = built('/catalog');
-  const homepage = built('/');
-  const catalogPlatform = elements(catalog, (node) => attr(node, 'class')?.split(' ').includes('arch'))[0];
-  const homepagePlatform = elements(homepage, (node) => attr(node, 'class')?.split(' ').includes('arch'))[0];
-  assert.ok(catalogPlatform);
-  assert.ok(homepagePlatform);
-  const platformScope = elements(catalogPlatform, (node) => attr(node, 'class')?.split(' ').includes('arch-scope--platform'))[0];
-  const solutions = elements(platformScope, (node) => attr(node, 'class')?.split(' ').includes('arch-group--solutions'))[0];
-  assert.ok(platformScope, 'Platform is the global map scope');
-  assert.notEqual(attr(solutions, 'open'), undefined, 'Solutions are open by default');
-  assert.equal(elements(solutions, (node) => attr(node, 'class')?.split(' ').includes('arch-scope--standard') || attr(node, 'class')?.split(' ').includes('arch-scope--framework')).length, poesisPlatform.solutions.length, 'Every solution is incorporated by Platform');
-  assert.equal(elements(catalogPlatform, (node) => attr(node, 'class')?.split(' ').includes('arch-scope')).length, elements(homepagePlatform, (node) => attr(node, 'class')?.split(' ').includes('arch-scope')).length);
-  assert.deepEqual(elements(catalogPlatform, (node) => node.tagName === 'a').map((node) => attr(node, 'href')), elements(homepagePlatform, (node) => node.tagName === 'a').map((node) => attr(node, 'href')));
-
-  const usageMap = elements(catalog, (node) => attr(node, 'class')?.split(' ').includes('usage-map'))[0];
-  assert.ok(usageMap);
-  assert.equal(elements(usageMap, (node) => attr(node, 'class')?.split(' ').includes('usage-map__lane')).length, 4);
-  assert.deepEqual(elements(usageMap, (node) => attr(node, 'class')?.split(' ').includes('usage-map__link')).map(text).map((label) => label.trim()), ['experience', 'addressed through', 'realize']);
-  assert.ok(elements(usageMap, (node) => node.tagName === 'details').every((details) => attr(details, 'open') === undefined));
-  const groupedCases = ['delivered', 'partial', 'planned', undefined].flatMap((state) => poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === state));
-  const valueParts = (slug) => slug.replace(/^value:/, '').split('/');
-  const groupedValues = [
-    (value) => valueParts(value.slug)[0] === 'platform',
-    (value) => valueParts(value.slug).length === 2 && valueParts(value.slug)[0] !== 'platform',
-    (value) => valueParts(value.slug).length === 3,
-    (value) => valueParts(value.slug).length === 1,
-  ].flatMap((belongs) => usageValues.filter(belongs));
-  for (const [type, records, href] of [
-    ['actor', [...poesisUsage.actorTypes.filter((actor) => actor.kind === 'human'), ...poesisUsage.actorTypes.filter((actor) => actor.kind === 'system')], (record) => `/catalog/actors#${record.slug}`],
-    ['pain', poesisUsage.pains, (record) => `/catalog/pains#${record.slug}`],
-    ['usage', groupedCases, (record) => `/usage/${record.slug}`],
-    ['value', groupedValues, (record) => valueHref(record)],
-  ]) {
-    const links = elements(usageMap, (node) => attr(node, 'data-usage-map-type') === type);
-    assert.equal(links.length, records.length, `${type}: no omitted or duplicate records`);
-    assert.deepEqual(links.map((node) => attr(node, 'data-usage-map-slug')).toSorted(), records.map((record) => record.slug).toSorted(), `${type}: complete inventory membership`);
-    assert.deepEqual(links.map((node) => attr(node, 'data-usage-map-slug')), records.map((record) => record.slug), `${type}: complete stable order`);
-    assert.deepEqual(links.map((node) => attr(node, 'href')), records.map(href), `${type}: canonical destinations`);
-  }
-  const unsupportedCases = poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === undefined);
-  const unregistered = elements(usageMap, (node) => node.tagName === 'details' && text(elements(node, (candidate) => candidate.tagName === 'summary')[0]).includes('Unregistered'))[0];
-  if (unsupportedCases.length) {
-    assert.ok(unregistered);
-    assert.deepEqual(elements(unregistered, (node) => attr(node, 'data-usage-map-type') === 'usage').map((node) => attr(node, 'data-usage-map-slug')), unsupportedCases.map((useCase) => useCase.slug));
-  } else {
-    assert.equal(unregistered, undefined);
-  }
-  for (const href of ['/catalog/actors', '/catalog/pains', '/catalog/usage', '/catalog/values']) assert.ok(elements(usageMap, (node) => attr(node, 'href') === href).length, href);
-});
-
-test('built pilot keeps needs first, canonical links, safe projection and useful fallback', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const document = built('/pilot');
-  const catalog = projectPilotCatalog();
-  const byId = (id) => elements(document, (node) => attr(node, 'id') === id)[0];
-  assert.ok(byId('pilot-builder'));
-  assert.equal(attr(byId('pilot-builder'), 'hidden'), '');
-  assert.ok(elements(byId('pilot-fallback'), (node) => attr(node, 'href') === '/contact').length);
-  assert.equal(elements(document, (node) => node.tagName === 'h1').length, 1);
-  const headings = elements(document, (node) => node.tagName === 'h2').map(text);
-  assert.ok(headings.indexOf('Values & pain points') < headings.indexOf('Contextual use cases'));
-  assert.deepEqual(JSON.parse(text(byId('pilot-data'))), catalog);
-  assert.doesNotMatch(text(byId('pilot-data')), /<|>/);
-  for (const kind of ['values', 'pains', 'cases']) {
-    const controls = elements(document, (node) => attr(node, 'data-select-kind') === kind);
-    assert.deepEqual(controls.map((node) => attr(node, 'value')), catalog[kind].map((record) => record.slug));
-    for (const control of controls) assert.equal(attr(control, 'type'), 'checkbox');
-  }
-  for (const id of ['pilot-copy', 'pilot-download', 'pilot-email']) assert.equal(attr(byId(id), 'disabled'), '');
-  assert.equal(attr(byId('pilot-brief-text'), 'readonly'), '');
-  assert.equal(attr(byId('pilot-email'), 'data-demo-cta'), 'pilot-email');
-  for (const useCase of catalog.cases) {
-    const card = elements(document, (node) => attr(node, 'data-pilot-case') === useCase.slug)[0];
-    assert.ok(text(card).includes(useCase.name));
-    assert.ok(text(card).includes(useCase.description));
-    assert.equal(attr(elements(card, (node) => attr(node, 'data-pilot-state'))[0], 'data-pilot-state'), useCase.state ?? 'unregistered');
-    for (const key of useCase.supports) {
-      const support = catalog.supports.find((record) => record.key === key);
-      assert.ok(text(card).includes(support.owner));
-      assert.ok(elements(card, (node) => attr(node, 'href') === support.href).length);
-    }
-  }
-  for (const record of [...catalog.values, ...catalog.pains, ...catalog.cases, ...catalog.supports]) {
-    const target = new URL(record.href, 'https://poesis.cloud');
-    const destination = built(target.pathname);
-    if (target.hash) assert.ok(elements(destination, (node) => attr(node, 'id') === decodeURIComponent(target.hash.slice(1))).length, record.href);
-  }
-  const homepage = built('/');
-  for (const identity of ['homepage-hero-pilot', 'homepage-usage-pilot']) {
-    const cta = elements(homepage, (node) => attr(node, 'data-demo-cta') === identity);
-    assert.equal(cta.length, 1);
-    assert.equal(attr(cta[0], 'href'), '/pilot');
-  }
-  assert.equal(elements(homepage, (node) => attr(node, 'id') === 'pilot').length, 0);
-  assert.equal(elements(homepage, (node) => attr(node, 'href') === '#pilot').length, 0);
-  assert.ok(readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8').includes('/pilot/</loc>'));
+test('built pilot page describes a first pilot, and the former builder address leads to it', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
+  // The brief builder was deleted with the services (Clément Cazaud, 29 November 2026).
+  const orientation = built('/agentic-transformation/pilot');
+  assert.equal(elements(orientation, (node) => node.tagName === 'h1').length, 1);
+  assert.equal(elements(orientation, (node) => attr(node, 'id') === 'pilot-builder').length, 0);
+  // No former address of a service (/services/ and the like): the page leads to the agentic transformation, its stages
+  // and the offers of Poesis at each (2 December 2026).
+  assert.equal(elements(orientation, (node) => /^\/services(\/|$)/.test(attr(node, 'href') ?? '')).length, 0);
+  assert.ok(elements(orientation, (node) => attr(node, 'href') === '/agentic-transformation/').length);
+  assert.ok(elements(orientation, (node) => attr(node, 'href') === '/contact/').length);
+  // /services/pilot, never published, forwards no more (3 December 2026).
+  assert.ok(!existsSync(new URL('../dist/services/pilot/index.html', import.meta.url)));
+  // The former page of the pilot is out of the sitemap: it only forwards (2 December 2026).
+  assert.ok(!readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8').includes('<loc>https://poesis.cloud/pilot/</loc>'));
+  const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
+  assert.ok(sitemap.includes('/agentic-transformation/pilot/</loc>'));
+  assert.deepEqual([...sitemap.matchAll(/<loc>https:\/\/poesis\.cloud(\/services[^<]*)<\/loc>/g)].map((match) => match[1]), []);
+  assert.ok(sitemap.includes('<loc>https://poesis.cloud/agentic-transformation/</loc>'));
 });
 
 test('built usage pages retain identity, derived badges, contextual links and SEO title identity', { skip: process.env.CHECK_BUILT_USAGE !== '1' }, () => {
-  const index = built('/catalog/usage');
+  // The use cases, in the Knowledge Catalog: each its entry, its status, leading to its page (29 November 2026: the view
+  // of the use cases folded into the catalog).
+  const catalog = built('/knowledge');
   const sitemap = readFileSync(new URL('../dist/sitemap-0.xml', import.meta.url), 'utf8');
-  assert.equal(elements(index, (node) => attr(node, 'data-usage-case')).length, poesisUsage.useCases.length);
+  const entry = (id) => elements(catalog, (node) => attr(node, 'data-id') === id)[0];
+  assert.equal(elements(catalog, (node) => attr(node, 'data-type') === 'usage').length, poesisUsage.useCases.length);
   for (const useCase of poesisUsage.useCases) {
-    const card = elements(index, (node) => attr(node, 'data-usage-case') === useCase.slug)[0];
-    assert.equal(attr(card, 'data-pains'), painsForUseCase(useCase.slug).map((pain) => pain.slug).join(' '));
-    assert.equal(attr(card, 'data-actors'), useCase.actorTypes.join(' '));
-    assert.ok(elements(card, (node) => attr(node, 'href') === `/usage/${useCase.slug}`).length);
-    const head = elements(card, (node) => attr(node, 'class')?.includes('think-consequence__head'))[0];
-    const badges = elements(head, (node) => attr(node, 'data-delivery-status'));
-    assert.equal(badges.length, 1);
-    assert.equal(attr(badges[0], 'data-delivery-status'), useCaseStatus(useCase) ?? 'planned');
-    assert.ok(sitemap.includes(`/usage/${useCase.slug}/</loc>`), `sitemap ${useCase.slug}`);
+    const item = entry(`usage:${useCase.slug}`);
+    assert.ok(elements(item, (node) => attr(node, 'href') === `/knowledge/use-cases/${useCase.slug}/`).length, useCase.slug);
+    assert.equal(attr(item, 'data-status'), useCaseStatus(useCase) ?? 'planned');
+    assert.ok(sitemap.includes(`/knowledge/use-cases/${useCase.slug}/</loc>`), `sitemap ${useCase.slug}`);
   }
-  for (const entity of [...poesisUsage.actorTypes]) assert.equal(elements(built('/catalog/actors'), (node) => attr(node, 'id') === entity.slug).length, 1, entity.slug);
-  for (const entity of poesisUsage.pains) assert.equal(elements(built('/catalog/pains'), (node) => attr(node, 'id') === entity.slug).length, 1, entity.slug);
+  // The actor types and the pain points have a page of their own, offered to search engines.
+  for (const actor of poesisUsage.actorTypes) {
+    assert.equal(text(elements(built(actorHref(actor)), (node) => node.tagName === 'h1')[0]), actor.name, actor.slug);
+    assert.ok(sitemap.includes(`${actorHref(actor)}/</loc>`), `sitemap ${actor.slug}`);
+  }
+  for (const pain of poesisUsage.pains) assert.equal(text(elements(built(painHref(pain)), (node) => node.tagName === 'h1')[0]), pain.pain, pain.slug);
+  // A value is on the page that bears it, or on a page of its own; its status is said where it is.
   for (const value of usageValues) {
-    const item = elements(built('/catalog/values'), (node) => attr(node, 'id') === valueAnchor(value));
-    assert.equal(item.length, 1, value.slug);
-    const head = elements(item[0], (node) => attr(node, 'class')?.includes('think-consequence__head'))[0];
-    const badges = elements(head, (node) => attr(node, 'data-delivery-status'));
-    assert.equal(badges.length, 1, value.slug);
-    assert.equal(attr(badges[0], 'data-delivery-status'), valueStatus(value.slug) ?? 'planned');
-    if (valueStatus(value.slug) === undefined) {
-      assert.equal(elements(item[0], (node) => attr(node, 'href')?.startsWith('/solutions')).length, 0);
-    }
+    assert.equal(attr(entry(`value:${value.slug}`), 'data-status'), valueStatus(value.slug) ?? 'planned', value.slug);
+    if (!valueHasPage(value)) continue;
+    const page = built(valueHref(value));
+    assert.equal(text(elements(page, (node) => node.tagName === 'h1')[0]), value.title, value.slug);
+    assert.equal(attr(elements(page, (node) => attr(node, 'data-delivery-status'))[0], 'data-delivery-status'), valueStatus(value.slug) ?? 'planned', value.slug);
+    // Old links to its card in the view of the values land on it.
+    assert.equal(elements(page, (node) => attr(node, 'id') === valueAnchor(value)).length, 1, value.slug);
   }
   for (const useCase of poesisUsage.useCases) {
-    const document = built(`/usage/${useCase.slug}`);
+    const document = built(`/knowledge/use-cases/${useCase.slug}/`);
     const heading = elements(document, (node) => node.tagName === 'h1');
     assert.equal(heading.length, 1);
     assert.equal(text(heading[0]), useCase.name);
@@ -881,35 +752,38 @@ test('built usage pages retain identity, derived badges, contextual links and SE
     for (const link of elements(document, (node) => node.tagName === 'a')) {
       const href = attr(link, 'href');
       if (!href || (!href.startsWith('/') && !href.startsWith('#'))) continue;
-      const target = new URL(href, `https://poesis.cloud/usage/${useCase.slug}`);
-      if (!(target.pathname === '/' || catalogViews.some((view) => target.pathname === view.href) || target.pathname.startsWith('/usage') || target.pathname.startsWith('/solutions'))) continue;
+      const target = new URL(href, `https://poesis.cloud/knowledge/use-cases/${useCase.slug}`);
+      if (!(target.pathname === '/' || target.pathname === platformOverviewPath || target.pathname.startsWith('/knowledge/') || target.pathname.startsWith('/usage') || target.pathname.startsWith('/knowledge/solutions'))) continue;
       const destination = built(target.pathname);
       if (target.hash) assert.ok(elements(destination, (node) => attr(node, 'id') === decodeURIComponent(target.hash.slice(1))).length, `${useCase.slug}: ${href}`);
     }
   }
-  for (const [page, items, anchor, state] of [
-    ['/catalog/features', usageFeatures, (entry) => `feature-${entry.slug.replace(/\//g, '-')}`, (entry) => entry.feature.delivery.state],
-    ['/catalog/capabilities', usageCapabilities, (entry) => `capability-${entry.slug.replace(/\//g, '-')}`, (entry) => capabilityStatus(entry.solution, entry.capability)],
-    ['/catalog/affordances', usageAffordances, (entry) => `affordance-${entry.slug}`, (entry) => affordanceStatus(entry.affordance)],
+  // Features, capabilities and affordances, on the pages that hold them.
+  for (const [items, href, state] of [
+    [usageFeatures, featureHref, (item) => item.feature.delivery.state],
+    [usageCapabilities, capabilityHref, (item) => capabilityStatus(item.solution, item.capability)],
+    [usageAffordances, affordanceHref, (item) => affordanceStatus(item.affordance)],
   ]) {
-    const document = built(page);
-    for (const entry of items) {
-      const item = elements(document, (node) => attr(node, 'id') === anchor(entry));
-      assert.equal(item.length, 1, `${page}: ${entry.slug}`);
+    for (const item of items) {
+      const target = new URL(href(item), 'https://poesis.cloud');
+      const found = elements(built(target.pathname), (node) => attr(node, 'id') === decodeURIComponent(target.hash.slice(1)));
+      assert.equal(found.length, 1, href(item));
       // The published badge is derived from what proves the item, so it can never claim more than its parts.
-      assert.equal(attr(elements(item[0], (node) => attr(node, 'data-delivery-status'))[0], 'data-delivery-status'), commitmentStatus([state(entry)]), `${page}: ${entry.slug}`);
+      assert.equal(attr(elements(found[0], (node) => attr(node, 'data-delivery-status'))[0], 'data-delivery-status'), commitmentStatus([state(item)]), href(item));
     }
   }
-  const homepage = built('/');
-  assert.equal(elements(homepage, (node) => attr(node, 'class')?.includes('think-phase__subpains')).length, 0);
+  const homepage = built(platformOverviewPath);
+  // The groups of pain points, and their THINK/BUILD/RUN diagrams, moved from the platform overview into a research
+  // note of their own, "The THINK bottleneck" (Clément Cazaud, 29 November 2026); each still leads to its pain points.
+  const thinkNote = built('/insights/the-think-bottleneck/');
+  assert.equal(elements(thinkNote, (node) => attr(node, 'class')?.includes('think-phase__subpains')).length, 0);
   for (const group of homepagePainGroups) {
-    const links = elements(homepage, (node) => attr(node, 'href') === catalogHref('pains', `homepage:${group.slug}`));
+    const links = elements(thinkNote, (node) => attr(node, 'href') === catalogHref('pains', `homepage:${group.slug}`));
     assert.equal(links.length, 1);
     assert.equal(text(links[0]), group.lead);
   }
-  const actorsPage = built('/catalog/actors');
-  for (const profile of profiles) assert.ok(elements(actorsPage, (node) => attr(node, 'id') === profile.slug).length, `actor ${profile.slug}`);
-  // The homepage keeps actor types as the usage filter rather than a separate section.
+  for (const profile of profiles) assert.equal(elements(built(actorHref(profile)), (node) => node.tagName === 'h1').length, 1, `actor ${profile.slug}`);
+  // The platform overview keeps actor types as the usage filter rather than a separate section.
   const usageHeading = elements(homepage, (node) => node.tagName === 'h3' && attr(node, 'id') === 'usage-actor-heading')[0];
   assert.equal(text(usageHeading), 'Who is it for');
   const usageSelect = elements(homepage, (node) => node.tagName === 'select' && attr(node, 'id') === 'usage-actor')[0];
@@ -917,14 +791,15 @@ test('built usage pages retain identity, derived badges, contextual links and SE
   assert.equal(elements(homepage, (node) => node.tagName === 'label' && attr(node, 'for') === 'usage-actor').length, 0);
   const styles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
   assert.match(styles, /@media \(max-width: 960px\)[\s\S]*?\.home-hero \.hero-promise\s*\{\s*grid-row: 5;[\s\S]*?\.home-hero \.hero-cta\s*\{\s*grid-row: 6;/);
-  const options = elements(homepage, (node) => node.tagName === 'option' && attr(node, 'value') !== undefined);
+  // The options of that filter, not of the page: the control that chooses a design on the preview is a select too.
+  const options = elements(usageSelect, (node) => node.tagName === 'option' && attr(node, 'value') !== undefined);
   assert.equal(options.length, poesisUsage.actorTypes.length + 1);
   for (const option of options) assert.ok(attr(option, 'value') === '' || poesisUsage.actorTypes.some((actor) => actor.slug === attr(option, 'value')));
   for (const solution of poesisPlatform.solutions) {
     // A solution without use cases would have no usage section to render.
     if (useCasesForSolution(solution.slug).length) assert.ok(elements(built(solutionHref(solution)), (node) => attr(node, 'data-usage-case')).length, solution.slug);
     for (const product of solution.products) {
-      const document = built(`${solutionHref(solution)}/products/${product.slug}`);
+      const document = built(`${solutionHref(solution)}/${product.slug}`);
       for (const feature of product.features) {
         const section = elements(document, (node) => attr(node, 'id') === feature.slug)[0];
         assert.ok(elements(section, (node) => node.tagName === 'a' && attr(node, 'href') === catalogHref('usage', `feature:${solution.slug}/${product.slug}/${feature.slug}`)).length, `${product.slug}/${feature.slug}`);

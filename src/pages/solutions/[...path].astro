@@ -1,0 +1,17 @@
+---
+/** The former addresses of the solutions and their products, under /knowledge/ since 29 November 2026 (src/data/addresses.ts);
+ * a product that is no longer one leads to the product that took over from it. */
+import Forward from '../../components/Forward.astro';
+import { platformSolutions } from '../../data/poesis-platform.ts';
+import { currentPath, retiredProducts } from '../../data/addresses.ts';
+
+export function getStaticPaths() {
+  return [
+    undefined,
+    ...platformSolutions.flatMap((solution) => [solution.slug, ...solution.products.map((product) => `${solution.slug}/products/${product.slug}`)]),
+    ...Object.keys(retiredProducts).map((key) => key.replace('/', '/products/')),
+  ].map((path) => ({ params: { path }, props: { target: currentPath(`/solutions${path ? `/${path}` : ''}`)! } }));
+}
+const { target } = Astro.props as { target: string };
+---
+<Forward target={target} />

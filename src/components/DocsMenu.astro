@@ -1,0 +1,45 @@
+---
+/**
+ * DocsMenu — a list of pages in the menu of the documentation (src/layouts/DocsLayout.astro). A page with pages of its
+ * own, a product, is a group: its name leads to its page, the button beside it folds or unfolds its pages, unfolded
+ * while the current page is in it. Without scripts, every group stays unfolded. Pages left out of the menu are not
+ * listed: their parent stands for them.
+ */
+import { menuLabel, type DocsPage } from '../data/docs.ts';
+
+interface Props {
+  pages: DocsPage[];
+  /** The page that stands for the current one in the menu. */
+  current: DocsPage;
+  /** The page of the solution, listed first as "Overview". */
+  overview?: DocsPage;
+  /** The id of the list, for the button that folds it. */
+  id?: string;
+  /** The id of the heading of its section. */
+  labelledby?: string;
+}
+
+const { pages, current, overview, id, labelledby } = Astro.props;
+const within = (page: DocsPage): boolean => page === current || page.children.some(within);
+const shown = (page: DocsPage) => page.children.filter((child) => !child.hidden);
+const listId = (page: DocsPage) => `docs-menu-${page.slug.replaceAll('/', '-')}`;
+---
+<ul class="docs-nav__list" id={id} aria-labelledby={labelledby}>
+  {overview && <li><a class="docs-nav__link" href={overview.href} aria-current={overview === current ? 'page' : undefined}>Overview</a></li>}
+  {pages.filter((page) => !page.hidden).map((page) => {
+    const children = shown(page);
+    if (!children.length) return <li><a class="docs-nav__link" href={page.href} aria-current={page === current ? 'page' : undefined}>{menuLabel(page)}</a></li>;
+    const open = within(page);
+    return (
+      <li class="docs-nav__group" data-open={open ? '' : undefined}>
+        <div class="docs-nav__row">
+          <a class:list={['docs-nav__link', { 'is-within': open && page !== current }]} href={page.href} aria-current={page === current ? 'page' : undefined}>{menuLabel(page)}</a>
+          <button class="docs-nav__toggle" type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={listId(page)} aria-label={`Pages of ${menuLabel(page)}`} data-docs-toggle hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
+        <Astro.self pages={children} current={current} id={listId(page)} />
+      </li>
+    );
+  })}
+</ul>

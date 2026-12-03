@@ -1,0 +1,11 @@
+---
+/** /knowledge/actors/, /knowledge/pains/, /knowledge/values/: the address of a type, the Knowledge Catalog narrowed to it. */
+import Forward from '../../../components/Forward.astro';
+import { knowledgeTypeSegments } from '../../../data/addresses.ts';
+
+export function getStaticPaths() {
+  return ['actors', 'pains', 'values'].map((kind) => ({ params: { kind }, props: { target: `/knowledge/?type=${knowledgeTypeSegments[kind]}` } }));
+}
+const { target } = Astro.props as { target: string };
+---
+<Forward target={target} />

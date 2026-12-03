@@ -1,0 +1,40 @@
+---
+/**
+ * Support — the offer of Poesis while an agentic organization runs, whatever situation it started from: premium support, a
+ * subscription on terms agreed in writing. A page of its own since 2 December 2026 (src/components/OfferPage.astro); no
+ * word of community support on it (Clément Cazaud, the same day).
+ */
+import OfferPage from '../../components/OfferPage.astro';
+import { supportFaq } from '../../data/faq.ts';
+
+/** What the subscription covers, said without a figure: each term is agreed in writing. */
+const covers = [
+  { name: 'Answers', body: 'Within a response time agreed in writing, from people who know SAF from the inside.' },
+  { name: 'New versions', body: 'Each new version of SAF and of your organization, taken in with you.' },
+  { name: 'Evolution', body: 'What the runs of your organization show, turned into its next changes, with you.' },
+  { name: 'Terms', body: 'Scope, response time and duration, agreed in writing before it starts.' },
+];
+---
+<OfferPage
+  offer="support"
+  title="Support: premium support while your agentic organization runs"
+  description="Support, by Poesis: premium support for teams that run an agentic organization on SAF, answers within an agreed response time, each new version taken in with you."
+  lead="A subscription for teams that run an agentic organization, whatever situation it started from."
+  offerTitle="A subscription, on terms agreed in writing."
+  note={false}
+  ask="Ask for Support."
+  faq={supportFaq}
+  faqTitle="Questions about Support."
+>
+  {/* What it covers says its terms: no note under the title (3 December 2026). */}
+  <Fragment slot="offer">
+    <dl class="spec">
+      {covers.map((item) => (
+        <div>
+          <dt>{item.name}</dt>
+          <dd>{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  </Fragment>
+</OfferPage>

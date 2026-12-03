@@ -8,14 +8,13 @@
 import Icon from './Icon.astro';
 import DeliveryStatus from './DeliveryStatus.astro';
 import type { Solution } from '../data/poesis-platform.ts';
-import { featureStatus, plannedClass, productStatus, relationQualifiers, solutionHref, typeIcons } from '../data/poesis-platform.ts';
+import { featureStatus, plannedClass, productHref, productStatus, relationQualifiers, typeIcons } from '../data/poesis-platform.ts';
 
 interface Props {
   solution: Solution;
 }
 
 const { solution } = Astro.props;
-const base = solutionHref(solution);
 ---
 <ul class="think-therapy__grid portfolio-products">
   {solution.products.map((p) => {
@@ -28,7 +27,7 @@ const base = solutionHref(solution);
           <span class="think-capability__step">Product · recorded v{p.currentVersion}</span>
           <DeliveryStatus state={state} />
         </span>
-        <strong><a class="card-cover" href={`${base}/products/${p.slug}`}>{p.name}</a></strong>
+        <strong><a class="card-cover" href={productHref(solution, p)}>{p.name}</a></strong>
         <p>{p.tagline}</p>
         {p.features.length > 0 && (
           <div class="proof-line">
@@ -40,7 +39,7 @@ const base = solutionHref(solution);
                     Feature · milestone v{statuses[i].version}
                   </span>
                   <DeliveryStatus state={statuses[i].state} />
-                  <a href={`${base}/products/${p.slug}#${f.slug}`}>{f.name}</a>
+                  <a href={`${productHref(solution, p)}#${f.slug}`}>{f.name}</a>
                 </li>
               ))}
             </ul>

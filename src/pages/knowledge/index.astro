@@ -1,0 +1,157 @@
+---
+/**
+ * The Knowledge Catalog — every resource of Knowledge, the result of the reader's query.
+ *
+ * The articles were resources of it for a day; they are Insights, a section of their own (Clément Cazaud,
+ * 29 November 2026: "take the insights out of the catalog").
+ *
+ * Clément Cazaud, 29 November 2026: the Knowledge page becomes the catalog index, titled Knowledge Catalog; the
+ * platform and the articles are resources of it as the rest are; the platform map and the other sections of the
+ * former index are gone; what the page shows is the result of the reader's query, which searches and narrows the
+ * resources shown here, one section per type of resource.
+ *
+ * The page writes nothing about a resource: each entry is the resource as its own page has it (its name, its hook,
+ * its summary, its delivery status, the solutions it belongs to or names; src/data/knowledge-catalog.ts), leading
+ * to that page. The query (src/scripts/knowledge-catalog.ts) reads words, types, a solution and a status, keeps
+ * them in the address (?q=, ?type=, ?solution=, ?status=: the menu opens the catalog narrowed to SAF, the trail of a
+ * Knowledge page narrows it to a type), and finds the words in the pages of the resources too, through their
+ * search index. It reads a source too (?source=): the resources one resource relates to, as the catalog views showed
+ * them until they folded into this page (29 November 2026). Without scripts every resource is listed, by type.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import DeliveryStatus from '../../components/DeliveryStatus.astro';
+import { deliveryLabels, platformSolutions, type DeliveryState } from '../../data/poesis-platform.ts';
+import { defaultKnowledge } from '../../data/knowledge.ts';
+import {
+  knowledgeCatalogTitle, knowledgeFamilies, knowledgeResources, knowledgeTypeIcons, knowledgeTypeLabels, knowledgeTypes, type KnowledgeResource, type KnowledgeType,
+} from '../../data/knowledge-catalog.ts';
+import '../../styles/knowledge.css';
+
+const resources = knowledgeResources();
+const byType = new Map<KnowledgeType, KnowledgeResource[]>(knowledgeTypes.map((type) => [type, resources.filter((resource) => resource.type === type)]));
+const present = knowledgeTypes.filter((type) => byType.get(type)!.length > 0);
+/** How many entries a section shows before "Show all", when the query does not name its type. */
+const preview = 6;
+const solutions = [...platformSolutions].sort((left, right) => Number(right.slug === defaultKnowledge) - Number(left.slug === defaultKnowledge));
+const solutionName = new Map(platformSolutions.map((solution) => [solution.slug, solution]));
+const statuses: DeliveryState[] = ['delivered', 'partial', 'planned'];
+const anchorOf = (resource: KnowledgeResource) => `kc-${resource.id.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+/** What a query reads beyond what the entry shows: its type, its themes, the full names of its solutions. */
+const termsOf = (resource: KnowledgeResource) => [knowledgeTypeLabels[resource.type].one, ...resource.tags, ...resource.solutions.map((slug) => solutionName.get(slug)?.fullName ?? '')].filter(Boolean).join(' ');
+
+const title = knowledgeCatalogTitle;
+const description = 'The Knowledge Catalog of Poesis: the platform, its solutions, products and roadmaps, their affordances, capabilities, features and qualities, the use cases, actors, pain points and values, the case studies and comparisons. Search it, and narrow it by type, solution and status.';
+---
+<BaseLayout title={title} description={description} pageType="Knowledge">
+  <div class="kc" data-kc data-kc-total={resources.length}>
+    <header class="kc-head">
+      <h1>{title}</h1>
+      <p class="kc-lead">Every resource of the Poesis platform, from its solutions to the use cases they serve. Search it, or narrow it by type, solution and status.</p>
+    </header>
+
+    <aside class="kc-query" aria-label="Query of the catalog">
+      <form class="kc-form" id="kc-form" action="/knowledge/" method="get" role="search" aria-label="Knowledge Catalog">
+        {/* The words of the query are typed in the bar of the trail, at its right (KnowledgeTrail.astro): that field
+            belongs to this form. */}
+        {/* The solution first, above what scrolls, by its acronym, its full name shown when it is pointed at: the switch
+            of the documentation, at the same place (Clément Cazaud, 2 December 2026); All first. */}
+        <fieldset class="solution-switch kc-solutions">
+          <legend class="sr-only">Solution</legend>
+          <ul>
+            <li><input type="radio" name="solution" id="kc-switch-all" value="" checked /><label for="kc-switch-all">All<span class="solution-switch__name">Every solution</span></label></li>
+            {solutions.map((solution) => (
+              <li><input type="radio" name="solution" id={`kc-switch-${solution.slug}`} value={solution.slug} /><label for={`kc-switch-${solution.slug}`}>{solution.name}<span class="solution-switch__name">{solution.fullName}</span></label></li>
+            ))}
+          </ul>
+        </fieldset>
+        <button type="button" class="kc-filters-toggle" aria-expanded="false" aria-controls="kc-facets" data-kc-toggle>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          <span>Type, status</span>
+        </button>
+        <div class="kc-facets" id="kc-facets" data-kc-facets>
+          <fieldset class="kc-facet">
+            <legend>Type</legend>
+            {knowledgeFamilies.map((family) => (
+              <div class="kc-family">
+                <p class="kc-family__label">{family.label}</p>
+                <ul class="kc-types">
+                  {family.types.filter((type) => present.includes(type)).map((type) => (
+                    <li data-kc-type-option={type}>
+                      <label>
+                        <input type="checkbox" name="type" value={type} />
+                        <span class="kc-types__label">{knowledgeTypeLabels[type].many}</span>
+                        <span class="kc-types__n" data-kc-type-count={type}>{byType.get(type)!.length}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </fieldset>
+          <fieldset class="kc-facet">
+            <legend>Status</legend>
+            <ul class="kc-choices kc-choices--statuses">
+              <li><input type="radio" name="status" id="kc-status-any" value="" checked /><label for="kc-status-any">Any</label></li>
+              {statuses.map((status) => (
+                <li><input type="radio" name="status" id={`kc-status-${status}`} value={status} /><label for={`kc-status-${status}`}>{deliveryLabels[status]}</label></li>
+              ))}
+            </ul>
+          </fieldset>
+          <button type="reset" class="kc-reset" data-kc-reset hidden>Clear the query</button>
+        </div>
+      </form>
+    </aside>
+
+    <div class="kc-results">
+      <p class="kc-summary" id="kc-summary" aria-live="polite"><strong>{resources.length}</strong> resources</p>
+      <p class="kc-source" id="kc-source" hidden><span>Related to <strong data-kc-source-label></strong></span> <button type="button" data-kc-source-clear aria-label="Remove the relation from the query">×</button></p>
+
+      {present.map((type) => {
+        const entries = byType.get(type)!;
+        const label = knowledgeTypeLabels[type];
+        return (
+          <section class="kc-section" id={`kc-${type}`} data-kc-section={type} aria-labelledby={`kc-${type}-title`}>
+            <h2 id={`kc-${type}-title`}><Icon name={knowledgeTypeIcons[type]} size={18} /> {label.many} <span class="kc-section__count" data-kc-count>{entries.length}</span></h2>
+            <ul class="kc-grid">
+              {entries.map((resource, index) => (
+                <li
+                  class="kc-entry"
+                  id={anchorOf(resource)}
+                  data-kc-entry
+                  data-id={resource.id}
+                  data-type={type}
+                  data-solutions={resource.solutions.join(' ')}
+                  data-status={resource.status ?? ''}
+                  data-path={resource.href.includes('#') ? '' : resource.href.replace(/\/+$/, '')}
+                  data-terms={termsOf(resource)}
+                  data-folded={index >= preview ? '' : undefined}
+                >
+                  {(resource.status || resource.solutions.length > 0) && (
+                    <span class="kc-entry__meta">
+                      {resource.status && <DeliveryStatus state={resource.status} />}
+                      {resource.solutions.length > 0 && <span class="kc-entry__solutions">{resource.solutions.map((slug) => solutionName.get(slug)?.name ?? slug).join(' · ')}</span>}
+                    </span>
+                  )}
+                  <h3 class="kc-entry__name"><a href={resource.href}>{resource.name}</a></h3>
+                  {resource.hook && <p class="kc-entry__hook">{resource.hook}</p>}
+                  <p class="kc-entry__summary">{resource.summary}</p>
+                </li>
+              ))}
+            </ul>
+            {entries.length > preview && <button type="button" class="kc-more" data-kc-more aria-expanded="false">Show all {entries.length} {label.many.toLowerCase()}</button>}
+          </section>
+        );
+      })}
+
+      <div class="kc-empty" id="kc-empty" hidden>
+        <p><strong>No resource matches this query.</strong> Remove a word or a filter, or clear the query.</p>
+        <button type="button" class="btn btn-ghost" data-kc-clear>Clear the query</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/knowledge-catalog.ts';
+</script>

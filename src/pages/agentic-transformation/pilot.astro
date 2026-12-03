@@ -1,0 +1,61 @@
+---
+/**
+ * Pilot — the page of the Pilot, an offer of the agentic transformation by Poesis.
+ *
+ * Since 2 December 2026 (Clément Cazaud, src/data/services.ts) a pilot is a stage of an agentic transformation, after its
+ * design, before its scaling, and the Pilot its offer by Poesis: the scope and the success criteria of the proposal, a
+ * run on real work, an evidence review, a decision. It is under the agentic transformation, at
+ * /agentic-transformation/pilot/ since the evening of the same day (a page for each offer, to convert; /pilot/ forwards
+ * here), with no word of community support.
+ *
+ * Clément Cazaud, 3 December 2026: "very badly structured, and over complicated again": it is a page of an offer as the
+ * others are (src/components/OfferPage.astro), its hero, its offer, its contact and its questions last. How a pilot is
+ * judged and how Poesis documents its pilots, two sections of their own until then (the page of the case-study register
+ * in Knowledge forwards to its questions while no case is published), are among its questions (src/data/faq.ts).
+ */
+import OfferPage from '../../components/OfferPage.astro';
+import { publishedCaseStudies } from '../../data/case-studies.ts';
+import { caseStudiesPath } from '../../data/addresses.ts';
+import { pilotFaq } from '../../data/faq.ts';
+import { safFullName } from '../../data/saf.ts';
+import { services } from '../../data/services.ts';
+
+const description = 'A pilot by Poesis: the scope of your proposal, an agentic organization at work on real tasks under human review, an evidence review against the criteria agreed, and a decision.';
+
+/** What the pilot itself holds, and no more (Clément Cazaud, 2 December 2026: "delimit the pre-sale from the pilot, and
+ * the design"): the scope and the success criteria come from the proposal of the Discovery, the definition of the scope
+ * from its design; until then the pilot was said to agree its scope and to model its perimeter, then, until the night
+ * of the same day, to write its success criteria (the needs, the context, the objectives, the scope, the value and the
+ * feasibility are the Discovery's, and no other offer's). */
+const involves = [
+  { title: 'Its starting point', body: 'The proposal you accepted at the Discovery, its scope and its success criteria, and, where your situation needs one, the definition written at its design.' },
+  { title: 'An agentic organization for the scope', body: 'Built from its definition, or a ready-made one installed, then fitted to your tools and your models.' },
+  { title: 'A run on SAF', body: 'The model at work on real tasks, each step resolved, checked and recorded, with a person deciding at the end of each workflow.' },
+  { title: 'An evidence review', body: 'What the artifacts and journals show against the criteria of the proposal, including what did not work.' },
+  { title: 'A decision', body: 'Extend the scope, adjust the model, or stop, on the evidence.' },
+];
+---
+<OfferPage
+  offer="pilot"
+  title="A first pilot of agentic transformation"
+  description={description}
+  lead={`Prove your agentic transformation on one scope before you commit to more, with SAF, the open source ${safFullName}.`}
+  offerTitle="What an agentic pilot involves."
+  note={false}
+  ask="Ask for your first agentic pilot."
+  faq={pilotFaq}
+  faqTitle="Questions about a first agentic pilot."
+>
+  <Fragment slot="offer">
+    <dl class="spec">
+      {involves.map((item) => (
+        <div>
+          <dt>{item.title}</dt>
+          <dd>{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="fineprint">Before it: <a href={services.discovery.href}>{services.discovery.name}</a>, from a discovery call to a tailored proposal, then, as your situation needs, <a href={services.design.href}>{services.design.name}</a>. After it: <a href={services.scale.href}>{services.scale.name}</a>, scope after scope, and <a href={services.support.href}>{services.support.name}</a> while it runs.</p>
+    {publishedCaseStudies.length > 0 && <p class="fineprint"><a href={caseStudiesPath}>Read the published cases</a>.</p>}
+  </Fragment>
+</OfferPage>

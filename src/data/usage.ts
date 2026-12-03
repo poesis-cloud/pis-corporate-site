@@ -8,10 +8,12 @@
  * This module is also the only place where platform references are proven to
  * resolve — see `validateUsage`, invoked on import.
  */
-import { platformSolutions, affordances, affordanceStatus, capabilityStatus, commitmentStatus, solutionHref, typeIcons, type Affordance, type Capability, type DeliveryState, type Feature, type Product, type SemanticEdge, type Solution } from './poesis-platform.ts';
+import { productPath, useCasePath } from './addresses.ts';
+import { platformSolutions, affordances, affordanceStatus, capabilityStatus, commitmentStatus, productHref, solutionHref, typeIcons, type Affordance, type Capability, type DeliveryState, type Feature, type Product, type SemanticEdge, type Solution } from './poesis-platform.ts';
 import { actorTypes } from './usage-actors.ts';
 import { usagePains, type UsagePain } from './usage-pains.ts';
 import { usageValues, valueAnchor, type Value } from './usage-values.ts';
+import { platformOverviewPath } from './knowledge.ts';
 import catalog from './catalog/poesis-usage.json' with { type: 'json' };
 
 export { usageValues, valueAnchor, valueAliases, solutionValueAnchor } from './usage-values.ts';
@@ -66,9 +68,11 @@ function useCaseBySlug(slug: string): UseCase | undefined {
 
 export interface ValueSupport { type: 'feature' | 'capability' | 'affordance'; slug: string; name: string; href: string; state: DeliveryState }
 
-export function featureHref(entry: UsageFeature): string { return `${solutionHref(entry.solution)}/products/${entry.product.slug}#${entry.feature.slug}`; }
+export function featureHref(entry: UsageFeature): string { return `${productHref(entry.solution, entry.product)}#${entry.feature.slug}`; }
+/** The page of a use case, under /knowledge/ since 29 November 2026 (src/data/addresses.ts). */
+export const useCaseHref = (useCase: Pick<UseCase, 'slug'>) => useCasePath(useCase.slug);
 export function capabilityHref(entry: UsageCapability): string { return `${solutionHref(entry.solution)}#${entry.capability.slug}`; }
-export function affordanceHref(entry: UsageAffordance): string { return `/#affordance-${entry.affordance.slug}`; }
+export function affordanceHref(entry: UsageAffordance): string { return `${platformOverviewPath}#affordance-${entry.affordance.slug}`; }
 
 /** Use cases that explicitly realize this independent value. */
 export function useCasesForValue(slug: string): UseCase[] {
@@ -112,12 +116,23 @@ export function valueStatus(slug: string): DeliveryState | undefined {
 
 function valueOwner(slug: string): string[] { return slug.replace(/^value:/, '').split('/'); }
 /** Where this value is rendered: the platform page, a solution page or a product page. */
+/**
+ * The pages of the resources that no page of the platform holds (Clément Cazaud, 29 November 2026: Knowledge holds the
+ * Knowledge Catalog and the page of each of its resources): an actor type, a pain point, a value of no solution or
+ * product. They were cards of the catalog views until then.
+ */
+export const actorHref = (actor: { slug: string }) => `/knowledge/actors/${actor.slug}/`;
+export const painHref = (pain: { slug: string }) => `/knowledge/pains/${pain.slug}/`;
+export const valuePageSlug = (value: Pick<Value, 'slug'>) => value.slug.replace(/^value:/, '');
+/** Whether a value is borne by no platform, solution or product page, and so has a page of its own. */
+export const valueHasPage = (value: Pick<Value, 'slug'>) => valueOwner(value.slug).length === 1;
+
 export function valueHref(value: Pick<Value, 'slug'>): string {
   const [owner, ...rest] = valueOwner(value.slug);
-  if (!rest.length) return `/catalog/values#${valueAnchor(value)}`;
-  if (owner === 'platform') return `/#${valueAnchor(value)}`;
+  if (!rest.length) return `/knowledge/values/${valuePageSlug(value)}/`;
+  if (owner === 'platform') return `${platformOverviewPath}#${valueAnchor(value)}`;
   const base = solutionHref({ slug: owner });
-  return rest.length === 2 ? `${base}/products/${rest[0]}#${valueAnchor(value)}` : `${base}#${valueAnchor(value)}`;
+  return rest.length === 2 ? `${productPath(owner, rest[0])}#${valueAnchor(value)}` : `${base}#${valueAnchor(value)}`;
 }
 
 export const platformValues: Value[] = usageValues.filter((value) => value.slug.startsWith('value:platform/'));

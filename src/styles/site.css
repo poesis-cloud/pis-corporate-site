@@ -1,0 +1,5034 @@
+/* ============================================================================
+   Poesis — conversion system
+   Loaded after global.css. It keeps the Deep Field ground and tokens, turns them
+   into a charter with roles, and holds every component of the conversion pages.
+
+   Colour carries meaning, never decoration:
+     teal / cyan   work that flows through agents
+     indigo        a human decision: review, gate, governance
+     sand          maturity that is not final: alpha, planned, to validate
+
+   Type: a geometric display face (Sora) for statements, a sans (Inter) for
+   explanation and a mono for anything a reader may type.
+   The three faces are served from this site (see BaseLayout), never from a
+   third party, so the brand renders the same on every system.
+   ========================================================================== */
+
+:root {
+  --font-display: "Sora Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --flow: var(--accent);
+  --flow-2: var(--accent-2);
+  --flow-ink: var(--accent-ink);
+  /* What a table of the site is drawn with (the face of an outcome, the cards of the solution): the band of a
+     heading, and the chevron behind which a property is indented, a drawing used as a mask. */
+  --band: rgba(255, 255, 255, .04);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  --gov: #a5b4fc;
+  --gov-soft: rgba(165, 180, 252, .12);
+  --gov-line: rgba(165, 180, 252, .38);
+  --alpha: #dcb878;
+  --alpha-soft: rgba(220, 184, 120, .1);
+  --alpha-line: rgba(220, 184, 120, .4);
+  /* A verdict in the solution and the concerns, the hero drawing its own in its nodes' teal and dark since
+     1 December 2026 (Clément Cazaud, 30 November 2026: "red
+     and green color of cross and check"; 1 December 2026, in the hero too: "green or red"): green for what passes, red
+     for what does not. In the register of the drawings (the same day: "the red and green are very ugly in the context
+     of the animation; find adapted and coherent colours"): as soft and as light as the people's indigo and the agents'
+     teal, the green away from the teal, the red a coral, toward the sand. */
+  --verdict-no: #f08f87;
+  --verdict-ok: #93e09e;
+
+  --surface: #0b101d;
+  --surface-2: #0f1627;
+  /* Boundary of a form field: 4.1:1 against the ground, as non-text contrast requires. */
+  --field-line: #64748b;
+
+  --space-band: clamp(3.5rem, 2.5rem + 4.5vw, 6rem);
+  --gutter: clamp(1rem, .4rem + 2.6vw, 2rem);
+  --measure: 62ch;
+  --header-h: 68px;
+  --maxw: 1180px;
+
+  /* ---- the scales of the system (Clément Cazaud, 29 November 2026: one coherent design system, its colours and
+     its ergonomic principles kept). Every size, corner, depth, delay and focus of the site is one of these; a value
+     outside them is a drawing's own (a diagram, an animation), and says so. ---------------------------------------- */
+
+  /* Type: the sizes of labels, meta and secondary text, then the body and the larger. Headings keep their fluid sizes
+     (global.css); 12px, the smallest, is kept for labels set in capitals and spaced. */
+  --text-2xs: .72rem;
+  --text-xs: .78rem;
+  --text-sm: .85rem;
+  --text-md: .92rem;
+  --text-base: 1rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.45rem;
+
+  /* Space: a step of a quarter of a rem, then of a half, then of a rem. */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Corners: a tag, a control, a field or a card, a large card, a framed block, a pill. */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Depth: a raised control, a card lifted on hover, a panel over the page; the glow of the main action. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, .35);
+  --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 40px rgba(0, 0, 0, .45);
+  --shadow-glow: 0 8px 24px rgba(45, 212, 191, .22);
+
+  /* Focus: the same ring for every control, and a halo for a field, which already draws its border. */
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+  --focus-halo: 0 0 0 3px rgba(45, 212, 191, .28);
+
+  /* Motion: what follows the pointer is quick; what moves a block, slower. Reduced motion stops both (below). */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --duration-fast: .12s;
+  --duration: .2s;
+  --duration-slow: .4s;
+
+  /* Touch: the least a control measures where the pointer is a finger (WCAG 2.5.5). */
+  --target: 44px;
+
+  /* Cards: one family. A card in a grid of cards has the corner of a field; a framed block (a path, a component of
+     SAF, the table of a deck) the large one. */
+  --card-radius: var(--radius-md);
+  --card-radius-lg: var(--radius-lg);
+  --card-bg: var(--surface);
+  --card-bg-hover: var(--surface-2);
+  --card-border: var(--line);
+  --card-border-hover: var(--line-strong);
+}
+
+/* What stays in place at the top of a page: the header, and under it, on a page of Knowledge, of Insights or of the
+   documentation, the bar of its trail (--trail-h: the room that bar takes under the line of the header, none on the
+   other pages). A link to a place in a page stops 1rem under them: this is the one place that says so, and no
+   heading, section or card adds a distance of its own (30 November 2026: those that did stopped a link 87px low). */
+:root {
+  --trail-h: 0px;
+}
+
+:root[data-trail] {
+  --trail-h: calc(3rem - 1px);
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + var(--trail-h) + 1rem);
+}
+
+/* ---- the system: fields, touch, motion (29 November 2026) ----------------------------------------------------------
+   The ring of focus is global.css's, from the tokens above. A field draws its border at the contrast a control needs
+   (--field-line) and, focused, a halo around it rather than a ring, which it already is. */
+.tree__select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-halo);
+}
+
+/* Where the pointer is a finger, every small control reaches the size of a fingertip; with a mouse they stay compact
+   (the same rule closes docs.css and knowledge.css, for their own controls). */
+@media (pointer: coarse) {
+  .kb-trail__crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+}
+
+/* Reduced motion, for the whole site: whatever a component forgot, nothing moves or fades for long. A drawing that
+   tells a story (the hero, the flow of the solution) has its still version of its own. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* `hidden` always wins, including on elements whose class sets a display value. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.container {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem);
+  line-height: 1.06;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.5rem);
+  line-height: 1.12;
+}
+
+a {
+  text-underline-offset: .18em;
+}
+
+.skip-link:focus {
+  z-index: 1200;
+}
+
+/* ---- header ------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(7, 10, 18, .82);
+  backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  min-height: var(--header-h);
+  padding-block: .6rem;
+}
+
+/* The mark and the name, in the header and the footer (Clément Cazaud, 29 November 2026: the name a little bolder,
+   the mark aligned with it and spaced as harmoniously as can be). Everything is in em of the name, so the two keep
+   their proportions at every size:
+   - the name in Sora 500, one step above its 400, below the 600 of the titles;
+   - the mark, 1.25em (28 px beside the 22.4 px name), centred on the capitals of the name, from its baseline to the
+     top of its P (Sora: capitals 0.735em). The two sit on the baseline of the name (the row aligns them by it, and
+     the bottom of the mark is its baseline), then the mark goes down .255em: the middle of its drawing (0.623em above
+     its bottom, the drawing being centred in its square) meets the middle of the capitals (0.3675em above the
+     baseline). Its helix then rises above the P as far as it drops below the baseline, whatever the rounding of the
+     baseline by the browser at each size;
+   - between them, .34em: the nearest point of the helix, the end of its upper arm, stands one x-height (0.539em)
+     from the stem of the P, past the margin of the drawing (0.098em) and the side bearing of the P (0.098em). */
+.brand {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: baseline;
+  align-content: center;
+  column-gap: .34em;
+  min-height: 44px;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  position: relative;
+  top: .255em;
+  width: 1.25em;
+  height: 1.25em;
+  filter: brightness(0) invert(1) drop-shadow(0 0 7px rgba(45, 212, 191, .45));
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-left: auto;
+}
+
+/* The channels of Poesis, in the bar: their marks alone, their names for screen readers. */
+.nav-links a.nav-channels__link {
+  justify-content: center;
+  gap: .5rem;
+  width: 40px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.nav-links a.nav-channels__link:hover {
+  color: var(--ink);
+}
+
+.nav-channels__link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-channels__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Where the bar has no room for them, they stay in the footer and in "Stay informed". */
+@media (min-width: 860px) and (max-width: 1079px) {
+  .nav-channels {
+    display: none !important;
+  }
+}
+
+.nav-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .85rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .05);
+  text-decoration: none;
+}
+
+/* The item of the menu the current page is in, underlined in the teal of the site (Clément Cazaud, 3 December 2026:
+   "underline it with the secondary colour", black or white being for him the first, the colours of the text and of its
+   ground; the sky of --accent-2 for an hour): a line under its word, which the flat skins keep, where a shadow under the
+   box did not show. */
+.nav-links a[aria-current],
+.nav-links a[aria-current]:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .5em;
+}
+
+.nav-cta {
+  white-space: nowrap;
+}
+
+/* The call to contribute, in the menu: a link drawn as a quiet button. */
+.nav-links a.nav-link--cta {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.nav-links a.nav-link--cta:hover {
+  border-color: var(--flow);
+}
+
+/* The theme switch: a track with the moon and the sun, and a knob on the theme in use, floating
+   at the bottom right of every page (Clément Cazaud, 26 November 2026). */
+.theme-switch {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 3.4rem;
+  height: 1.9rem;
+  padding: 0 .4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.theme-switch svg {
+  position: relative;
+  z-index: 1;
+  width: .95rem;
+  height: .95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.9rem - 6px);
+  height: calc(1.9rem - 6px);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--flow);
+  transition: transform var(--duration) var(--ease);
+}
+
+.theme-switch[aria-checked="true"]::before {
+  transform: translateX(1.5rem);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--flow);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch::before { transition: none; }
+}
+
+/* An entry with pages of its own, Services (Clément Cazaud, 3 December 2026: "on hover, the links to the pages open;
+   present them well in it"): its link, a button beside it that says whether its panel is open, and the panel, which
+   opens under the pointer or from the button (src/components/Nav.astro). The link and its button are one entry, on
+   one ground under the pointer: each takes it, side by side, so that the light theme, which gives a link of the menu
+   its own ground, draws the same. */
+.nav-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-group:is(:hover, .is-open) > :is(a, .nav-group__toggle) {
+  background: rgba(255, 255, 255, .05);
+}
+
+.nav-links .nav-group > a {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.nav-group__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  min-height: 44px;
+  padding: 0 .35rem 0 0;
+  border: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nav-group__toggle svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.nav-group:is(:hover, .is-open) .nav-group__toggle {
+  color: var(--ink);
+}
+
+.nav-group.is-open .nav-group__toggle svg {
+  transform: rotate(180deg);
+}
+
+/* The panel, under the entry, from its left edge: the page of the entry first, then a hairline, then its other pages;
+   each its name, then a line that says what it is. */
+.nav-links .nav-group__panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + .45rem);
+  left: 0;
+  z-index: 1100;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: .35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .55);
+}
+
+/* The gap between the entry and its panel is bridged, so the panel stays open on the way to it. */
+.nav-links .nav-group__panel::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: .7rem;
+}
+
+.nav-group.is-open .nav-group__panel {
+  display: block;
+}
+
+/* Without scripts, the panel opens under the pointer or the focus, and its button, which would do nothing, is not shown. */
+:root:not(.js) .nav-group:is(:hover, :focus-within) .nav-group__panel {
+  display: block;
+}
+
+:root:not(.js) .nav-group__toggle {
+  display: none;
+}
+
+.nav-links .nav-group__pages {
+  display: grid;
+  gap: .1rem;
+  margin-top: .35rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--line);
+}
+
+.nav-links .nav-group__panel a {
+  display: grid;
+  gap: .15rem;
+  min-height: 0;
+  padding: .6rem .75rem;
+  border-radius: var(--radius-sm);
+  white-space: normal;
+}
+
+.nav-group__panel strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.nav-group__panel span {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* The page one is on: its name underlined in the teal of the site, as the item of the menu is; not its line. */
+.nav-links .nav-group__panel a[aria-current] {
+  text-decoration: none;
+}
+
+.nav-links .nav-group__panel a[aria-current] strong {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .35em;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: 0 .8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .03);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-toggle__icon,
+.nav-toggle__icon::before,
+.nav-toggle__icon::after {
+  display: block;
+  width: 1.05rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.nav-toggle__icon {
+  position: relative;
+}
+
+.nav-toggle__icon::before,
+.nav-toggle__icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle__icon::before {
+  top: -.34rem;
+}
+
+.nav-toggle__icon::after {
+  top: .34rem;
+}
+
+.menu-open .nav-toggle__icon {
+  background: transparent;
+}
+
+.menu-open .nav-toggle__icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.menu-open .nav-toggle__icon::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 859px) {
+  /* Without JavaScript the links wrap onto a second row and stay reachable. */
+  .nav-links {
+    order: 4;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .nav-cta {
+    margin-left: auto;
+  }
+
+  .js .nav-toggle {
+    display: inline-flex;
+  }
+
+  .js .nav {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+
+  .js .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    order: 0;
+    padding: .5rem var(--gutter) 1rem;
+    /* Opaque on purpose: inside a backdrop-filtered header, a translucent panel lets the page show through. */
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 22px 40px rgba(0, 0, 0, .5);
+  }
+
+  .js .menu-open .nav-links {
+    display: block;
+  }
+
+  .js .nav-links ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .js .nav-links a {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 .5rem;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-lg);
+    color: var(--ink);
+  }
+
+  .js .nav-links a[aria-current] {
+    border-radius: 0;
+  }
+
+  /* Folded menu: the channels, by name, in a row under the links. */
+  .js .nav-links ul.nav-channels {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: 1rem;
+  }
+
+  .js .nav-links a.nav-channels__link {
+    width: auto;
+    min-height: 44px;
+    padding: 0 .95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-md);
+    color: var(--ink-soft);
+  }
+
+  .js .nav-channels__name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  /* Folded menu: an entry with pages of its own is a link as the others are, its pages under it, indented, always
+     shown, without their line; its own page is the entry, which the panel does not repeat. */
+  .js .nav-group {
+    display: block;
+  }
+
+  .js .nav-group:is(:hover, .is-open) {
+    background: none;
+  }
+
+  .js .nav-group__toggle,
+  .js .nav-links .nav-group__panel .nav-group__lead,
+  .js .nav-group__panel span {
+    display: none;
+  }
+
+  .js .nav-links .nav-group__panel {
+    display: block;
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .js .nav-links .nav-group__panel::before {
+    content: none;
+  }
+
+  .js .nav-links .nav-group__pages {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Folded menu: the call to contribute, under the channels, a pill as they are. */
+  .js .nav-links ul.nav-calls {
+    flex-direction: row;
+    padding-top: .75rem;
+  }
+
+  .js .nav-links ul.nav-calls a.nav-link--cta {
+    width: auto;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-md);
+  }
+
+  .js .nav-links .nav-group__panel a {
+    align-content: center;
+    min-height: 48px;
+    border-radius: 0;
+    font-size: var(--text-md);
+  }
+
+  /* Indented by their name, the hairline under each keeping the width of the menu (the skins set the padding of its
+     links, in what the compact skins share). */
+  .js .nav-group__panel strong {
+    margin-left: 1rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+}
+
+/* Phones: the call to action keeps its full name, on two lines, and the menu button keeps
+   only its icon. Nothing is hidden: the name of the site stays beside its mark. */
+@media (max-width: 30rem) {
+  .nav {
+    gap: .5rem;
+  }
+
+  .brand {
+    font-size: var(--text-xl);
+  }
+
+  .nav-cta {
+    max-width: 8.6rem;
+    padding-inline: .75rem;
+    font-size: var(--text-sm);
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .nav-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: the same three things, a little closer together. */
+@media (max-width: 22.5rem) {
+  .nav {
+    gap: .4rem;
+  }
+
+  .brand {
+    font-size: var(--text-lg);
+  }
+
+  .nav-cta {
+    max-width: 7.6rem;
+    padding-inline: .6rem;
+    font-size: var(--text-xs);
+  }
+}
+
+/* ---- Knowledge envelope: the trail above every Knowledge page (KnowledgeTrail.astro) ------------------ */
+/* Where the page is, from the Knowledge Catalog down, and the search of the catalog (Clément Cazaud,
+   29 November 2026: in place of the sub-menu of sections). The crumbs read as those of the documentation. */
+/* The bar stays under the header as the page scrolls (Clément Cazaud, 30 November 2026), its top line under the line
+   of the header. It is one line of a fixed height (--trail-h and its own line), so that what stays in place under it
+   and a link to a section can count it: a trail longer than the screen scrolls sideways. */
+.kb-trail {
+  position: sticky;
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  z-index: 50;
+  height: calc(var(--trail-h) + 1px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.kb-trail__inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+}
+
+/* The trail takes the room of its words; the rest of the bar is the search (below). */
+.kb-trail__crumbs {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.kb-trail__crumbs ol {
+  display: flex;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  white-space: nowrap;
+  color: var(--muted);
+  scrollbar-width: none;
+}
+
+.kb-trail__crumbs ol::-webkit-scrollbar {
+  display: none;
+}
+
+/* Each crumb and the slash before it are centred on the bar: under a finger a link is the height of a fingertip (below),
+   the page one is on its words alone, and both read on one line. */
+.kb-trail__crumbs li {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.kb-trail__crumbs li + li::before {
+  content: "/";
+  margin-right: .45rem;
+  color: var(--line-strong);
+}
+
+.kb-trail__crumbs a {
+  color: var(--ink-soft);
+}
+
+.kb-trail__crumbs a:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.kb-trail__crumbs [aria-current="page"] {
+  color: var(--ink);
+}
+
+/* The search is the bar itself (Clément Cazaud, 30 November 2026: the whole of the section next to the breadcrumb a
+   search bar, with no edge of a box other than the section's): a field with no border and no ground of its own, from
+   the end of the trail to the end of the bar and as tall as it. At rest its label is set to the right, against its
+   glass, which is the last thing of the bar (the same day: the label aligned to the right, the glass at the far
+   right; clicked, it extends to the breadcrumb). While one types in it, that part of the bar is tinted and its glass
+   lit: what says where the focus is, in place of a ring around a box. */
+.kb-trail__search {
+  position: relative;
+  flex: 1 1 12rem;
+  align-self: stretch;
+  min-width: 8rem;
+  margin: 0;
+  transition: background var(--duration-fast) var(--ease);
+}
+
+.kb-trail__search:focus-within {
+  background: var(--accent-soft);
+}
+
+/* The glass of the search, at the end of the bar; a child of it, so that nothing the results of a search show is taken
+   for it. */
+.kb-trail__search > svg {
+  position: absolute;
+  top: 50%;
+  right: .15rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.kb-trail__search:focus-within > svg {
+  stroke: var(--accent);
+}
+
+.kb-trail__search input {
+  width: 100%;
+  height: var(--trail-h);
+  padding: 0 1.75rem 0 .75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+}
+
+/* Its label rests at the right, against the glass. Clicked, the field is the bar from the end of the trail on: what
+   is typed starts there, as in any field, and stays there once the field holds words. */
+.kb-trail__search input:focus,
+.kb-trail__search input:not(:placeholder-shown) {
+  text-align: left;
+}
+
+.kb-trail__search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.kb-trail__search input::placeholder {
+  color: var(--muted);
+}
+
+/* On a narrow screen the search is its glass alone, at the end of the bar, beside the trail (Clément Cazaud, 2 December
+   2026: "on mobile the labels of the search boxes break against the breadcrumb; keep only the magnifier"): tapped, its
+   field covers the bar, its label in full; left empty, it folds back to the glass. The trail takes the rest of the bar,
+   and scrolls sideways. */
+@media (max-width: 47.99rem) {
+  .kb-trail__inner {
+    position: relative;
+    gap: .5rem;
+  }
+
+  .kb-trail__crumbs {
+    flex: 1 1 auto;
+  }
+
+  .kb-trail__search {
+    flex: 0 0 var(--trail-h);
+    min-width: 0;
+  }
+
+  .kb-trail__search :is(input, .pagefind-ui__search-input):not(:focus)::placeholder {
+    color: transparent !important;
+  }
+
+  .kb-trail__search:focus-within,
+  .kb-trail__search:has(:is(input, .pagefind-ui__search-input):not(:placeholder-shown)) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+  }
+}
+
+/* What is said of an archived page, under the bar: it scrolls away with the page. */
+.kb-trail-note {
+  padding-top: .75rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.kb-trail__archive {
+  margin: 0 0 .75rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--alpha-line);
+  border-radius: var(--radius-sm);
+  background: var(--alpha-soft);
+  color: var(--ink-soft);
+}
+
+.kb-trail__archive strong {
+  color: var(--alpha);
+}
+
+/* ---- buttons ------------------------------------------------------------- */
+.btn {
+  min-height: 44px;
+  line-height: 1.25;
+}
+
+/* Smaller in type, never in reach: every button is at least 44 px tall. */
+.btn-sm {
+  min-height: 44px;
+}
+
+.btn-lg {
+  min-height: 52px;
+  padding: .8rem 1.35rem;
+  font-size: var(--text-base);
+  border-radius: var(--radius-md);
+}
+
+/* A text action: for the second or third thing a reader may do. */
+.btn-quiet {
+  padding-inline: .2rem;
+  color: var(--flow-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(94, 234, 212, .4);
+}
+
+.btn-quiet:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-top: 2rem;
+}
+
+/* ---- bands (page sections of the conversion pages) ----------------------- */
+.band {
+  position: relative;
+  padding-block: var(--space-band);
+}
+
+/* Sections are clearly apart (Clément Cazaud, 26 November 2026): they alternate between the page
+   and a raised tone, and a line marks where each one starts. */
+.band--raised {
+  background:
+    linear-gradient(180deg, rgba(148, 197, 222, .035), transparent 12rem),
+    #0d1322;
+}
+
+#main > section + section,
+#main > .band + .band {
+  border-top: 1px solid var(--line-strong);
+}
+
+.band--tight {
+  padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+}
+
+.band-head {
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+.band-head h2 {
+  margin: 0 0 1rem;
+}
+
+/* A title of two sentences breaks between them, never inside one, where a line does not hold both (Clément Cazaud,
+   1 December 2026: "Industrial-grade AI operations. No AI pain points."). */
+.sentences > span {
+  display: inline-block;
+}
+
+/* A title kept on one line where the screen allows it. */
+.band-head--line {
+  max-width: none;
+}
+
+.band-head p {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+}
+
+.band-head p + p {
+  margin-top: .9rem;
+}
+
+/* The eyebrow of a section: what it is for, in a word or two, above its heading. The heading
+   carries the keywords; the eyebrow is for orientation (Clément Cazaud, 26 November 2026). */
+.band-head p.eyebrow,
+.closing p.eyebrow {
+  max-width: none;
+  margin: 0 0 .85rem;
+  font-size: var(--text-xs);
+  color: var(--flow-ink);
+}
+
+/* Space above a block that follows another inside the same column. */
+.stack-gap {
+  margin-top: 2rem;
+}
+
+h3.stack-gap {
+  margin-top: 2.25rem;
+}
+
+.prose-narrow {
+  max-width: var(--measure);
+}
+
+.prose-narrow p {
+  font-size: var(--text-lg);
+}
+
+.fineprint {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  font-size: var(--text-md);
+  color: var(--muted);
+}
+
+/* ---- maturity status ------------------------------------------------------ */
+/* A status is a word, set in the colour of its meaning. No pill, no border, no dot. */
+.status {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--alpha);
+  white-space: nowrap;
+}
+
+.status--verified {
+  color: var(--flow-ink);
+}
+
+/* ---- home hero: a short story, its words and its drawing played together -----------
+   Named `masthead`: `.hero` belongs to the Knowledge pages (global.css) and would bring
+   their animated aurora with it. In the page, in this order: the eyebrow and the title (the
+   CRO's, 27 November 2026), the drawing (src/components/PeerMirror.astro), the lead in two
+   paragraphs (what Poesis does and what the people become; then the result), the actions
+   (the CRO's trust indicators under them were taken off on 29 November 2026).
+
+   From 1100px the hero is one screen (Clément Cazaud, 27 November 2026): it fills the
+   height left under the header, and the drawing takes what the words leave. The lead is
+   laid around the drawing, one sentence per beat of its story: the first two beside it,
+   on the axis of its mirror, the third under it; each appears before the drawing shows
+   it. The actions come last, under the story, and appear when it is told. The times come
+   from src/data/hero-story.ts, as `--beat-*` on `.masthead__story`.
+
+   Below 1100px the hero is the page in its order (Clément Cazaud, 27 November 2026): the
+   drawing just under the title, then the lead's two paragraphs and the actions, which never
+   wait; only the drawing plays. */
+.masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(2.5rem, 1.4rem + 3.4vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem);
+  text-align: center;
+  background:
+    radial-gradient(60rem 30rem at 50% 0%, rgba(56, 189, 248, .12), transparent 70%),
+    radial-gradient(46rem 30rem at 50% 78%, rgba(45, 212, 191, .12), transparent 72%),
+    radial-gradient(90% 80% at 50% 30%, transparent 40%, rgba(6, 11, 23, .94) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M72 .5H.5V72' fill='none' stroke='%2394c5de' stroke-opacity='.08'/%3E%3C/svg%3E") 0 0 / 72px 72px,
+    linear-gradient(180deg, #050a15, #070d1b 62%, var(--bg));
+}
+
+.masthead__story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.25rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  counter-reset: beat;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.3rem);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+/* The head of the story: the CRO's eyebrow over the title (27 November 2026). */
+.masthead__head {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+}
+
+.masthead .masthead__eyebrow {
+  /* A line of text, not a row: where it takes two lines, on a phone, its square stays before its first word rather
+     than alone at the left edge (1 December 2026, as it grew "by Poesis"). */
+  display: block;
+  margin: 0 0 .2rem;
+  /* Where it takes two lines, on a phone, two of the same length rather than a word left alone. */
+  text-align: center;
+  text-wrap: balance;
+}
+
+.masthead .masthead__eyebrow::before {
+  display: inline-block;
+  margin-right: .55rem;
+  vertical-align: middle;
+}
+
+.masthead__accent {
+  background: linear-gradient(90deg, #5eead4, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .masthead__accent {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+.masthead__lead {
+  max-width: 44rem;
+  margin: 0;
+  font-size: clamp(1.08rem, 1rem + .35vw, 1.3rem);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* The words the drawing shows are stressed by their weight only: in the colour of the sentence,
+   which reads better than words of other colours (Clément Cazaud, 27 November 2026). */
+.masthead__lead strong {
+  font-weight: 600;
+  color: inherit;
+}
+
+/* The framework's lifecycles, on the sentences that tell them (Clément Cazaud, 29 November 2026):
+   Build over the first, Run over the second, Grow over the third; not in the drawing. Each label
+   carries the number of its sentence, the order of the story. */
+.masthead__beat {
+  counter-increment: beat;
+}
+
+.masthead__phase::before {
+  content: counter(beat) "\00a0\00b7\00a0";
+  content: counter(beat) "\00a0\00b7\00a0" / "";
+}
+
+.masthead__phase {
+  display: block;
+  width: fit-content;
+  margin: 0 auto .35rem;
+  padding: .1rem .65rem;
+  border: 1px solid var(--flow);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  /* 12 px at least, what reads on a phone (2 December 2026, the review before publication). */
+  font: 600 .75rem/1.5 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+.masthead__beat--supervise .masthead__phase {
+  margin-top: .9rem;
+}
+
+/* The result, a paragraph of its own, close to the lead it ends. */
+.masthead__lead + .masthead__lead {
+  margin-top: -.5rem;
+}
+
+.masthead__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+
+.masthead__story > .peers {
+  margin-top: .5rem;
+}
+
+/* One screen: the eyebrow, the title, the story (a sentence, the drawing, a sentence), its third
+   sentence, the actions, set a little lower (Clément Cazaud, 29 November 2026). Every height but the drawing's is known, so the
+   drawing's is what the screen leaves: `--rest` is the paddings, the three gaps, the eyebrow, the
+   result under the drawing (two lines since it was reworded, 29 November 2026) and its label,
+   the actions and the space above them; the title is one line of `--title`; `--air` is the space above and
+   below the drawing, taken from the hero's edges, where it was going unused (Clément Cazaud,
+   28 November 2026: the drawing was too close to the title and to the sentence under it). */
+@media (min-width: 1100px) {
+  .masthead {
+    display: grid;
+    align-content: center;
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    padding-block: 2.25rem 2rem;
+  }
+
+  .masthead__story {
+    --title: clamp(2rem, 5.4vh, 3.3rem);
+    --air: clamp(1.25rem, 4vh, 3rem);
+    --rest: 17.9rem;
+    --stage: clamp(16rem, calc(100vh - var(--header-h) - var(--rest) - 1.1 * var(--title) - 2 * var(--air)), 30rem);
+    --stage: clamp(16rem, calc(100svh - var(--header-h) - var(--rest) - 1.1 * var(--title) - 2 * var(--air)), 30rem);
+    /* The drawing is as wide as its height allows, and leaves room for a sentence on each side. */
+    --stage-width: min(calc(var(--stage) * 1.52), calc(100cqw - 29rem));
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: .75rem 1.5rem;
+    max-width: 70rem;
+  }
+
+  .masthead__head {
+    grid-area: 1 / 1 / auto / -1;
+    gap: .3rem;
+  }
+
+  .masthead__head h1 {
+    font-size: var(--title);
+  }
+
+  /* The two paragraphs give their boxes up: each of their sentences is placed on the story's grid. */
+  .masthead__lead {
+    display: contents;
+  }
+
+  .masthead__beat--mirror,
+  .masthead__beat--supervise {
+    grid-row: 2;
+    align-self: center;
+    max-width: 15rem;
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+
+  .masthead__beat--mirror {
+    grid-column: 1;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .masthead__beat--supervise {
+    grid-column: 3;
+    justify-self: start;
+    text-align: left;
+  }
+
+  /* Beside the drawing, the label sits over its sentence, on the side the sentence is aligned to, and takes no
+     height from it: the sentence stays centred on the mirror. */
+  .masthead__beat--mirror,
+  .masthead__beat--supervise {
+    position: relative;
+  }
+
+  .masthead__beat--mirror .masthead__phase,
+  .masthead__beat--supervise .masthead__phase {
+    position: absolute;
+    bottom: 100%;
+    margin: 0 0 .55rem;
+  }
+
+  .masthead__beat--mirror .masthead__phase { right: 0; }
+  .masthead__beat--supervise .masthead__phase { left: 0; }
+
+  /* Under the drawing, the label of the result is over it, in its flow. */
+  .masthead__beat--result .masthead__phase {
+    margin: 0 auto .45rem;
+  }
+
+  .masthead__story > .peers {
+    grid-area: 2 / 2;
+    width: var(--stage-width);
+    max-width: none;
+    height: var(--stage);
+    margin: var(--air) 0;
+  }
+
+  /* The drawing fills its box, and is cut on its sides where the box is narrower than it. */
+  .masthead__story .peers__svg {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* One line where the story is wide enough for it; where it is not, the hero is a line taller. */
+  .masthead__beat--result {
+    grid-area: 3 / 1 / auto / -1;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .masthead__actions {
+    grid-area: 4 / 1 / auto / -1;
+    margin: 1.25rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* "agentic organization" lights up in the title when the agents appear in the drawing. */
+  .masthead__accent {
+    animation: masthead-agentic 2s ease-out var(--beat-agents, 0s);
+  }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  /* Everything is shown at once (Clément Cazaud, 27 November 2026): the title, the three sentences
+     and the actions never wait; the drawing tells its story beside them, and the number of each
+     sentence lights up when the drawing reaches what it says. */
+  /* Each label lights up when the drawing reaches its sentence. */
+  .masthead__phase {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+    animation: masthead-beat-lit .6s ease-out both;
+  }
+
+  .masthead__beat--mirror .masthead__phase { animation-delay: var(--beat-mirror); }
+  .masthead__beat--supervise .masthead__phase { animation-delay: var(--beat-supervise); }
+  .masthead__beat--result .masthead__phase { animation-delay: var(--beat-result); }
+}
+
+@keyframes masthead-beat-lit {
+  to { border-color: var(--flow); background: var(--accent-soft); color: var(--flow-ink); }
+}
+
+@keyframes masthead-agentic {
+  30% { filter: brightness(1.35) drop-shadow(0 0 .45em rgba(94, 234, 212, .85)); }
+}
+/* ---- home: the components of SAF, one flow of artifacts --------------------------- */
+.components {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr) 6.5rem minmax(0, 1fr);
+  align-items: stretch;
+  margin-top: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
+}
+
+.component {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .3rem .7rem;
+  align-content: start;
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--card-radius-lg);
+  background: rgba(11, 16, 29, .72);
+}
+
+.component svg {
+  align-self: center;
+  color: var(--flow-ink);
+}
+
+/* The product's name, beside its icon; everything else spans the card. */
+.component > :not(svg, .component__product) {
+  grid-column: 1 / -1;
+}
+
+.component .component__product {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.component p {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* What the product is, technically. */
+
+.component .component__label {
+  margin-top: .45rem;
+  font: 500 .75rem/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+/* A feature the command on its way invokes, lit during the replay (src/scripts/solution-flow.ts). */
+.component .component__features .arch-comp {
+  transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.component .component__features .arch-comp.is-invoked {
+  border-left: 2px solid var(--flow);
+  border-radius: 0 6px 6px 0;
+  background: var(--accent-soft);
+  color: var(--flow-ink);
+}
+
+/* The features, drawn as on the platform map (.arch-comps), a little larger in a card. */
+.component .component__features {
+  margin: .2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.component .component__features .arch-comp {
+  font-size: var(--text-sm);
+}
+
+/* Between two components: the line an artifact travels along, with what it is. */
+.components__flow {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.components__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--flow-ink), var(--accent));
+  opacity: .7;
+}
+
+.components__line::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: .4rem;
+  height: .4rem;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* The artifact itself, moving from one component to the next. */
+.components__line i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+/* What passes, named small and light (Clément Cazaud, 2 December 2026: "artifact I/O"; "finer"), in the colour of the
+   names of the links, the commands' (the same day: "constituent declarations and artifact I/O in the colour of the
+   harness commands"). */
+.components__artifact {
+  position: relative;
+  margin-top: -1.8rem;
+  font: 400 var(--link-name-size)/1.35 var(--font-mono);
+  letter-spacing: .02em;
+  color: var(--flow-ink);
+  text-align: center;
+}
+
+/* The AI assistant: a frame holding one plugin, the organization's (Clément Cazaud, 29 November 2026), and beside it,
+   on its right, its agent runtime, a rail as tall as the plugin (2 December 2026: "put the agent runtime beside SAF as
+   plugin, at its level, vertical and no longer horizontal"; it stood under the plugin until then). The plugin embeds
+   the organization and the harness, side by side (the managers and the adapter were drawn until 30 November 2026). The
+   hooks of the agent runtime reach our harness as commands, across the gap between the two; the organization's
+   constituents are declared to it. Outside the frame, the SAF Agentic Workspace, as tall as the plugin and the agent
+   runtime (the same day: "adjust the height of the workspace to SAF as plugin and the agent runtime"), which the agent
+   runtime reads and writes, its artifacts' I/O. */
+.components--runtime {
+  /* The room between a box and the box it is nested in, everywhere in the drawing: the window and the plugin, the
+     plugin and its boxes, the window and the agent runtime (Clément Cazaud, 30 November 2026: "the same space as the
+     other nestings"). */
+  --frame-pad: 1.1rem;
+  /* The rail of the agent runtime, the gap where the commands cross to the plugin, and the gap of the declarations
+     between the organization and the harness: narrow, their names written down (Clément Cazaud, 2 December 2026:
+     "reduce the space between the organization and the harness; vertical, coherent with the harness commands"). */
+  /* The card of the agent runtime, written down the rail, as wide as a row of the cards is tall (Clément Cazaud,
+     3 December 2026: "why is the agent runtime card so wide? it should be the height of the items of features"). */
+  --rail-w: 2rem;
+  --link-w: 2rem;
+  --config-w: 2rem;
+  /* The ground of the frame of the window of the AI assistant, its bar (Clément Cazaud, 3 December 2026: "the ground of
+     SAF as plugin and of the agent runtime the colour of the frame of the window of the assistant; the ground of hooks,
+     constituents, features and your context tools the same"): one colour for the bar, the two frames and the bands. */
+  --window-frame: #0f1420;
+  /* The size of the names of the links, the commands' included, one for all (Clément Cazaud, 2 December 2026: "reduce
+     their font a tiny bit more"; .66rem and .68rem until then). */
+  --link-name-size: .62rem;
+  position: relative;
+  /* The window, the gap of the artifacts' I/O, the workspace: the window wide enough that the name of each box of the
+     plugin holds on one line beside its icon; the workspace wide enough that most URIs hold on their line; the gap
+     between them narrow, its name written down (the same day: "reduce the space between the workspace and your AI
+     assistant"). */
+  /* The workspace as wide as each box of the plugin (Clément Cazaud, 3 December 2026: "make it the same size as the other
+     SAF cards"): the window takes its two boxes and what holds them, the room of its nestings, the gaps of the
+     declarations and of the commands, the rail, its border; the workspace one box. */
+  grid-template-columns: minmax(0, 1fr) 3.5rem calc((100% - 3.5rem - 4 * var(--frame-pad) - var(--config-w) - var(--link-w) - var(--rail-w) - 2px) / 3);
+}
+
+/* The bar of the window, in the colour of its frame, the one of the frames and the bands inside it. */
+.components--runtime .runtime__head {
+  background: var(--window-frame);
+}
+
+/* On a wide screen the rows of the window are the rows of the section (a subgrid): its bar, then the plugin and the
+   agent runtime. The workspace stands on that row, from the top of the plugin to its foot; the plain line of its I/O,
+   for a page without scripts, crosses on it. */
+@media (min-width: 900px) {
+  .components--runtime {
+    grid-template-rows: repeat(2, auto);
+  }
+
+  .components--runtime > .runtime {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  .components--runtime > .components__flow {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* As tall as the boxes of the plugin, from their top to their foot: under the room of the plugin, its name and the
+     gap under it, above the room of the plugin and of the window. */
+  .components--runtime > .tools {
+    grid-column: 3;
+    grid-row: 2;
+    margin-top: calc(var(--frame-pad) + .72rem * 1.3 + .9rem);
+    margin-bottom: calc(2 * var(--frame-pad));
+  }
+}
+
+/* The flows, drawn over the boxes as the hero draws its own (src/scripts/solution-flow.ts, src/components/PeerMirror.astro;
+   Clément Cazaud, 30 November 2026). A link: fine round dots, shading from the sky to the teal. A branch: a thin solid
+   curve, as the hero's tree of agents. What passes: a capsule of light, while its route lights up and glows; the port
+   at its end swells as it arrives. The verdict on a write turns the route and the capsule red or green. Once they are
+   drawn, the plain lines of the styles, there for a page without scripts, step aside. */
+.flows,
+.flows__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flows {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flows__labels {
+  z-index: 2;
+}
+
+.flow__track,
+.flow__route,
+.flow__pulse {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* A link is a plain line, a hairline at rest (Clément Cazaud, 30 November 2026: "not dot links, but plain links, fatter
+   when it is active"; 2 December 2026: "coarse; more refined, finer"). */
+.flow--link .flow__track {
+  stroke-width: 1;
+  stroke-opacity: .8;
+}
+
+.flow__stop--from { stop-color: var(--accent-2); }
+.flow__stop--to { stop-color: var(--accent); }
+
+.flow--branch .flow__track {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-opacity: .45;
+}
+
+/* Active, it is a little fatter and lit: its route over it, the capsule along it. */
+.flow__route {
+  stroke: var(--accent-ink);
+  stroke-width: 1.6;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+
+.flow__pulse {
+  stroke: var(--accent-ink);
+  stroke-width: 3;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.flow.is-read :is(.flow__route, .flow__pulse) {
+  stroke: var(--accent-2);
+  filter: drop-shadow(0 0 3px var(--accent-2));
+}
+
+/* The answer of the harness, in the tones of the drawing (Clément Cazaud, 2 December 2026: "the checks and crosses,
+   their colour in harmony with the visual context"): a write let through in the teal of the links, a write refused in
+   a soft coral. */
+.flow.is-no :is(.flow__route, .flow__pulse) {
+  stroke: var(--verdict-no);
+  filter: drop-shadow(0 0 3px var(--verdict-no));
+}
+
+.flow.is-ok :is(.flow__route, .flow__pulse) {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+
+.flow__port {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The constituents of the organization, declared to the harness (Clément Cazaud, 30 November 2026: "add a tip to the
+   declared relation from the organization to the harness; make it of closely spaced dots"): not a flow, nothing passes
+   along it; a line of fine round dots, one every 3 pixels, shading from the sky to the teal, an open tip at the harness
+   (2 December 2026: "the arrow between the organization and the harness is coarse; more refined, finer"). */
+.flow--declared .flow__track {
+  stroke-width: 1.1;
+  stroke-dasharray: 0 3;
+  stroke-opacity: .85;
+}
+
+.flow__tip {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* An arrowhead where a flow arrives, drawn as the tip of the declarations: hidden at rest, where the end is a dot; it
+   shows while something travels and turns back into the dot as it arrives (src/scripts/solution-flow.ts; Clément
+   Cazaud, 2 December 2026: "the arrow only when the flow starts"). */
+.flow__head {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.components--runtime.has-flows :is(.runtime__line, .components__line, .runtime__config-line) {
+  display: none;
+}
+
+/* The names of the flows, placed by the script beside their curves, free of where they stood in the plain drawing. */
+.components--runtime .flows__labels > * {
+  position: absolute;
+  inset: auto;
+  width: auto;
+  margin: 0;
+  transform: none;
+  white-space: nowrap;
+}
+
+/* A name may wrap where its room is short, between its words or at the hyphens of a command, never inside a word. The
+   names of the links are written, always, at the size of the commands' (Clément Cazaud, 3 December 2026: "show again the
+   labels of each link, at the current size of the label of the harness commands"); tooltips under the pointer from
+   2 to 3 December 2026. */
+.components--runtime .flows__labels :is(.runtime__label, .runtime__config-label, .components__artifact) {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+/* On a wide screen every name of a link is written down its gap, as the commands' is (Clément Cazaud, 2 December 2026:
+   "vertical, coherent; it leaves room to scale the boxes"). */
+@media (min-width: 900px) {
+  .components--runtime .flows__labels :is(.runtime__config-label, .components__artifact) {
+    writing-mode: vertical-rl;
+  }
+}
+
+/* The window: the plugin, then the gap of the commands, then the rail of the agent runtime, as far from its edges as
+   the room of a nesting. The plugin's columns are its first five (a subgrid): a column of that room on each side, inside
+   the plugin's frame, then the organization, the gap of its declarations and the harness. The prompts and tool calls
+   of the organization's agents were drawn as a link down to the agent runtime until 30 November 2026 (Clément Cazaud:
+   "remove the link prompts and tool calls"). */
+.runtime {
+  display: grid;
+  grid-template-columns: var(--frame-pad) minmax(0, 1fr) var(--config-w) minmax(0, 1fr) var(--frame-pad) var(--link-w) var(--rail-w);
+  grid-template-areas:
+    "head head head head head head head"
+    "plugin plugin plugin plugin plugin commands host";
+  padding: var(--frame-pad);
+  border: 1px dashed var(--line-strong);
+  border-radius: calc(var(--radius-lg) + 6px);
+  background: rgba(148, 197, 222, .03);
+}
+
+.runtime__head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: var(--frame-pad);
+}
+
+/* On a desktop the solution holds in one screen (Clément Cazaud, 27 November 2026): the features
+   closer together, the links between the boxes shorter. */
+@media (min-width: 900px) {
+  .components--runtime .component {
+    padding-block: 1rem 1.05rem;
+  }
+
+  .components--runtime .component__features {
+    gap: .3rem;
+  }
+}
+
+/* The SAF Agentic Workspace (30 November 2026): a box of SAF, its context tools listed as the features of the harness
+   are, each with its artifacts under it, the newest first. On a wide screen it stands beside the window, as tall as the
+   plugin (above); the agent runtime, at its left, reads its tools and writes into them. */
+.tools {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tools .component {
+  flex: 1;
+}
+
+.tools__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools__tool {
+  transition: background-color var(--duration) var(--ease);
+}
+
+/* A tool: its name, then how it is reached, under it when the box is narrow. */
+.tools__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 .75rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.tools__kind {
+  flex: none;
+  font: 400 var(--text-xs)/1.3 var(--font-mono);
+  color: var(--muted);
+}
+
+/* Its artifacts, under it, along a thread from its mark. */
+.tools__artifacts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An artifact: its URI, whole. Where its line is short it wraps after a slash, the rest of it set in under its start,
+   rather than lose its end, the part that names it. */
+.tools__artifact {
+  font: 400 var(--text-xs)/1.45 var(--font-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Its parts (src/pages/index.astro, uriParts): its scheme, then each segment of its path with its slash, each kept whole
+   unless it alone is longer than the line. */
+.tools__artifact > span {
+  display: inline-block;
+  text-indent: 0;
+}
+
+/* Written to, or read: the tool lit, teal for a write, sky for a read; the artifact written, lit as it lands. */
+.tools__tool.is-written > .tools__row {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tools__tool.is-read > .tools__row {
+  background: rgba(56, 189, 248, .12);
+  color: var(--accent-2);
+}
+
+.tools__artifact.is-new {
+  color: var(--accent-ink);
+  animation: artifact-in .6s ease-out;
+}
+
+@keyframes artifact-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+
+.runtime__host { grid-area: host; }
+.runtime__link--commands { grid-area: commands; }
+
+/* The one plugin, on the window's columns (a subgrid), so that the commands below meet the harness at its middle; its
+   name on the first row, the organization and the harness side by side under it. The two frames drawn alike, the
+   plugin's and the agent runtime's (Clément Cazaud, 30 November 2026: "agent runtime frame same as plugin"); since
+   2 December 2026 with what the rest of the site is drawn with ("present it in a much better way"): a hairline, the
+   room of a nesting inside it, and its name inside, in the words of the site's groups of cards. They were small close
+   dashes, their names in pills on their edge. */
+.plugin {
+  grid-area: plugin;
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: .9rem 0;
+  padding-block: var(--frame-pad);
+  border-radius: var(--radius-md);
+  background: var(--window-frame);
+}
+
+/* Its name keeps its height when the plugin is drawn taller, as tall as the workspace beside the window: its boxes take
+   the room. */
+@media (min-width: 900px) {
+  .plugin {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.plugin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.plugin__pill {
+  display: block;
+  margin: 0;
+  font: 500 .72rem/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+.plugin > .plugin__pill {
+  grid-column: 2 / -2;
+}
+
+.runtime__org,
+.runtime__harness {
+  position: relative;
+  display: flex;
+}
+
+.runtime__org .component,
+.runtime__harness .component {
+  flex: 1;
+}
+
+.plugin .runtime__org { grid-column: 2; }
+.plugin .runtime__config { grid-column: 3; }
+.plugin .runtime__harness { grid-column: 4; }
+
+/* The boxes stand out from the frames around them: a coloured edge (Clément Cazaud, 27 November 2026). The harness of
+   the agent runtime, though not SAF's, has the same since 1 December 2026 ("same frame as SAF harness and org"); so have
+   the boxes of the grounding. */
+:is(.components--runtime, .grounding) .component {
+  border-color: rgba(45, 212, 191, .6);
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, .18), 0 0 32px -14px rgba(45, 212, 191, .55);
+}
+
+/* Between the organization and the harness: its constituents, declared to the harness, a line with a tip at the
+   harness; its name under it, on two lines where the gap is short. */
+.runtime__config {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  padding-inline: .4rem;
+}
+
+.runtime__config-line {
+  position: relative;
+  width: 100%;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.runtime__config-line::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: .45rem;
+  height: .45rem;
+  border-top: 1px solid var(--line-strong);
+  border-right: 1px solid var(--line-strong);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.runtime__config-label {
+  margin-top: .3rem;
+  font: 400 var(--link-name-size)/1.35 var(--font-mono);
+  letter-spacing: .02em;
+  color: var(--flow-ink);
+  text-align: center;
+}
+
+/* The agent runtime: a rail beside the plugin, as tall as it, written down its length (Clément Cazaud, 2 December 2026:
+   "vertical, the reading turned by 90 degrees"). A card as the components of SAF are since 3 December 2026 ("frame the
+   agent runtime with a card rather than the hooks"): its name their title, without an icon, then its band and the hook
+   that fires, from edge to edge ("no space between the edges of the agent runtime and the hooks"). */
+.components--runtime .runtime__host {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Its name, bold and white at the size of its hooks, not a title (Clément Cazaud, 3 December 2026: "a font size adapted
+   to its content; just fat and white"): written down the rail, centred across it, the room of a panel along it. */
+.components--runtime .runtime__host > .runtime__name {
+  align-self: center;
+  margin: 0;
+  padding: var(--panel-pad) 0;
+  font: 700 var(--text-sm)/1.35 var(--font-sans);
+  color: var(--ink);
+  writing-mode: vertical-rl;
+}
+
+/* The band, its word written down the rail as the name is, centred across it; a line on each side of it, as in a card. */
+.components--runtime .runtime__host > .component__label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  writing-mode: vertical-rl;
+}
+
+/* The hook that fires, in the agent runtime, where the link that takes it to the SAF harness leaves (Clément Cazaud,
+   2 December 2026: "labels that change, a hook as the source, a command of the harness as the target"): its name alone
+   ("it describes itself; the grey moment adds noise"), its start fixed ("align the hooks at their start"). Since
+   3 December 2026 a row of the panel of the hooks, on the whole rest of its length, written down the rail: its name in
+   the type of the items of the cards, exactly ("the style of the name of the hooks is not at all the one of the names
+   of the features and the constituents"), its chevron at its start, turned with the reading; lit over its whole fixed
+   place while it fires ("the background of the hook's name takes all its fixed place, beside the hooks"). */
+.runtime__hook {
+  display: flex;
+  flex: 1;
+  min-height: 6rem;
+  margin: 0;
+  writing-mode: vertical-rl;
+}
+
+.runtime__hook-name {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: calc(var(--panel-pad) + 1.3rem) .36rem .36rem;
+  color: var(--ink-soft);
+  font: 400 var(--text-sm)/1.35 var(--font-sans);
+  transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.runtime__hook-name::before {
+  content: "";
+  position: absolute;
+  top: var(--panel-pad);
+  left: 50%;
+  width: .8rem;
+  height: .8rem;
+  background: var(--muted);
+  -webkit-mask: var(--chevron) center / contain no-repeat;
+  mask: var(--chevron) center / contain no-repeat;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.runtime__hook.is-firing .runtime__hook-name {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.runtime__hook.is-firing .runtime__hook-name::before {
+  background: var(--accent);
+}
+
+/* The link of the commands: across the gap, from the agent runtime to the plugin, a hairline at mid-height, its name
+   written down above it, the verdict under it. Drawn by src/scripts/solution-flow.ts; this is the page without scripts. */
+.runtime__link {
+  position: relative;
+}
+
+.runtime__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(270deg, var(--flow-ink), var(--accent));
+  opacity: .7;
+}
+
+.runtime__line i {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: .5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+/* Its name: the command, in the mono of the commands, small and light (2 December 2026: "the label, more refined,
+   finer"), written down the gap from the link, under it: the name of a link comes after it, as one reads (the same day:
+   "under them, in other words on their right as one reads from left to right"). */
+.runtime__label {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + .55rem);
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  font: 400 var(--link-name-size)/1.35 var(--font-mono);
+  letter-spacing: .02em;
+  color: var(--flow-ink);
+  white-space: nowrap;
+}
+
+.runtime__link.is-sending .runtime__line i {
+  animation: artifact-send-left .55s ease-in .3s forwards;
+}
+
+/* The verdict on a write, drawn as the hero draws a decision (src/components/PeerMirror.astro, a person's tick or cross;
+   Clément Cazaud, 30 November 2026: "the checks and crosses consistent with those of the animation in the hero"): a ring
+   on the ground of the page, its mark drawn with a fine line, the teal of the links for a write let through, a soft
+   coral for a write refused (2 December 2026: "the checks and crosses are coarse; make them prettier, their colour in
+   harmony with the visual context"; a disc filled in red or green until then). It comes in from a little smaller. */
+.components__verdict {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + .55rem);
+  transform: translateX(-50%);
+  display: grid;
+}
+
+.components__verdict svg {
+  --tone: var(--accent);
+  --turn: 0deg;
+  grid-area: 1 / 1;
+  width: .95rem;
+  height: .95rem;
+  opacity: 0;
+  transform: rotate(var(--turn)) scale(.6);
+  transition: opacity var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+/* Turned with the name it follows, where the name is written down (Clément Cazaud, 2 December 2026: "the checks and
+   crosses vertical too when the label is"). */
+.components__verdict.is-turned svg {
+  --turn: 90deg;
+}
+
+.components__verdict .is-no {
+  --tone: var(--verdict-no);
+}
+
+.components__verdict circle {
+  fill: var(--bg);
+  stroke: var(--tone);
+  stroke-width: 1.2;
+}
+
+.components__verdict path {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.components__verdict[data-verdict="no"] .is-no,
+.components__verdict[data-verdict="ok"] .is-ok,
+.runtime__link[data-verdict="no"] .is-no,
+.runtime__link[data-verdict="ok"] .is-ok {
+  opacity: 1;
+  transform: rotate(var(--turn));
+}
+
+.runtime__link[data-verdict="no"] .runtime__line { background: var(--verdict-no); opacity: .9; }
+.runtime__link[data-verdict="ok"] .runtime__line { background: var(--accent); opacity: .9; }
+.runtime__link[data-verdict="no"] .runtime__line i { background: var(--verdict-no); box-shadow: 0 0 6px var(--verdict-no); }
+.runtime__link[data-verdict="ok"] .runtime__line i { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+/* Out of the runtime, into the workspace: the checked artifact, once the step is promoted. */
+.components__flow.is-landing .components__line i {
+  animation: artifact-land 1.1s ease-in-out forwards;
+}
+
+/* A route lit while something passes along it (the links of the solution in Instrument, drawn as the hero's). */
+@keyframes flow-route {
+  0% { opacity: 0; }
+  25% { opacity: .9; }
+  70% { opacity: .9; }
+  100% { opacity: 0; }
+}
+
+@keyframes artifact-send-down {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  100% { top: 100%; opacity: 1; }
+}
+
+@keyframes artifact-send-left {
+  0% { left: 100%; opacity: 0; }
+  15% { opacity: 1; }
+  100% { left: 0; opacity: 1; }
+}
+
+@keyframes artifact-land {
+  0% { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  85% { left: 100%; opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* On a narrow screen the plugin's boxes stand one under the other, and the agent runtime lies under the plugin, across
+   the window, written as any box is (Clément Cazaud, 2 December 2026: "on mobile, put the agent runtime horizontal,
+   under SAF as plugin"; a rail beside it for a few hours): its commands go up from it to the plugin, their name beside
+   the link; under the window, the I/O of the artifacts goes down from it to the workspace. */
+@media (max-width: 899px) {
+  .components,
+  .components--runtime {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .runtime {
+    grid-template-columns: var(--frame-pad) minmax(0, 1fr) var(--frame-pad);
+    grid-template-areas: "head head head" "plugin plugin plugin" ". commands ." "host host host";
+  }
+
+  .plugin .runtime__org,
+  .plugin .runtime__harness {
+    grid-column: 2;
+  }
+
+  /* Room between the organization and the harness, one under the other, for the declarations going down from the one
+     to the other, their name beside them (Clément Cazaud, 2 December 2026: "on mobile too"). */
+  .plugin .runtime__harness {
+    margin-top: 2.6rem;
+  }
+
+  .runtime__config {
+    display: none;
+  }
+
+  /* The agent runtime: a card written as the others are, its name, its band, then the row of the hook that fires. */
+  .components--runtime .runtime__host > .runtime__name {
+    align-self: stretch;
+    padding: .6rem var(--panel-pad);
+    writing-mode: horizontal-tb;
+  }
+
+  .components--runtime .runtime__host > .component__label {
+    writing-mode: horizontal-tb;
+  }
+
+  .runtime__hook {
+    min-height: 0;
+    writing-mode: horizontal-tb;
+  }
+
+  .runtime__hook-name {
+    min-height: 2.1rem;
+    padding: .36rem var(--panel-pad) .36rem calc(var(--panel-pad) + 1.3rem);
+  }
+
+  .runtime__hook-name::before {
+    top: 50%;
+    left: var(--panel-pad);
+    transform: translateY(-50%);
+  }
+
+  /* The commands: up from the agent runtime to the plugin, a hairline in the middle of the gap, their name beside it. */
+  .runtime__link--commands {
+    min-height: 4.5rem;
+  }
+
+  .runtime__line {
+    left: 50%;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(0deg, var(--flow-ink), var(--accent));
+  }
+
+  .runtime__line i {
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: .5rem;
+  }
+
+  .runtime__link.is-sending .runtime__line i {
+    animation-name: artifact-send-up;
+  }
+
+  .runtime__label {
+    left: calc(50% + .8rem);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    writing-mode: horizontal-tb;
+  }
+
+  .components__verdict {
+    left: auto;
+    right: calc(50% + .8rem);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .components__flow {
+    height: 3rem;
+  }
+
+  .components__line {
+    left: 50%;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(180deg, var(--flow-ink), var(--accent));
+  }
+
+  .components__line::after {
+    right: auto;
+    top: auto;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%) rotate(135deg);
+  }
+
+  .components__line i {
+    left: 50%;
+  }
+
+  .components__flow.is-landing .components__line i { animation-name: artifact-land-down; }
+
+  .components__artifact {
+    margin: 0 0 0 calc(50% + 1rem);
+  }
+}
+
+@keyframes artifact-send-up {
+  0% { top: 100%; opacity: 0; }
+  15% { opacity: 1; }
+  100% { top: 0; opacity: 1; }
+}
+
+@keyframes artifact-land-down {
+  0% { top: 0; opacity: 0; }
+  12% { opacity: 1; }
+  85% { top: 100%; opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* The grounding (Clément Cazaud, 1 December 2026: "SAF builds and runs Poesis"): where the paths land. Two boxes of SAF,
+   drawn as those of the solution, side by side: the organization SAF runs, the platform it builds; their indicators
+   as rows, the figure first, in the mono of the instruments, its digits lined up, then what it counts and what that
+   covers. One under the other on a narrow screen. */
+.grounding {
+  margin-top: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
+}
+
+.grounding__lead {
+  max-width: 68ch;
+  margin: 0 0 clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  color: var(--ink-soft);
+}
+
+.grounding__panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, .5rem + 1.5vw, 1.75rem);
+}
+
+.grounding__figures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grounding__figure {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1rem;
+  padding: .7rem 0;
+}
+
+/* Three digits wide, in its own size, so that every figure lines up on its last digit and none runs into its words. */
+.grounding__value {
+  min-width: 3ch;
+  font: 600 clamp(1.6rem, 1.2rem + 1vw, 2.1rem)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--accent-ink);
+}
+
+.grounding__what {
+  min-width: 0;
+}
+
+.grounding__name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.grounding__detail {
+  display: block;
+  margin-top: .1rem;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .grounding__panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Community support: four ways to get help and take part, then the way with a commitment. */
+.community {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 64rem) {
+  .community {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .community {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The open-source community, as an app (Clément Cazaud, 27 November 2026): its two lists drawn as
+   the outcomes' sidebar (.outcomes__side, .outcomes__tab); the item chosen, beside them. */
+.community__text {
+  max-width: 38rem;
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.community__code {
+  max-width: 100%;
+  margin: 0;
+  padding: .65rem .85rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .03);
+  font: 500 .8rem/1.5 var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.community__action {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.community__action::after {
+  content: "→";
+}
+
+/* ---- home: the outcomes as a deck of cards (Clément Cazaud, 28 November 2026) --------
+   The hand shows each class by its icon and its name, in a straight row and one colour: sober, not a
+   game (the same day: no fan, nothing casino-like); the card picked leaves the row and moves to the
+   table, where it opens with all it holds (src/scripts/outcome-deck.ts). Without the script, every
+   face shows, one under the other. */
+/* Every card in the one colour of the site (Clément Cazaud, 28 November 2026). */
+.deck {
+  --suit: var(--accent);
+  position: relative;
+}
+
+.deck:not(.is-enhanced) .deck__hand,
+.deck:not(.is-enhanced) .deck__group,
+.deck__hint {
+  display: none;
+}
+
+/* The hand: its cards side by side, in a straight row. A card is the same in the two decks, the outcomes and the
+   community (Clément Cazaud, 30 November 2026: the same size; those of the community were too big): as wide as
+   one of the columns the screen gives a deck, and a quarter taller. On a wide screen a deck has ten columns: the
+   ten cards of the community fill them, in two hands side by side set apart by a wider gap (1.5rem, .deck__hands);
+   the eight of the concerns fill their row too, as tall, wider (below, 1 December 2026). Narrower, eight columns
+   (below), then four. */
+.deck__hand {
+  display: grid;
+  grid-template-columns: repeat(var(--cards, 8), calc((100% - 8 * .75rem - 1.5rem) / 10));
+  gap: .75rem;
+  padding: .35rem 0 1.25rem;
+}
+
+/* Eight columns: the outcomes fill the row; the hands of the community, one under the other, take five each. */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .deck__hand {
+    grid-template-columns: repeat(var(--cards, 8), calc((100% - 7 * .75rem) / 8));
+  }
+}
+
+/* On a wide screen too, the concerns' eight cards fill their row (Clément Cazaud, 1 December 2026: "make the cards fill
+   all the width"), as tall as the community's, whose ten fill theirs: wider, not taller. */
+@media (min-width: 1200px) {
+  .deck--concerns .deck__hand {
+    container-type: inline-size;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .deck--concerns .deck__card {
+    aspect-ratio: auto;
+    height: calc((100cqw - 8 * .75rem - 1.5rem) / 10 * 1.25);
+  }
+}
+
+.deck__card,
+.deck__proxy {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .7rem;
+  padding: .6rem .4rem;
+  border: 1px solid color-mix(in srgb, var(--suit) 40%, transparent);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--suit) 14%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+  color: var(--suit);
+  font: inherit;
+}
+
+.deck__card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease), background var(--duration) var(--ease), border-color var(--duration) var(--ease);
+  cursor: pointer;
+}
+
+.deck__card:hover,
+.deck__card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--suit);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+}
+
+.deck__card:focus-visible {
+  outline: 2px solid var(--suit);
+  outline-offset: 3px;
+}
+
+/* The card on the table, and the one flying back to the hand, leave their place empty. */
+.deck__card.is-out,
+.deck__card.is-returning {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.deck__card.is-out > *,
+.deck__card.is-returning > * {
+  opacity: .35;
+}
+
+.deck__glyph {
+  display: grid;
+  place-items: center;
+}
+
+.deck__glyph svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* A card's name never breaks inside a word (Clément Cazaud, 28 November 2026): its size follows the width of
+   its card, down to what the longest word of the deck needs (--fit, its length in letters, set by each deck;
+   a letter of the mono face, with its spacing, is under .7em wide), and never above its own (--name-size). */
+.deck__card,
+.deck__proxy {
+  container-type: inline-size;
+}
+
+.deck__name {
+  --name-size: .62rem;
+  max-width: 100%;
+  font: 600 var(--name-size)/1.25 var(--font-mono);
+  font-size: min(var(--name-size), calc(100cqi / (var(--fit, 12) * .7)));
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The stand-in of a card on its way to the table: as in the hand, its icon growing with it. */
+.deck__proxy {
+  position: absolute;
+  z-index: 20;
+  margin: 0;
+  pointer-events: none;
+  will-change: left, top, width, height, opacity;
+}
+
+.deck__proxy .deck__glyph svg {
+  width: clamp(2.1rem, 18%, 6rem);
+  height: auto;
+}
+
+/* The table: the face of the card picked, alone, so that the section is as tall as that card (Clément Cazaud,
+   1 December 2026: "adjust the section height to the height of the active open card"; it kept the size of the largest
+   until then); the script eases the table from one height to the next. Until a card is picked, the hint. */
+/* No frame around the table: the card is on the page (Clément Cazaud, 28 November 2026). */
+.deck__table {
+  position: relative;
+  display: grid;
+  align-items: start;
+}
+
+.deck.is-enhanced .deck__face {
+  grid-area: 1 / 1;
+}
+
+.deck.is-enhanced .deck__face:not(.is-on) {
+  display: none;
+}
+
+.deck.is-enhanced .deck__face.is-arriving {
+  visibility: hidden;
+}
+
+.deck:not(.is-enhanced) .deck__face + .deck__face {
+  margin-top: 1rem;
+}
+
+.deck.is-enhanced:not(.has-card) .deck__hint {
+  display: grid;
+  grid-area: 1 / 1;
+  place-self: center;
+  margin: 0;
+  font: 500 .8rem/1.4 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A face of the outcomes is one table (Clément Cazaud, 30 November 2026: the attributes under the title of the card,
+   where the synthesis was; the synthesis over the columns it sums up): three columns, the title of the card over its
+   points, the pain point over what each point is without Poesis, the outcome over what it is with Poesis. The rows
+   of the points are laid on the same columns (--face-columns), so that each lines up under its head; the last one is
+   a little wider, what is had with Poesis being the longer to say, so that most points hold on a line. On a phone
+   (below) it is one column, as it was. */
+.deck__face {
+  --face-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 1.2fr);
+  --face-gap: 1.5rem;
+  display: grid;
+  grid-template-columns: var(--face-columns);
+  gap: 1rem var(--face-gap);
+  align-items: start;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  border: 1px solid color-mix(in srgb, var(--suit) 50%, transparent);
+  border-radius: 18px;
+  background:
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--suit) 15%, transparent), transparent 62%),
+    var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .3);
+}
+
+.deck__face:focus-visible {
+  outline: 2px solid var(--suit);
+  outline-offset: 3px;
+}
+
+/* The title, the pain point and the outcome are the heads of the three columns: their block lets them through. */
+.deck__sum {
+  display: contents;
+}
+
+.deck__title {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.deck__no {
+  grid-column: 2;
+}
+
+.deck__ok {
+  grid-column: 3;
+}
+
+.deck__suit {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--suit) 16%, transparent);
+  color: var(--suit);
+}
+
+.deck__suit:empty {
+  display: none;
+}
+
+.deck__suit svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/* The pain point and the outcome, as the former outcomes drew them: a tinted box each, its mark
+   (the glyph of .outcomes__mark, as a mask) and its label over the words. */
+.deck__no,
+.deck__ok {
+  --tone: var(--verdict-no);
+  position: relative;
+  margin: 0;
+  padding: .7rem .85rem .75rem 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 5%, transparent);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.deck__ok {
+  --tone: var(--verdict-ok);
+  border-color: color-mix(in srgb, var(--tone) 28%, transparent);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  color: var(--ink);
+}
+
+.deck__no {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E");
+}
+
+.deck__ok {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8.2'/%3E%3C/svg%3E");
+}
+
+/* The disc of the mark, then its glyph in the tone of the box. */
+.deck__no::before,
+.deck__ok::before {
+  content: "";
+  position: absolute;
+  top: .72rem;
+  left: .8rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.deck__no::after,
+.deck__ok::after {
+  content: "";
+  position: absolute;
+  top: .93rem;
+  left: 1.01rem;
+  width: .88rem;
+  height: .88rem;
+  background: var(--tone);
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+
+.deck__no b,
+.deck__ok b {
+  display: block;
+  margin-bottom: .2rem;
+  font: 500 .72rem/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.deck__no strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* An example of an outcome, under it, in the voice of a note (Clément Cazaud, 2 December 2026: Regulation's note "as
+   an example in the outcomes, in the right column"). */
+.deck__example {
+  display: block;
+  margin-top: .45rem;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* What every card compares with, at the foot of the card that is open (src/scripts/outcome-deck.ts moves it there):
+   under the columns it qualifies. Before a card is open it waits; without the script it closes the faces. */
+.deck__note {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.deck__table > .deck__note {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  margin-top: 1rem;
+}
+
+.deck.is-enhanced .deck__table > .deck__note {
+  display: none;
+}
+
+.deck__points {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.deck__points tbody {
+  display: block;
+}
+
+.deck__points tbody tr {
+  display: grid;
+  grid-template-columns: var(--face-columns);
+  column-gap: var(--face-gap);
+  border-top: 1px solid var(--line);
+}
+
+.deck__points th,
+.deck__points td {
+  padding: .5rem 0;
+  text-align: left;
+}
+
+/* The names of the columns are read by a screen reader; on the screen the heads above say them. */
+.deck__points thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.deck__points tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.deck__points td:nth-child(2) {
+  color: var(--ink-soft);
+}
+
+.deck__points td:nth-child(3) {
+  color: var(--ink);
+}
+
+/* From a tablet up, a face of the outcomes is one table, edge to edge of its card (Clément Cazaud, 30 November 2026:
+   the whole of the "without" and "with" columns in their colour, under their heading; the properties indented under
+   the name of the card, behind an indent mark; the synthesis, the first row, the one noticed first; then: the lines
+   running on from left to right, the first column with its heading too, no icon, the whole consistent).
+   - Three columns side by side, each under a heading in a band of the same height and the same letters: "Outcome",
+     "Without Poesis", "With Poesis". The first has no tint, the two others theirs, from the band to the last row.
+   - Every row is ruled by one hairline that runs across the three columns, and the columns are set apart by one
+     hairline each: the same line everywhere, a firmer one under the headings and under the synthesis.
+   - The first row is the synthesis: the name of the card, then what it is without and with Poesis, in the size and
+     the ink of a sentence one reads. The rows under it are its properties, indented behind a chevron, smaller and
+     softer.
+   The heading of the first column is drawn by the styles; a screen reader has the names of the columns of the table
+   itself. */
+@media (min-width: 760px) {
+  .deck__face:not(.deck__face--plain) {
+    --face-pad: 1rem;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* The first cell of the first row: the heading of the column, then the name of the card. */
+  .deck__face:not(.deck__face--plain) .deck__title {
+    display: block;
+    align-self: stretch;
+    margin: 0;
+    padding: 0 var(--face-pad) .85rem;
+    font-size: var(--text-xl);
+    line-height: 1.5rem;
+  }
+
+  .deck__face:not(.deck__face--plain) .deck__title::before {
+    content: "Concern";
+    content: "Concern" / "";
+    display: block;
+    margin: 0 calc(-1 * var(--face-pad)) .7rem;
+    padding: .6rem var(--face-pad) .55rem;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--band);
+    font: 600 var(--text-xs)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* The two other cells of the first row: the heading of the column, with its mark, then its synthesis. (Written
+     under the face, so that it also holds in the light theme, whose rules for these boxes weigh more than a class.) */
+  .deck__face:not(.deck__face--plain) .deck__no,
+  .deck__face:not(.deck__face--plain) .deck__ok {
+    align-self: stretch;
+    padding: 0 var(--face-pad) .85rem;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .deck__no b,
+  .deck__ok b {
+    margin: 0 calc(-1 * var(--face-pad)) .7rem;
+    padding: .6rem var(--face-pad) .55rem 2.75rem;
+    border-bottom: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--tone) 9%, transparent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .deck__ok b {
+    background: color-mix(in srgb, var(--tone) 10%, transparent);
+  }
+
+  /* The mark of a column, in the band of its heading. */
+  .deck__no::before,
+  .deck__ok::before {
+    top: .42rem;
+    left: var(--face-pad);
+  }
+
+  .deck__no::after,
+  .deck__ok::after {
+    top: .63rem;
+    left: calc(var(--face-pad) + .21rem);
+  }
+
+  /* A row: one hairline from the left edge of the card to the right; the first, under the synthesis, firmer. */
+  .deck__points tbody tr {
+    column-gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .deck__points tbody tr:first-child {
+    border-top-color: var(--line-strong);
+  }
+
+  .deck__points tbody th,
+  .deck__points tbody td {
+    padding: .5rem var(--face-pad);
+  }
+
+  /* A point, in its column: the tint of the column, behind the hairline that sets the column apart. */
+  .deck__points tbody td {
+    border-left: 1px solid var(--line);
+    background: color-mix(in srgb, var(--verdict-no) 5%, transparent);
+    color: var(--ink-soft);
+  }
+
+  .deck__points tbody td:nth-child(3) {
+    background: color-mix(in srgb, var(--verdict-ok) 7%, transparent);
+  }
+
+  /* A property: under the name of the card, indented behind a chevron (Clément Cazaud, 30 November 2026), drawn by
+     the styles at the height of its first line. */
+  .deck__points tbody th {
+    position: relative;
+    padding-left: calc(var(--face-pad) + 1.3rem);
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  /* The chevron is a drawing used as a mask (--chevron), in the ink of a label: nothing in a deck is turned. */
+  .deck__points tbody th::before {
+    content: "";
+    position: absolute;
+    top: calc(.5rem + .725em - .4rem);
+    left: var(--face-pad);
+    width: .8rem;
+    height: .8rem;
+    background: var(--muted);
+    -webkit-mask: var(--chevron) center / contain no-repeat;
+    mask: var(--chevron) center / contain no-repeat;
+  }
+
+  /* What qualifies an outcome: a last row, across the card. */
+  .deck__note {
+    grid-column: 1 / -1;
+    padding: .6rem var(--face-pad) .7rem;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* The community as a deck (Clément Cazaud, 28 November 2026): its two hands side by side, in one row of
+   cards (the same day), each under its name, each as wide as its cards; its cards less tall, their names
+   longer; a face in one column, its words, its command and its action. Under 1200px, where their longest
+   word ("organizations,") would break, the hands are one under the other, each in rows of as many cards as
+   the longer one holds, three on a phone. */
+.deck__hands {
+  display: grid;
+  grid-template-columns: var(--sides);
+  column-gap: 1.5rem;
+}
+
+.deck:not(.is-enhanced) .deck__hands {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .deck__hands {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* In the one row, each hand is as wide as its cards: five of the ten columns. */
+@media (min-width: 1200px) {
+  .deck--community .deck__hand {
+    grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  }
+}
+
+.deck__group {
+  margin: 0 0 .5rem;
+  font: 500 .72rem/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The names of the community's cards are longer: a little more room for them, and their letters a little closer,
+   so that the longest word ("organizations,") holds on a line where a browser rounds the width of each letter. */
+.deck--community .deck__card {
+  padding-inline: .3rem;
+}
+
+.deck--community .deck__name {
+  letter-spacing: .05em;
+}
+
+.deck__face--plain {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: .9rem;
+}
+
+/* Once turned over, the face shows what it holds, line after line. */
+@media (prefers-reduced-motion: no-preference) {
+  .deck__face.is-dealt .deck__sum > *,
+  .deck__face.is-dealt tbody tr {
+    animation: deck-in .38s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .deck__face.is-dealt .deck__sum > :nth-child(2) { animation-delay: .06s; }
+  .deck__face.is-dealt .deck__sum > :nth-child(3) { animation-delay: .12s; }
+  .deck__face.is-dealt .deck__sum > :nth-child(4) { animation-delay: .18s; }
+  .deck__face.is-dealt tbody tr:nth-child(1) { animation-delay: .14s; }
+  .deck__face.is-dealt tbody tr:nth-child(2) { animation-delay: .2s; }
+  .deck__face.is-dealt tbody tr:nth-child(3) { animation-delay: .26s; }
+  .deck__face.is-dealt tbody tr:nth-child(4) { animation-delay: .32s; }
+  .deck__face.is-dealt tbody tr:nth-child(5) { animation-delay: .38s; }
+}
+
+@keyframes deck-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Between a phone and a laptop, four columns: the outcomes' eight cards are two rows of four (in one row, their
+   names would not fit whole, 28 November 2026); the community's hands, one under the other, a row of five each, with
+   no card alone on a second row (Clément Cazaud, 2 December 2026). The cards are then as tall as their content needs.
+   The first column of a face is narrower. */
+@media (min-width: 760px) and (max-width: 959px) {
+  .deck__hand {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .deck--community .deck__hand {
+    grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  }
+
+  .deck__card {
+    aspect-ratio: auto;
+    min-height: 7.5rem;
+  }
+
+  .deck__face {
+    --face-columns: minmax(0, 9.5rem) minmax(0, 1fr) minmax(0, 1fr);
+    --face-gap: 1rem;
+  }
+}
+
+/* Narrow: each hand is one row the thumb slides (Clément Cazaud, 2 December 2026: "on mobile, one line; there is a big
+   empty space on each second row"), three cards and a half in view, the cut one saying the row goes on, each card
+   stopping at the edge; room around the cards for the lift and the ring of focus. The face, one column, its points one
+   under the other. */
+@media (max-width: 759px) {
+  .deck__hand {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * .5rem) / 3.5);
+    gap: .5rem;
+    margin-inline: -.35rem;
+    padding: .4rem .35rem .9rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: .35rem;
+    scrollbar-width: none;
+  }
+
+  .deck__hand::-webkit-scrollbar {
+    display: none;
+  }
+
+  .deck__card {
+    padding: .45rem .25rem;
+    gap: .45rem;
+    scroll-snap-align: start;
+  }
+
+  .deck__glyph svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  /* Closer letters, so a letter with its spacing is under .66em wide: the longest word of a name still holds. As
+     large as the card lets it (2 December 2026, the review before publication: .55rem, 8.8 px, was under what reads
+     on a phone; the width of the card still bounds it). */
+  .deck__name {
+    --name-size: .75rem;
+    font-size: min(var(--name-size), calc(100cqi / (var(--fit, 12) * .66)));
+    letter-spacing: .04em;
+  }
+
+  .deck--community .deck__name {
+    letter-spacing: .02em;
+  }
+
+  .deck__face {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deck__sum {
+    display: grid;
+    gap: .7rem;
+  }
+
+  .deck__title {
+    margin-bottom: .2rem;
+  }
+
+  .deck__no,
+  .deck__ok,
+  .deck__note,
+  .deck__points {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .deck__points tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+    padding: .7rem 0;
+  }
+
+  .deck__points th,
+  .deck__points td {
+    display: block;
+    padding: 0;
+  }
+
+  .deck__points td::before {
+    content: "✗  ";
+    color: var(--verdict-no);
+  }
+
+  .deck__points td:nth-child(3)::before {
+    content: "✓  ";
+    color: var(--verdict-ok);
+  }
+}
+
+/* ---- two ways in: with Poesis, then the guide (2 December 2026) -------------------------------------------------------
+   One row of four cards of one size on a wide screen (Clément Cazaud, 3 December 2026: "the layout is unbalanced; the
+   cards the same height; the card of the Discovery like the three others; its title out of it, beside the guide's; a
+   book a demo beside your domain; separated by a discreet or flashy line in the colour of the site"): one grid, its
+   rows shared by both ways (subgrids), the title of each, then the demo and the domain, then the cards; between them a
+   column holding a line of the teal of the site. One under the other on a narrower screen, the line across. */
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.ways__poesis,
+.ways__guide {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* The demo at its own width under the line that leads to it (Clément Cazaud, 3 December 2026: "book a demo no longer
+   takes the whole width, but its natural width"; as wide as its column for an hour). */
+.ways__demo {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+}
+
+/* The line that leads to the demo, written as the label of the domain beside it, on one line; the demo as tall as the
+   select of the domain: the two ways the same, row by row (Clément Cazaud, 3 December 2026: "not aligned with your
+   domain; not balanced, not symmetric"). */
+.ways__demo-lead {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.ways .ways__poesis .ways__demo > .btn {
+  min-height: var(--target);
+}
+
+
+/* The line between the two ways, "or" blended into it (Clément Cazaud, 3 December 2026): the line fades out on each side
+   of the word. Across where the ways stand one under the other, down between them on a wide screen. */
+.ways__rule {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.ways__rule::before,
+.ways__rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.ways__rule::before {
+  background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+}
+
+.ways__rule::after {
+  background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+}
+
+.ways__or {
+  font: 600 .75rem/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+@media (min-width: 1180px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr) 1.5rem repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .ways,
+  .ways__poesis,
+  .ways__guide,
+  .ways .tree,
+  .ways .paths5 {
+    column-gap: .85rem;
+    row-gap: 1rem;
+  }
+
+  .ways__poesis {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  .ways__rule {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .ways__rule::before,
+  .ways__rule::after {
+    width: 1px;
+    height: auto;
+  }
+
+  .ways__rule::before {
+    background: linear-gradient(180deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+  }
+
+  .ways__rule::after {
+    background: linear-gradient(180deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+  }
+
+  .ways__guide {
+    grid-column: 3 / -1;
+    grid-row: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+
+  .ways__guide > .tree__title {
+    grid-column: 1 / -1;
+  }
+
+  .ways .tree {
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+
+  .ways .tree__domain {
+    grid-column: 1 / -1;
+    align-self: end;
+  }
+
+  .ways .paths5 {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  /* The demo, at the foot of its row, as the select of the domain beside it. */
+  .ways__demo {
+    align-self: end;
+  }
+}
+
+/* The steps of the Discovery on its card, numbered, its name then its few words; in a row of three where the card is
+   alone across a medium screen. */
+.path5__steps {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: way;
+}
+
+.path5__steps li {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  column-gap: .3rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  counter-increment: way;
+}
+
+.path5__steps li::before {
+  content: counter(way);
+  grid-row: span 2;
+  padding-top: .1rem;
+  font: 600 .75rem/1.45 var(--font-mono);
+  color: var(--flow-ink);
+}
+
+.path5__steps strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (min-width: 760px) and (max-width: 1179px) {
+  .path5--poesis .path5__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+}
+
+.tree__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+/* The Discovery on its page (src/pages/agentic-transformation/discovery.astro): its three steps in order, a numbered row,
+   the demo an option before them. */
+.presale__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .5rem;
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.presale__option strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.presale__option-tag {
+  padding: .1rem .45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font: 600 .75rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+.band-head + .presale__option {
+  margin-bottom: 1.25rem;
+}
+
+.presale__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .9rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: presale;
+}
+
+.presale__step {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  counter-increment: presale;
+}
+
+.presale__step::before {
+  content: counter(presale);
+  font: 600 .75rem/1 var(--font-mono);
+  color: var(--flow-ink);
+}
+
+.presale__step strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Three steps: a row of three, then one under the other on a phone. */
+@media (max-width: 699px) {
+  .presale__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- home: "Get started", the domain, then three simple cards, one per path (28 November 2026) ----
+   A row of three, the paths A to C in order (src/data/situations.ts). One column no wider than the screen: a select is as
+   wide as its longest choice otherwise, and widened the page at 320 px (WCAG 1.4.10; fixed 1 December 2026). */
+.tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.tree__domain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .45rem;
+  max-width: 28rem;
+}
+
+.tree__domain-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tree__select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target);
+  padding: .55rem .8rem;
+  text-overflow: ellipsis;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tree__none {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-soft);
+}
+
+.paths5 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path5 {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--card-radius-lg);
+  background: var(--card-bg);
+  transition: opacity var(--duration) var(--ease), filter var(--duration) var(--ease);
+}
+
+.path5__key {
+  margin: 0;
+  font: 600 .75rem/1.3 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+.path5__name {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+/* Its name since 28 November 2026, what it does, under its title (the transformation it leads to). */
+.path5__desc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Where the situation enters the path (the night of 2 December 2026), and its time to build: a line with an icon. */
+.path5__entry,
+.path5__time {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.path5__entry svg,
+.path5__time svg {
+  flex: none;
+  color: var(--flow-ink);
+}
+
+/* How the path is taken, right under its name (Clément Cazaud, 28 November 2026), where the situation it fits was: with
+   the community, then with Poesis, the phases of its agentic transformation (2 December 2026). */
+.path5__who,
+.path5__poesis {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.path5__none {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* The actions of a card on its left, as the actions of every section (Clément Cazaud, 29 November 2026): the guide with
+   the community, then the path with Poesis (2 December 2026). */
+.path5__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: auto 0 0;
+  padding-top: .25rem;
+}
+
+/* A path that starts from a ready-made organization, when none covers the domain: still shown, greyed out. */
+.path5.is-unavailable {
+  opacity: .5;
+  filter: grayscale(1);
+}
+
+.path5.is-unavailable .path5__guide {
+  pointer-events: none;
+}
+
+@media (max-width: 759px) {
+  .paths5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Agentic transformation: the offers of Poesis, one card each (2 December 2026) -------------------------------
+   Drawn as the cards of the site are (Clément Cazaud, 3 December 2026: "we don't use normal cards style??"), those of
+   the paths of the home page: a hairline on the ground of a card, its key over its name, its call at its foot; in
+   Instrument, the crop marks of its panels (src/styles/designs/instrument.css). They had a teal border and a glow. */
+.offer-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The Discovery, the way in before any engagement, across the row (2 December 2026). */
+.offer-card--entry {
+  grid-column: 1 / -1;
+}
+
+.offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--card-radius-lg);
+  background: var(--card-bg);
+}
+
+/* Where the offer stands in the transformation, over its name, as the key of a path is. */
+.offer-card .offer-card__stage {
+  margin: 0;
+  font: 600 .75rem/1.3 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--flow-ink);
+}
+
+.offer-card__name {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.offer-card__name a {
+  color: var(--ink);
+}
+
+.offer-card .offer-card__promise {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.offer-card .offer-card__gives {
+  gap: .35rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.offer-card .offer-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: auto 0 0;
+  padding-top: .25rem;
+}
+
+@media (max-width: 759px) {
+  .offer-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- home: how it grows, two paths, why governed ---------------- */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.path {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  padding: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.path h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.012em;
+}
+
+.path > p {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 859px) {
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.qualities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(2rem, 5vw, 5rem);
+  margin: 0;
+}
+
+.qualities > div {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.qualities dt {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  letter-spacing: -.01em;
+}
+
+.qualities dd {
+  margin: .4rem 0 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 719px) {
+  .qualities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The last section of the home page: the state of the evidence on one side, the one thing to do on the other. */
+.closing__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.closing--home h2 ~ p {
+  max-width: 36rem;
+  color: var(--ink-soft);
+}
+
+.closing__call {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.closing__question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -.012em;
+  color: var(--ink);
+}
+
+.closing__mail {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--muted);
+}
+
+@media (max-width: 859px) {
+  .closing__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- app windows: the use cases, the path guide, the outcomes ---------------- */
+/* The three widgets of the home page are one kind of window, drawn as the use cases' was first: a
+   dark window lifted off the section by its shadow, a bar with three dots and its title, "where"
+   the visitor is (Clément Cazaud, 27 November 2026). */
+.app-window {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #0a0f1b, #070b14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 24px 60px rgba(0, 0, 0, .45);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.app-window__bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.7rem;
+  padding: .55rem .8rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, .02);
+}
+
+.app-window__dots {
+  display: inline-flex;
+  flex: none;
+  gap: .35rem;
+}
+
+.app-window__dots i {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+/* The same window seen from behind (the solution, 30 November 2026; again since 2 December 2026, "to show that we are
+   behind the scene"): its bar mirrored, the dots on the right, the letters of its title reversed; the page keeps them in
+   their order. */
+.app-window--behind > .app-window__bar {
+  transform: scaleX(-1);
+}
+
+.app-window__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  letter-spacing: .02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* ---- outcomes: one class at a time ------------------------------------------ */
+/* The six classes as a bar of tabs; under it, the class chosen: its shift, from without to with
+   Poesis, then its points, one line each (Clément Cazaud, 27 November 2026). Without the script,
+   every class is shown, one under the other. */
+.outcomes {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+}
+
+.outcomes > .app-window__bar {
+  grid-column: 1 / -1;
+}
+
+.outcomes:not(.is-enhanced) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The app's sidebar: a label, then the classes, as an app lists its sections; the one chosen is
+   lit, its icon filled. */
+
+/* The class chosen is marked on the sidebar's edge, as an app marks its current section. */
+
+/* How many points the class holds, as an app counts the items of a section. */
+
+/* The panels share one place: the tallest sets the height, so nothing below moves. */
+
+/* A class: its sub-menu, and the pane beside it. Its name, lit in the sidebar, and the name of the
+   point chosen, lit in the sub-menu, are not shown again: only for screen readers, and without
+   scripts, where every class is shown whole. */
+
+/* The stage: the sub-menu as the first column; beside it, the pane where the synthesis and each
+   point take the same place, the one chosen shown. */
+
+/* Before the window is on screen, its stage waits, so that it plays from its start. */
+
+/* The marks: a cross and a check in a tinted disc, each drawn as its line comes (a wipe that
+   reveals its stroke). The glyph is a mask, so that every mark is an empty element. */
+
+/* The synthesis: without Poesis, then with it, one under the other, as a point is laid out. */
+
+/* The sub-menu, drawn as the sidebar is: the same items (.outcomes__tab), lit and marked on the
+   edge the same way; the synthesis has its icon, and a point its check, in the same tile. */
+
+/* Written as it is generated, as the path guide writes its answer: each card comes, its words
+   one after the other, a cursor at the end, then its mark is drawn; the synthesis written, the
+   points' checks tick one after the other in the sub-menu (src/scripts/outcomes.ts). Still,
+   everything is there at once. */
+
+@keyframes outcome-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes outcome-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+/* Narrow: the tabs become a row of chips that scrolls, and the class chosen shows under it,
+   alone; its shift and its points stack. */
+@media (max-width: 859px) {
+  .outcomes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Limits, said plainly, in the colour of what is not final. */
+.limits {
+  max-width: 44rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--alpha-line);
+}
+
+.limits h3 {
+  margin: 0 0 .75rem;
+  font-size: var(--text-lg);
+  color: var(--alpha);
+}
+
+.limits .fineprint {
+  margin-bottom: 0;
+}
+
+/* ---- flow: organization to governed evolution ------------------------------ */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+
+.flow li {
+  position: relative;
+  padding: 1.6rem 1.25rem 0 0;
+  border-top: 2px solid var(--flow);
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+}
+
+.flow li::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--flow);
+}
+
+.flow strong {
+  display: block;
+  margin-bottom: .35rem;
+  color: #fff;
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 859px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flow li {
+    padding: 0 0 1.5rem 1.5rem;
+    border-top: 0;
+    border-left: 2px solid var(--flow);
+  }
+
+  .flow li::before {
+    top: 0;
+    left: -7px;
+  }
+}
+
+/* ---- method steps ----------------------------------------------------------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  counter-increment: step;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.steps > li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--flow-ink);
+}
+
+.steps h3 {
+  margin: 0 0 .5rem;
+  font-size: var(--text-lg);
+}
+
+.steps p {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+/* In the column of a step-by-step page, five moves sit on two rows. */
+
+@media (max-width: 959px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps > li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: .75rem;
+  }
+
+  .steps > li::before {
+    grid-row: span 3;
+    margin: 0;
+    font-size: 2.1rem;
+  }
+}
+
+/* ---- two columns of supporting facts ---------------------------------------- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.split--flush {
+  margin-top: 0;
+}
+
+.split h3 {
+  margin: 0 0 1rem;
+  font-size: var(--text-lg);
+}
+
+.split p {
+  font-size: var(--text-base);
+}
+
+@media (max-width: 859px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plain-list {
+  display: grid;
+  gap: .7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain-list li {
+  position: relative;
+  padding-left: 1.4rem;
+  color: var(--ink-soft);
+}
+
+.plain-list li::before {
+  content: "";
+  position: absolute;
+  top: .68em;
+  left: 0;
+  width: .7rem;
+  height: 1px;
+  background: var(--flow);
+}
+
+.plain-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- command block -------------------------------------------------------------- */
+.command {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: #060911;
+  overflow: hidden;
+}
+
+.command__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 46px;
+  padding: 0 .5rem 0 1.1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.command pre {
+  margin: 0;
+  padding: 1.1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  color: #d7e3f4;
+  tab-size: 2;
+}
+
+.command code {
+  font-family: inherit;
+}
+
+.command__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: 0 .75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--flow-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.command__copy:hover {
+  background: rgba(255, 255, 255, .06);
+}
+
+/* ---- evidence: case cards ---------------------------------------------------------- */
+.case-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.case-card h3 {
+  margin: .9rem 0 .5rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+/* Fiction is announced before anything else is read, in the colour of what is not established. */
+.fiction-notice {
+  max-width: var(--measure);
+  margin: 0 0 1.25rem;
+  padding: .8rem 1rem;
+  border-left: 3px solid var(--alpha);
+  background: var(--alpha-soft);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--alpha);
+}
+
+.case-card--fiction {
+  border-style: dashed;
+  background: transparent;
+}
+
+.spec {
+  margin: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.spec > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, .32fr) minmax(0, 1fr);
+  gap: .5rem 2rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.spec dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.spec dd .fineprint {
+  margin-top: .9rem;
+}
+
+@media (max-width: 639px) {
+  .spec > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- FAQ ---------------------------------------------------------------------------- */
+.faq {
+  max-width: 50rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 60px;
+  padding-block: .9rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: .6rem;
+  height: .6rem;
+  margin-right: .3rem;
+  border-right: 2px solid var(--flow);
+  border-bottom: 2px solid var(--flow);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--duration) var(--ease);
+}
+
+.faq details[open] summary::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+.faq summary h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.faq__answer {
+  max-width: var(--measure);
+  padding-bottom: 1.5rem;
+}
+
+.faq__answer p {
+  margin: 0 0 .8rem;
+}
+
+.faq__answer p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- closing call ---------------------------------------------------------------------- */
+.closing {
+  position: relative;
+  padding-block: var(--space-band);
+  border-top: 1px solid var(--line);
+  background:
+    radial-gradient(46rem 22rem at 12% 0%, rgba(45, 212, 191, .11), transparent 62%),
+    radial-gradient(40rem 22rem at 96% 100%, rgba(165, 180, 252, .09), transparent 62%),
+    var(--surface);
+}
+
+.closing h2 {
+  max-width: 19em;
+  margin: 0 0 1rem;
+}
+
+/* Only the sentences that introduce the section: the form inside it keeps its own text sizes. */
+.closing h2 ~ p {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+}
+
+/* The closing section that carries the contact form: the reason to write on one side, the form on the other. */
+.closing__grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.next-steps {
+  display: grid;
+  gap: .9rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: next;
+}
+
+.next-steps li {
+  counter-increment: next;
+  position: relative;
+  padding-left: 2.2rem;
+  color: var(--ink-soft);
+}
+
+.next-steps li::before {
+  content: counter(next);
+  position: absolute;
+  top: -.05em;
+  left: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.3;
+  color: var(--flow-ink);
+}
+
+@media (max-width: 959px) {
+  .closing__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- page intro of the inner pages -------------------------------------------------------- */
+.intro {
+  padding-block: clamp(3rem, 2rem + 5vw, 6rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
+}
+
+.intro h1 {
+  max-width: 17em;
+  margin: 0 0 1.4rem;
+}
+
+.intro__lead {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + .45vw, 1.3rem);
+  color: var(--ink-soft);
+}
+
+/* An introduction with the demonstration beside it: the words first, the panel after; side by
+   side on a wide screen, where the panel takes the wider column so that its steps sit in a row. */
+
+.intro__words {
+  min-width: 0;
+}
+
+.intro__lead + .intro__lead {
+  margin-top: 1rem;
+}
+
+/* How far something goes today, said in a sentence under the lead: never a badge. */
+.intro__note {
+  max-width: var(--measure);
+  margin: 1rem 0 0;
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+/* The contact page: the form is the page, so its intro stays short. */
+.intro--tight {
+  padding-block: clamp(2.25rem, 1.6rem + 3vw, 4rem) clamp(.5rem, .25rem + 1vw, 1.25rem);
+}
+
+.intro--with-status .status {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.intro__note {
+  max-width: var(--measure);
+  margin: 1.1rem 0 0;
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+/* ---- roadmaps: a resource of the catalog whose card holds its timeline, one card per row ---------------- */
+.catalog-grid.roadmap-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- contact brief ------------------------------------------------------------------------------ */
+/* The form alone, at a width for writing (Clément Cazaud, 1 December 2026: "remove also all the right column"). */
+.brief {
+  display: grid;
+  grid-template-columns: minmax(0, 42rem);
+}
+
+.brief-form {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.brief-form label {
+  display: block;
+  margin-bottom: .45rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.brief-form .optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* The date proposed for the discovery call, on the form of the Discovery (the night of 2 December 2026): its legend a
+   label, its fields as the others. */
+.brief-slot {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.brief-slot legend {
+  margin-bottom: .45rem;
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.brief-slot__zone {
+  margin: -.5rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.brief-form__ics {
+  margin: 1rem 0 0;
+}
+
+
+.brief-form input[type="text"],
+.brief-form input[type="email"],
+.brief-form input[type="date"],
+.brief-form select,
+.brief-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: .75rem .9rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+.brief-form textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.brief-form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--flow);
+  outline-offset: 1px;
+  border-color: var(--flow);
+}
+
+.brief-form [aria-invalid="true"] {
+  border-color: #fca5a5;
+}
+
+.field-error {
+  margin: .4rem 0 0;
+  font-size: var(--text-md);
+  color: #fca5a5;
+}
+
+.brief-form .actions {
+  margin-top: .25rem;
+}
+
+.brief-form__note {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Wording that is true only when scripts run. */
+.js-only {
+  display: none;
+}
+
+.js .js-only {
+  display: block;
+}
+
+.brief-form__note strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* The field a person never sees or reaches. Kept out of the page, the tab order and the accessibility tree. */
+.brief-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.contact-form > .btn {
+  justify-self: start;
+}
+
+.brief-form__status {
+  min-height: 1.5rem;
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+
+.brief-form__status:empty {
+  display: none;
+}
+
+.brief-form[aria-busy="true"] {
+  opacity: .75;
+}
+
+.brief-form__done {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgba(94, 234, 212, .38);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.brief-form__done:focus {
+  outline: none;
+}
+
+.brief-form__done h3 {
+  margin: 0 0 .5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+}
+
+.brief-form__done p {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+@media (max-width: 559px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- about: what Poesis does ---------------------------------------------------------------------------- */
+/* Three cards under the title, each what Poesis does and where the documentation describes it (Clément Cazaud,
+   1 December 2026: "interesting, attractive and simple"; later the same day, in place of an introduction that said them
+   again); one under the other on a phone. */
+.about-does {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-does li {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.about-does li > svg {
+  color: var(--accent);
+}
+
+.about-does h2 {
+  margin: .3rem 0 0;
+  font-size: var(--text-lg);
+}
+
+.about-does p {
+  flex: 1;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* The links of the page, plain like the founders' (the same day: "why a CTA on Read the thesis…"). */
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+@media (max-width: 859px) {
+  .about-does {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- people ----------------------------------------------------------------------------------------- */
+.people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.person img {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+}
+
+.person h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.person__role {
+  margin: .2rem 0 .8rem;
+  font-size: var(--text-md);
+  color: var(--flow-ink);
+}
+
+/* The one link of a person's card: as easy to reach as a button, behind the mark of the network it leads to. */
+.person p a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+}
+
+.person p {
+  font-size: var(--text-base);
+}
+
+@media (max-width: 859px) {
+  .people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- the switch of solutions ------------------------------------------------------------------------------------
+   Which solution is read, by its acronym, its full name shown under it when it is pointed at or focused (Clément Cazaud,
+   29 November 2026, in the menu of the documentation). The Knowledge Catalog chooses its solution the same way, at the
+   same place, above what scrolls (2 December 2026: "consistent with the left navigation of Docs"): a link per solution
+   in the documentation, a choice of the query in the catalog, with All first. */
+.solution-switch {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+}
+
+.solution-switch ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .02);
+}
+
+.solution-switch :is(a, label) {
+  display: grid;
+  place-items: center;
+  min-height: 2.1rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  /* 12 px, what reads on a phone (2 December 2026, the review before publication). */
+  font: 600 .75rem/1 var(--font-display);
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.solution-switch :is(a, label):hover {
+  background: rgba(255, 255, 255, .06);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.solution-switch :is(a[aria-current], input:checked + label) {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, .4);
+  opacity: 1;
+}
+
+/* In the catalog, a choice: its control is the label; a solution the query would leave empty is dimmed. */
+.solution-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.solution-switch input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.solution-switch label[data-empty] {
+  opacity: .45;
+}
+
+.solution-switch__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.solution-switch :is(a:is(:hover, :focus-visible), label:hover, input:focus-visible + label) .solution-switch__name {
+  z-index: 25;
+  top: calc(100% + .35rem);
+  left: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: .45rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: 500 .8rem/1.3 var(--font-sans);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Where the pointer is a finger, each solution reaches the size of a fingertip. */
+@media (pointer: coarse) {
+  .solution-switch :is(a, label) {
+    min-height: var(--target);
+  }
+}
+
+/* ---- footer -------------------------------------------------------------------------------------------- */
+.site-footer {
+  padding: clamp(3rem, 6vw, 5rem) 0 calc(2rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* The name of Poesis on a line of its own, then its eight columns in two rows of four (since 2 December 2026, with
+   Docs, Knowledge and Insights: on one row, beside the name, their links broke on two lines), each as wide as its
+   longest link (with even shares, "The open source agentic framework" and "Intellectual property" broke on two lines),
+   spread across the width. */
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.footer-brand {
+  grid-column: 1 / -1;
+}
+
+.footer-grid h2 {
+  margin: 0 0 .5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.footer-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.site-footer li a:hover {
+  color: #fff;
+}
+
+/* A page under the one above it, indented: the offers under the page of the transformation (3 December 2026). */
+.site-footer li.is-child {
+  padding-left: .9rem;
+}
+
+/* The slogan and the copyright, white as the name of the logo (Clément Cazaud, 1 December 2026: "make it as white and
+   glown as the logo; same for the copyright"); the skin lights them as it lights the name. */
+.footer-tag {
+  max-width: 30ch;
+  margin: .9rem 0 0;
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+
+/* Every page can be edited on GitHub, as the documentation can: the link to its file; beside it, an issue to report
+   what is wrong or missing, which names the page (Clément Cazaud, 2 December 2026: "light, compact"). In the last line of
+   the footer, on the right of the copyright, at the same place on every page (3 December 2026). Both lead to GitHub, so
+   neither says it on the screen, each with the mark of what it does; a screen reader hears it for both. */
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+}
+
+:is(.docs-edit, .docs-issue) {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 40px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+:is(.docs-edit, .docs-issue):hover { color: var(--accent-ink); }
+
+/* Under the use cases, once the YouTube channel opens: more demos there. */
+.demo-more {
+  margin: 0;
+}
+
+.demo-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.footer-legal {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* Below 1100px four columns would break their links on two lines: two columns, under the name. */
+@media (max-width: 1099px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 419px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- motion preferences ------------------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .faq summary::after {
+    transition: none;
+  }
+}
+
+/* The way back to "Find your path", at the end of a section of the home page: on its left, the main action last, on
+   the right of the other (Clément Cazaud, 29 November 2026; for a few hours the row sat at the right of the section). */
+.path-cta {
+  margin: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem) 0 0;
+}
+
+/* The demonstration on the home page: the head, then the prompt at full width of the column. */
+.intro--demo-band .prompt {
+  max-width: 56rem;
+}
+
+/* ---- light theme ------------------------------------------------------------------------
+   Derived from the dark one at build time (scripts/light-theme.mjs); the rules below finish what
+   the derivation cannot. */
+/* "only light": a browser that darkens light pages on its own (forced dark mode) leaves it as drawn. */
+:root[data-theme="light"] {
+  color-scheme: only light;
+}
+
+/* A verdict's green and red on a light ground (Clément Cazaud, 1 December 2026: "find adapted and coherent colours"):
+   mid-tones of the same hues, not the near-black the derivation gives; a white icon holds on them. */
+:root[data-theme="light"] {
+  --verdict-no: #b84d49;
+  --verdict-ok: #3b874a;
+}
+
+/* The mark is drawn for a dark ground: on a light one it is darkened, its hue kept. */
+:root[data-theme="light"] .brand-mark {
+  filter: brightness(.5) saturate(1.6) contrast(1.2);
+}

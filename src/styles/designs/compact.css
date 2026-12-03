@@ -1,0 +1,153 @@
+/* ============================================================================
+   Poesis — what the compact skins have in common (src/styles/designs/, README
+   "Designs"). Imported by each skin, never alone.
+
+   Clément Cazaud, 29 November 2026: "a bit less airy, as many other sites in
+   tech are; substantial"; "the grid must be discreet". A skin that imports
+   this file puts no light on the ground, draws the grid of the site faintly
+   and evenly (its own --grid-line), and is compact: a band, its head, the
+   header and the type take less room than in Deep Field, the design the rules
+   of the system draw alone (global.css, site.css).
+
+   The rules are scoped to :root[data-design], which only a skin sets.
+   ========================================================================== */
+
+/* ---- no light on the ground, the grid faint and even ---------------------------------------------------------- */
+:root[data-design] body {
+  background-image: none;
+}
+
+:root[data-design] body::before {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root[data-design] .masthead {
+  background: transparent;
+}
+
+:root[data-design] .hero::before {
+  content: none;
+}
+
+:root[data-design] .hero h1 {
+  text-shadow: none;
+}
+
+:root[data-design] .section--ink {
+  background: var(--bg-ink);
+}
+
+:root[data-design] .closing {
+  background: var(--surface);
+}
+
+/* ---- compact --------------------------------------------------------------------------------------------------- */
+/* Less air, as on many sites in tech: a band, its head, the header and the type take about a third less room; the
+   page is a little wider. The hero of the home page keeps its one screen, and the decks their cards. */
+:root[data-design] {
+  --space-band: clamp(2.5rem, 2rem + 2.2vw, 4rem);
+  --header-h: 56px;
+  --maxw: 1240px;
+}
+
+/* The bar of the trail, under the header, is compact too. */
+:root[data-design][data-trail] {
+  --trail-h: calc(2.75rem - 1px);
+}
+
+:root[data-design] body {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:root[data-design] .nav {
+  padding-block: .3rem;
+}
+
+:root[data-design] .brand {
+  font-size: var(--text-xl);
+}
+
+:root[data-design] .nav-links a {
+  padding-inline: .7rem;
+  font-size: var(--text-md);
+}
+
+/* The titles that take the size of the system: written without weight (:where), so that a page that sizes its own
+   title (the hero, the catalog, the documentation, an article) keeps its size. */
+:where(:root[data-design]) h1 {
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+}
+
+:where(:root[data-design]) h2 {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+:root[data-design] .band-head {
+  margin-bottom: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+}
+
+:root[data-design] .band-head h2 {
+  margin-bottom: .6rem;
+}
+
+:root[data-design] .band-head p:not(.eyebrow) {
+  font-size: var(--text-base);
+}
+
+:root[data-design] .hero {
+  padding: 3.25rem 0 2.75rem;
+}
+
+:root[data-design] .section {
+  padding: 3rem 0;
+}
+
+:root[data-design] .intro {
+  padding-block: clamp(2.5rem, 2rem + 2.4vw, 3.75rem) clamp(2rem, 1.6rem + 1.6vw, 3rem);
+}
+
+/* A tight band stays tighter than a band. */
+:root[data-design] .band--tight {
+  padding-block: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+}
+
+:root[data-design] .site-footer {
+  padding-top: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+:root[data-design] .faq summary {
+  min-height: 52px;
+  padding-block: .65rem;
+  font-size: var(--text-base);
+}
+
+/* With a mouse a button is 40 px tall; where the pointer is a finger it keeps the 44 px of the system. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-design] .btn {
+    min-height: 40px;
+    padding: .5rem .95rem;
+  }
+
+  :root[data-design] .btn-lg {
+    min-height: 44px;
+    padding: .62rem 1.15rem;
+  }
+
+  :root[data-design] .site-footer li a {
+    min-height: 2rem;
+  }
+}
+
+/* ---- the decks: the card on the table leaves its place empty in the hand, as in Deep Field -------------------- */
+:root[data-design] .deck__card:is(.is-out, .is-returning) {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}

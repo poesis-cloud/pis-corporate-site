@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { alternatives, type Alternative } from '../../../data/alternatives.ts';
+
+export function getStaticPaths() {
+  return alternatives.map((alt) => ({
+    params: { slug: alt.slug },
+    props: { alt },
+  }));
+}
+
+interface Props {
+  alt: Alternative;
+}
+
+const { alt } = Astro.props;
+---
+<BaseLayout title={alt.h1} description={alt.description} pageType="Comparison">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow"><a href="/knowledge/platform/">Poesis for IT · Comparison</a></p>
+      <h1>{alt.h1}</h1>
+      <p class="lead">{alt.lead}</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/knowledge/platform/"><Icon name="compass" /> Explore Poesis for IT</a>
+        <a class="btn btn-ghost" href="/agentic-transformation/pilot/"><Icon name="message" /> Start a pilot</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Credit where due</p>
+        <h2>What the {alt.category} category does well.</h2>
+        <p class="lead">{alt.strengths}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Where the approaches differ</p>
+        <h2>Description versus definition.</h2>
+        <p class="lead">{alt.differenceIntro}</p>
+      </div>
+      <div class="compare-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col">{alt.themLabel}</th>
+              <th scope="col" class="compare-poesis">Poesis for IT</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alt.rows.map((row) => (
+              <tr>
+                <th scope="row">{row.dimension}</th>
+                <td>{row.them}</td>
+                <td class="compare-poesis">{row.poesis}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Evaluation fit</p>
+        <h2>When to choose which.</h2>
+      </div>
+      <div class="grid grid-2" style="margin-top:1.5rem">
+        <article class="card card--static">
+          <span class="tag">{alt.name}</span>
+          <p>{alt.whenThem}</p>
+        </article>
+        <article class="card card--feature card--static">
+          <span class="tag">Poesis for IT</span>
+          <p>{alt.whenPoesis}</p>
+        </article>
+      </div>
+      {alt.integrationNote && (
+        <article class="card card--feature card--static" style="margin-top:1.1rem">
+          <span class="tag">Integrate, don't replace</span>
+          <p>{alt.integrationNote}</p>
+          <p style="margin-top:.6rem"><a href="/knowledge/?type=quality&amp;q=Interoperability">See what Poesis works with →</a></p>
+        </article>
+      )}
+      <div class="hero-cta" style="margin-top:2rem;justify-content:center">
+        <a class="btn btn-primary" href="/contact/" data-demo-cta={`alt-${alt.slug}`}><Icon name="message" /> Request a demo</a>
+        <a class="btn btn-ghost" href="/knowledge/solutions/oip/"><Icon name="compass" /> Explore OIP</a>
+        <a class="btn btn-ghost" href="/insights/definition-versus-description/"><Icon name="book-open" /> Read: definition versus description</a>
+      </div>
+      <p style="margin-top:2rem;font-size:.8rem;color:var(--muted)">{alt.trademarkNote}</p>
+    </div>
+  </section>
+</BaseLayout>
