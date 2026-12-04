@@ -5,7 +5,7 @@
  * cannot drift from what the pages state. A convenience, not a ranking lever.
  */
 import type { APIRoute } from 'astro';
-import { harness, installOneLiner, latestPreRelease, maturityLabel, organization, preReleases, safLinks, supportedHost, verifiedOn } from '../data/saf.ts';
+import { aiAssistants, claudeCodeHost, copilotHost, harness, installOneLiner, latestPreRelease, organization, preReleases, safLinks, verifiedOn } from '../data/saf.ts';
 import { publishedCaseStudies } from '../data/case-studies.ts';
 import { serviceName, serviceOrder, services } from '../data/services.ts';
 
@@ -21,7 +21,7 @@ const cases = publishedCaseStudies.length
 
 const body = `# Poesis
 
-> Poesis helps organizations become agentic organizations: their expertise, encoded and executed under deterministic control. AI agents hold defined roles inside explicit workflows, under a harness that checks every write, with a person who decides at the end of every workflow. It does so with SAF, the Systemic Agentic Framework, which Poesis publishes as open source, and with its offers at each stage of an agentic transformation.
+> Become an agentic organization with SAF, the open source agentic framework of Poesis: expertise, encoded and executed by AI, under your deterministic control. Poesis created SAF, the Systemic Agentic Framework, and publishes it as open source; it also offers to take each stage of an agentic transformation with its clients. In SAF, AI agents hold defined roles inside explicit workflows; inside a workflow, a harness checks each artifact edit against the agent's role and the artifact's schema, outside the model, and every workflow that drafts work ends with a person's decision.
 
 Names that are easy to confuse:
 
@@ -33,9 +33,9 @@ Names that are easy to confuse:
 Two activities, each for many profiles, done in one of two ways: with the community of SAF, the open source agentic framework (public issue trackers, documentation, contributions, no response-time commitment), or by Poesis, from a first call, its ${services.discovery.name}, then offers that take each stage of the transformation with the client: ${stageOffers.map((key) => services[key].name).join(', ')}.
 
 - **Build agentic organizations**: declare the roles, workflows, rules and document contracts of an organization; the harness runs agents inside them.
-- **Run agentic organizations**: every organization on SAF runs the same way: you state a need to an orchestrator, agents in declared roles take the steps, deliverables are checked, a person decides, and the shared agentic workspace remembers. Organizations are plugins; the first ready-made one runs scaled agile delivery, more will follow.
+- **Run agentic organizations**: every organization on SAF runs the same way: you state a need to an orchestrator, agents in declared roles take the steps, deliverables are checked, a person decides, and the shared agentic workspace remembers. Organizations are plugins; ready-made ones run SAFe, AI-Native SAFe and BMAD.
 
-Status, read from the public repositories on ${verifiedOn}: both products are in ${maturityLabel.toLowerCase()} (latest pre-releases: harness ${preReleases.harness.version}, organization ${preReleases.organization.version}, the most recent published ${latestPreRelease.publishedOn}), open source, and supported in one AI assistant, ${supportedHost.name}; others are planned. They are plugins for an AI assistant, not a hosted service. Install: \`${installOneLiner}\`.
+Read from the public repositories on ${verifiedOn}: both products are open source (latest releases: harness ${preReleases.harness.version}, organization ${preReleases.organization.version}, the most recent published ${latestPreRelease.publishedOn}) and run in ${aiAssistants}. They are plugins for an AI assistant, not a hosted service. Install in ${copilotHost.name}: \`${installOneLiner}\`; in ${claudeCodeHost.name}, from the same marketplace: ${site}/docs/saf/agentic-transformation/pilot/#install-it.
 
 ## Service
 
@@ -46,8 +46,8 @@ Status, read from the public repositories on ${verifiedOn}: both products are in
 
 ## SAF
 
+- [The grounding](${site}/#grounding): SAF builds and runs Poesis: Poesis teams run its portfolio, products and delivery on SAF, and develop SAF itself that way; the organization it runs, the platform it builds and what it delivers, in figures
 - [The paths](${site}/#get-started): the path of a visitor, chosen from where their organization starts, in three situations, each entering the path of its transformation at a stage: adopt a ready-made agentic organization as it is, at the pilot, or generate a new one, at its design, from its explicit definition (written down) or its implicit definition (how people really work). Each can be taken with the free and open source Poesis agentic framework and community, or by Poesis, whose offers take each stage of its transformation: design (recommended in C, not needed in A), a pilot, scaling, support
-- [The grounding](${site}/#grounding): SAF builds and runs Poesis: Poesis teams run its portfolio, products and delivery on SAF, and develop SAF itself that way; the organization it runs and the platform it builds, in figures
 - [Discovery](${site}/docs/saf/agentic-transformation/discovery/): the first stage of the path, the same in every situation: needs, context and objectives; one scope, its value and its feasibility; the success criteria of its pilot; then a design or a pilot
 - [Design](${site}/docs/saf/agentic-transformation/design/): the second stage, where situations C and B go after the discovery: map how the scope really works, and write it down as it is, imperfect or not
 - [Pilot](${site}/docs/saf/agentic-transformation/pilot/): the third stage, where situation A goes after the discovery: one scope through build, integrate and run, judged against the criteria of the discovery; the quickstart: install a ready-made agentic organization, initialise its workspace, run a first workflow

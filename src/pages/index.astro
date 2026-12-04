@@ -103,13 +103,14 @@ import { serviceName, services } from '../data/services.ts';
 import { channels, contactEmail, externalLinkAttributes } from '../data/site.ts';
 import { entryOf, poesisOn, situations } from '../data/situations.ts';
 import { platformSolutions, type DeliveryState, type Feature } from '../data/poesis-platform.ts';
-import { builds, runs } from '../data/grounding.ts';
+import { builds, delivery, runs } from '../data/grounding.ts';
 
 /** The title of the page and its H1: what Poesis offers, with the category a buyer searches for (Clément Cazaud,
  * 26 November 2026); "Become", not "Build": Poesis builds it with its clients (28 November 2026). */
 const heroTitle = 'Become an agentic organization';
-/** What search engines and shared links show (Clément Cazaud, 1 December 2026): the title, then the slogan, by SAF. */
-const description = 'Become an agentic organization: your expertise, encoded and executed under deterministic control by SAF, the open source agentic framework by Poesis.';
+/** What search engines and shared links show (Clément Cazaud, 1 December 2026): the title, then the slogan, by SAF. Since
+ * 4 December 2026, the title with SAF, then the slogan as it stands, "by AI" included (Clément Cazaud: "Yes, this one"). */
+const description = 'Become an agentic organization with SAF, the open source agentic framework of Poesis: expertise, encoded and executed by AI, under your deterministic control.';
 
 /**
  * The solution: the three products of SAF, in the order an artifact goes through them (Clément
@@ -198,14 +199,19 @@ const solutionParts = [
 
 /**
  * The AI assistant (Clément Cazaud, 27 November 2026): GitHub Copilot today, Claude and other AI
- * assistants next. It holds one SAF plugin (29 November 2026), embedding the organization and the harness, and its agent
+ * assistants next; Claude Code joined GitHub Copilot on 4 December 2026. It holds one SAF plugin (29 November 2026), embedding the organization and the harness, and its agent
  * runtime, apart from them. The runtime holds only its own harness, whose hooks fire at each
  * boundary of a session; each reaches ours as one of the twelve commands of its host-agnostic core
  * (saf-agentic-harness/def: harness.sd.puml). The core reads the organization's validated configuration.
- * The agent runtime writes into the context tools of the workspace, outside the assistant, each write
- * checked by our harness at the hook before it is made (30 November 2026, saf#19). The drawing
- * replays one step in that order, the hook lit on the runtime's harness and the command on its way to
- * ours, a write refused once then let through into a tool (src/scripts/solution-flow.ts). The agent runtime is named
+ * The agent runtime reads and writes the context tools of the workspace through its tools, each write
+ * checked by our harness at the hook before it is made (30 November 2026, saf#19). Since 4 December 2026
+ * the workspace is drawn in the plugin, and the agent runtime one row under it, its hooks under the
+ * harness and its tools under the workspace (Clément Cazaud: "move saf agentic workspace in saf plugin;
+ * move agent runtime horizontally below saf plugin; keep it single row; to fill its width, add next to
+ * hooks: tools, interacting with the workspace part; hooks interact with the harness"). The drawing
+ * replays one step in that order, the hook lit in the runtime and the command on its way to our
+ * harness, the tool called beside the hook, a write refused once then let through into a context tool
+ * (src/scripts/solution-flow.ts). The agent runtime is named
  * by what it brings to the drawing, its hooks (Clément Cazaud, 2 December 2026: "add hooks, plural, to the title of the
  * agent runtime; clearer"), on every screen; since 3 December 2026 its hooks are a panel of their own, as the features
  * and the constituents ("detach hooks"), and its title is its name alone.
@@ -269,11 +275,28 @@ const contextTools = [
  * and what it builds, in indicators counted in Poesis's repositories (src/data/grounding.ts). Until 1 December, a diagram
  * of three orchestrators and their controls, the limits of the case and links to its repositories; until 2 December, a
  * note under the indicators, the day they were counted and a link to the case study, both removed with the case study
- * (Clément Cazaud: "remove the part counted in the repositories, read the case study").
+ * (Clément Cazaud: "remove the part counted in the repositories, read the case study"). Since 4 December 2026, a third
+ * box, the pace of the delivery, the work besides the code brought out (Clément Cazaud: "there is more than the
+ * implementation"; "we extrapolate toward the target… act as if we already used SAF"; "and as if we had always used it
+ * for six months"): the lead says since when. That evening, since January 2026, when Poesis started on the pre-versions
+ * of SAF (Clément Cazaud: "since January 2026; there were pre-versions of SAF"), and the box is "SAF delivers Poesis",
+ * as the two others are ("SAF delivers Poesis, not SAF delivers for Poesis"). Later that evening, its stories and its
+ * features, each with what comes with them, then the outcomes of the concerns the work can show, and no longer the
+ * coverage of the code (Clément Cazaud: "indicators must not be about code quality… one indicator per layer"): the box
+ * holds more than a pace, so it is "Its outcomes" ("which outcomes are measurable"; src/data/grounding.ts). Later
+ * that night, the rows of the concerns gave way to one, the quality of the artifacts ("100% qualitative artifacts…
+ * coherently formated, referenced… turn it nice and clean"); under the stories, the work before AI, informally, its
+ * source named and not linked, then with AI assistants, extrapolated, both in the unit of the figure ("add the post-AI
+ * measures, extrapolated to our format of story / day / person"); and the section above the paths, no longer where
+ * they land ("then place the grounding above the paths").
+ * On 5 December 2026, what it delivers first, the value, then what it runs and what it builds, the context of it
+ * (Clément Cazaud: "the 2 first cards are context, the last one is the one giving the value... need to expose it more
+ * than others"); delivered last until then.
  */
 const groundingPanels = [
-  { icon: 'org-agents', title: 'SAF runs Poesis', label: 'Its organization', items: runs },
-  { icon: 'layers', title: 'SAF builds Poesis', label: 'Its platform', items: builds },
+  { icon: 'trending-up', title: 'SAF delivers Poesis', label: 'Its outcomes', items: delivery, role: 'outcomes' },
+  { icon: 'org-agents', title: 'SAF runs Poesis', label: 'Its organization', items: runs, role: 'context' },
+  { icon: 'layers', title: 'SAF builds Poesis', label: 'Its platform', items: builds, role: 'context' },
 ];
 /** YouTube, once it opens: demos beside the use cases, tutorials in what the community gives (27 November 2026). */
 const youtube = channels.find((channel) => channel.key === 'youtube');
@@ -309,7 +332,7 @@ const community: { key: string; title: string; items: CommunityItem[] }[] = [
       { key: 'answers', icon: 'message', title: 'Answers to your questions', text: 'Search the Q&A of GitHub Discussions, or ask there: users and maintainers answer, with no response-time commitment (for one, Support by Poesis). A bug goes to the issues of its repository.', action: 'Open the Q&A', href: discussionsIn('q-a'), track: 'developer_repo_click' },
       { key: 'docs', icon: 'book-open', title: 'Documentation and guides', text: 'The path of an agentic transformation, how an organization is built, integrated and run, and the products of SAF.', action: 'Read the documentation', href: safLinks.docs, track: 'developer_docs_click' },
       ...(youtube ? [{ key: 'tutorials', icon: 'youtube', title: 'Demos and tutorials', text: 'SAF at work, and how to start, on the YouTube channel of Poesis.', action: 'Watch on YouTube', href: youtube.href, track: 'audience_follow_click' }] : []),
-      { key: 'install', icon: 'download', title: 'Ready-made organizations, free', text: `Plugins for your AI assistant: ${aiAssistants}. Install them, fork them and run them, with the community behind you.`, code: installOneLiner, action: 'Install one', href: '/docs/saf/agentic-transformation/pilot/#install-it', track: 'developer_install_click' },
+      { key: 'install', icon: 'download', title: 'Ready-made organizations, free', text: `Plugins for your AI assistant: ${aiAssistants}. Install them, fork them and run them, with the community behind you. In GitHub Copilot, one command installs both:`, code: installOneLiner, action: 'Install one', href: '/docs/saf/agentic-transformation/pilot/#install-it', track: 'developer_install_click' },
       { key: 'call', icon: 'users', title: 'A monthly community call', text: 'A live demo of SAF and your questions, open to everyone; each date is posted in the Announcements of GitHub Discussions.', action: 'See the announcements', href: discussionsIn('announcements'), track: 'developer_repo_click' },
       { key: 'help', icon: 'handshake', title: 'Help to get started', text: 'Setting up your first organization or your first workflow? Say where you are in a new Q&A discussion: the community and the maintainers of SAF help you through it.', action: 'Ask for help', href: newDiscussionIn('q-a'), track: 'developer_repo_click' },
     ],
@@ -352,13 +375,14 @@ const storyBeats = Object.entries({
 /**
  * The sections above "Get started", in the order they are read (Clément Cazaud, 27 and 28 November 2026): each ends
  * with "Get started" and "See" the next one; the last, just above it, with "Get started" alone, as every section
- * under it.
+ * under it. The grounding last since 4 December 2026 (Clément Cazaud: "then place the grounding above the paths").
  */
 const aboveGuide = [
   { id: 'concerns', name: 'the concerns' },
   { id: 'use-case', name: 'the use cases' },
   { id: 'solution', name: 'the solution' },
   { id: 'open-source', name: 'the open source DNA' },
+  { id: 'grounding', name: 'the grounding' },
 ];
 const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => section.id === id) + 1];
 ---
@@ -386,7 +410,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
           roadmap sells (poesis#64, #63, #65): built from proven methods, fitted to the client's models and tools, in the
           assistants the teams use; run within the client's rules, checked, gated by a human, improving itself. Then
           Clément Cazaud's own wording of the first two (the same day), and the third a summary of the outcomes the page
-          details next, class by class, under the title it leads to ("Industrial-grade AI operations. No AI pain points."). Then the first says
+          details next, class by class, under the title it leads to ("Industrial-grade AI operations.", which opens it, word for word; since 5 December 2026 "Industrial-grade AI operations, encoding and executing expertise, under your deterministic control."). Then the first says
           what the framework encodes, your expertise, in the slogan's word, and the third is labelled Outcome, what it is,
           not a third phase (Clément Cazaud, 1 December 2026; Grow until then). Then the third says what your operations
           become, in the words of that title, where it said your AI operations alone (Clément Cazaud, 2 December 2026: "too
@@ -421,9 +445,15 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container">
       <div class="band-head">
         <p class="eyebrow">{eyebrowOf('concerns')}</p>
-        {/* What the concerns come to, and what they no longer are (Clément Cazaud, 1 December 2026), broken between its
-            two sentences where a line does not hold them. */}
-        <h2 id="concerns-title" class="sentences"><span>Industrial-grade AI operations.</span> <span>No AI pain points.</span></h2>
+        {/* What the concerns come to, opening on the outcome of the hero, word for word. Since 5 December 2026, in
+            Clément Cazaud's words, one sentence after the slogan (src/data/slogan.ts), chosen over the value said
+            directly: what the framework does with expertise, and under whose control. Two sentences until then (Clément
+            Cazaud, 1 December 2026: "Industrial-grade AI operations. No AI pain points."), the second, from 4 December
+            2026, "More output, higher quality, less waste, under your control.": what productivity, quality and cost
+            efficiency bring, then the control the five other classes give; "less waste", not "lower costs", as the
+            harness gives each step the best-scoring model of the catalog, the cheaper only between equals. Broken
+            between its phrases, never inside one, where a line does not hold them. */}
+        <h2 id="concerns-title" class="phrases"><span>Industrial-grade AI operations,</span> <span>encoding and executing expertise,</span> <span>under your deterministic control.</span></h2>
       </div>
       {/* A deck of cards (Clément Cazaud, 28 November 2026): eight classes, supervision and regulation back among
           them, each shown by its suit; the one picked lands on the table with all it holds (src/data/outcomes.ts). */}
@@ -436,7 +466,8 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container intro--demo-band">
       <div class="band-head band-head--line">
         <p class="eyebrow">{eyebrowOf('use-case')}</p>
-        <h2 id="use-case-title">See a SAF agentic organization at work.</h2>
+        {/* Clément Cazaud, 4 December 2026, in his words ("See a SAF agentic organization at work." until then). */}
+        <h2 id="use-case-title">See an agentic organization executing your expertise.</h2>
       </div>
       <AgentPrompt id="home-prompt" source="home" />
       {youtube && <p class="demo-more"><a href={youtube.href} {...externalLinkAttributes} data-track="audience_follow_click" data-track-id="home-use-case-youtube"><Icon name="youtube" size={18} /> More demos on YouTube</a></p>}
@@ -452,7 +483,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
         <h2 id="solution-title">See the SAF agentic framework at runtime.</h2>
       </div>
       <div class="components components--runtime" data-solution-flow>
-        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and its agent runtime, with its hooks. The plugin embeds the SAF Agentic Organization, made of its constituents, and the SAF Agentic Harness, made of its features; the constituents of the organization are declared to the harness. As the organization's agents work, the harness of the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. The SAF Agentic Workspace is made of your context tools, the ones you choose to integrate into it, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files under Git, a backlog in Jira, reached through an MCP server. The agent runtime reads these tools and writes into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
+        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime, with its hooks and its tools. The plugin embeds the SAF Agentic Organization, made of its constituents, the SAF Agentic Harness, made of its features, and the SAF Agentic Workspace, made of your context tools; the constituents of the organization are declared to the harness. As the organization's agents work, the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. Your context tools are the ones you choose to integrate into the workspace, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files under Git, a backlog in Jira, reached through an MCP server. The tools of the agent runtime read your context tools and write into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
         {/* The window of the AI assistant of the use cases, seen from behind (Clément Cazaud, 30 November 2026): the
             same frame and the same bar, its dots and its title, mirrored by the styles as one sees a window from its
             back, to show what happens behind the scene (2 December 2026: "as we had done before, the other way round");
@@ -463,43 +494,43 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
             <span class="app-window__title">{assistant.window}</span>
           </div>
           {/* One plugin, the organization's, embedding the organization and the harness (Clément Cazaud, 29 November
-              2026); the managers and the adapter are no longer drawn (30 November 2026). Its frame a hairline, its name
-              inside, as far from its boxes and from the window as every box nested in another is. The constituents of
-              the organization are declared to the harness: a line of close dots, its tip at the harness. */}
+              2026), and since 4 December 2026 the SAF Agentic Workspace, beside the harness ("move saf agentic workspace
+              in saf plugin"; beside the window until then); the managers and the adapter are no longer drawn
+              (30 November 2026). Its frame a hairline, its name inside, as far from its boxes and from the window as
+              every box nested in another is. The constituents of the organization are declared to the harness: a line
+              of close dots, its tip at the harness. */}
           <div class="plugin">
             <span class="plugin__pill">SAF as plugin</span>
             <div class="runtime__org"><SolutionCard {...solutionParts[0]} /></div>
             <div class="runtime__config" aria-hidden="true"><span class="runtime__config-line"></span><span class="runtime__config-label">constituent declarations</span></div>
             <div class="runtime__harness"><SolutionCard {...solutionParts[1]} /></div>
+            {/* The SAF Agentic Workspace, your context tools, which the tools of the agent runtime read and write, the I/O
+                of their artifacts (Clément Cazaud, 2 December 2026: "rather artifact I/O"). As tall as the organization
+                and the harness beside it (30 November 2026: "put the workspace at the height of the two other SAF
+                products"). */}
+            <div class="tools">
+              <SolutionCard icon="database" product="SAF Agentic Workspace" features={[]}>
+                <p class="component__label">Your context tools</p>
+                <ul class="tools__list" aria-label="Your context tools, in the SAF Agentic Workspace">
+                  {contextTools.map((tool) => (
+                    <li class="tools__tool" data-tool={tool.slug}>
+                      <p class="tools__row"><span class="tools__name">{tool.name}</span> <span class="tools__kind">{tool.kind}</span></p>
+                      <ul class="tools__artifacts" data-artifacts aria-label={`Artifacts in ${tool.name}, the newest first`}>
+                        {tool.artifacts.map((artifact) => <li class="tools__artifact">{uriParts(artifact).map((part) => <span>{part}</span>)}</li>)}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </SolutionCard>
+            </div>
           </div>
-          {/* The agent runtime: its frame drawn as the plugin's (Clément Cazaud, 30 November 2026: "agent runtime frame same
-              as plugin"). It holds no box any more (2 December 2026: "no need to show a box for the harness of the
-              assistant and its hooks; labels that change, a hook as the source and a command of the harness as the
-              target"): the hook that fires, where the link that takes it to the SAF harness leaves, whose command is
-              named at the other end. Its harness, its hooks in their pairs, stood in a box of their own from 30 November
-              to 2 December 2026. Since the same day a rail beside the plugin, at its right, written down its length
-              ("beside SAF as plugin, at its level; vertical, the reading turned by 90 degrees"); under the plugin until
-              then. The hook by its name alone, its start fixed (the same day: "no need to add in grey 'before a tool
-              call'; align the hooks at their start"); at rest and without scripts it says nothing, the title naming the
-              hooks. */}
-          {/* The agent runtime, a card as the components of SAF are, its name their title without an icon (Clément
-              Cazaud, 3 December 2026: "frame the agent runtime with a card rather than the hooks; no space between its
-              edges and the hooks; the agent runtime in white, in the style of the SAF components, without an icon"); a
-              frame as the plugin's that morning. Its hooks shown as the features and the constituents are (the same
-              day: "detach hooks"): its band "Hooks", then the hook that fires, its name in the type of the items, lit
-              over the whole of its fixed place ("the background of the hook's name takes all its fixed place"). */}
-          <div class="component runtime__host">
-            {/* Its name, not a title: bold and white, at the size of what it holds (Clément Cazaud, 3 December 2026: "a font
-                size adapted to its content; it should not be a title; just fat and white"); the title of the cards that
-                morning. */}
-            <p class="runtime__name">{assistant.runtime}</p>
-            <p class="component__label">Hooks</p>
-            <p class="runtime__hook" data-hook-label><span class="runtime__hook-name" data-hook-name></span></p>
-          </div>
-          {/* Across the gap, from the agent runtime to the plugin: the commands, the name of the one on its way, and the
-              verdict on a write, drawn as the hero draws a decision (src/components/PeerMirror.astro; Clément Cazaud,
-              30 November 2026): a ring, a cross for a write refused, a tick for a write let through, finely drawn in the
-              tones of the drawing (2 December 2026). */}
+          {/* Up from the agent runtime: its hooks to the SAF harness, as its commands, the name of the one on its way at the
+              right of the link, and the verdict on a write at its left, drawn as the hero draws a decision
+              (src/components/PeerMirror.astro; Clément Cazaud, 30 November 2026): a ring, a cross for a write refused, a
+              tick for a write let through, finely drawn in the tones of the drawing (2 December 2026). Beside it, its
+              tools to the workspace and back, both ways: they read its context tools and write into them, each write
+              checked at the hook first; their artifacts' I/O (Clément Cazaud, 4 December 2026: "add next to hooks:
+              tools, interacting with the workspace part; hooks interact with the harness"). */}
           <div class="runtime__link runtime__link--commands" aria-hidden="true">
             <span class="runtime__line"><i></i></span>
             <span class="runtime__label" data-command>harness commands</span>
@@ -508,30 +539,36 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
               <svg class="is-ok" viewBox="-10 -10 20 20" focusable="false"><circle r="8.5" /><path d="M-3.6.3-1.2 2.7 3.6-2.4" /></svg>
             </span>
           </div>
-        </div>
-        {/* Between the agent runtime and the tools of the workspace, both ways: it reads them, and writes into them, each
-            write checked at the hook first; their artifacts' I/O (Clément Cazaud, 2 December 2026: "rather artifact I/O";
-            "artifact reads / writes" until then). The workspace stands beside the window, as tall as the plugin and the
-            agent runtime (Clément Cazaud, 30 November 2026: "put the workspace at the height of the two other SAF
-            products"; 2 December 2026: "adjust its height to SAF as plugin and the agent runtime"). */}
-        <div class="components__flow components__flow--land" aria-hidden="true">
-          <span class="components__line"><i></i></span>
-          <span class="components__artifact">artifact I/O</span>
-        </div>
-        <div class="tools">
-          <SolutionCard icon="database" product="SAF Agentic Workspace" features={[]}>
-            <p class="component__label">Your context tools</p>
-            <ul class="tools__list" aria-label="Your context tools, in the SAF Agentic Workspace">
-              {contextTools.map((tool) => (
-                <li class="tools__tool" data-tool={tool.slug}>
-                  <p class="tools__row"><span class="tools__name">{tool.name}</span> <span class="tools__kind">{tool.kind}</span></p>
-                  <ul class="tools__artifacts" data-artifacts aria-label={`Artifacts in ${tool.name}, the newest first`}>
-                    {tool.artifacts.map((artifact) => <li class="tools__artifact">{uriParts(artifact).map((part) => <span>{part}</span>)}</li>)}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </SolutionCard>
+          <div class="components__flow components__flow--land" aria-hidden="true">
+            <span class="components__line"><i></i></span>
+            <span class="components__artifact">artifact I/O</span>
+          </div>
+          {/* The agent runtime, a card as the components of SAF are, its name their title without an icon (Clément
+              Cazaud, 3 December 2026: "frame the agent runtime with a card rather than the hooks; no space between its
+              edges and the hooks; the agent runtime in white, in the style of the SAF components, without an icon").
+              Since 4 December 2026 one row under the plugin, as wide as it ("move agent runtime horizontally below saf
+              plugin; keep it single row"): its name, then its hooks under the harness, then its tools under the
+              workspace ("to fill its width, add next to hooks: tools"); a rail beside the plugin, written down its
+              length, from 2 to 4 December 2026, and under the plugin until then. Each part shown as the features and the
+              constituents are (3 December 2026: "detach hooks"): its band, then the one that acts, its name in the type
+              of the items, lit over the whole of its fixed place: the hook that fires, the tool called. Never empty
+              (Clément Cazaud, 4 December 2026: "the tool item is sometimes completely absent"): at first, at rest and
+              without scripts, the first hook of a session and the first tool that reads the workspace, unlit; then the
+              last ones, unlit until the next (src/scripts/solution-flow.ts). Its name is not a title: bold and white, at the size
+              of what it holds (3 December 2026: "a font size adapted to its content; it should not be a title; just fat
+              and white"). Its harness, its hooks in their pairs, stood in a box of their own from 30 November to
+              2 December 2026. */}
+          <div class="component runtime__host">
+            <p class="runtime__name">{assistant.runtime}</p>
+            <div class="runtime__part runtime__part--hooks">
+              <p class="component__label">Hooks</p>
+              <p class="runtime__item" data-hook-label><span class="runtime__item-name" data-hook-name>userPromptSubmitted</span></p>
+            </div>
+            <div class="runtime__part runtime__part--tools">
+              <p class="component__label">Tools</p>
+              <p class="runtime__item" data-tool-label><span class="runtime__item-name" data-tool-name>getJiraIssue</span></p>
+            </div>
+          </div>
         </div>
         {/* The flows, drawn over the boxes by src/scripts/solution-flow.ts as the hero draws its own, and their names. */}
         <svg class="flows" data-flows aria-hidden="true" focusable="false"></svg>
@@ -584,12 +621,49 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     </div>
   </section>
 
+  {/* The grounding (src/pages/index.astro, groundingPanels): SAF builds and runs Poesis. What it delivers, the value,
+      across the width, then the organization it runs and the platform it builds, the context, side by side; each a box
+      of SAF as in the solution, its indicators as rows, the figure first. Above the paths since 4 December 2026 (Clément Cazaud: "then place the grounding above the paths"), the last
+      section the visitor reads before choosing one; where they landed until then. On the raised ground, the paths
+      on the plain one, so that the bands still alternate. */}
+  <section class="band band--raised" id="grounding" aria-labelledby="grounding-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('grounding')}</p>
+        <h2 id="grounding-title">SAF builds and runs Poesis.</h2>
+      </div>
+      <div class="grounding">
+        <p class="grounding__lead">Since January 2026, Poesis teams have run its portfolio, its products and its delivery on SAF, and developed SAF itself that way.</p>
+        <div class="grounding__panels">
+          {groundingPanels.map((panel) => (
+            <SolutionCard class={`grounding__${panel.role}`} icon={panel.icon} product={panel.title} features={[]}>
+              <p class="component__label">{panel.label}</p>
+              <ul class="grounding__figures">
+                {panel.items.map((item) => (
+                  <li class="grounding__figure">
+                    {/* An average is marked ⌀, its word for screen readers and on hover (src/data/grounding.ts). */}
+                    <span class="grounding__value">{item.average && <span class="grounding__average" title="Average"><span aria-hidden="true">⌀</span><span class="sr-only">Average: </span></span>}<span class="grounding__number">{item.value.toLocaleString('en-US')}</span>{item.unit && <span class="grounding__unit">{item.unit}</span>}</span>
+                    {/* Under what it covers, the work before AI and with AI assistants, informally, in its unit and its
+                        colour; how each is worked out and its sources, named and not linked, in a tooltip, on hover
+                        or on focus, the mark of more beside it, kept with the last word (src/data/grounding.ts). */}
+                    <div class="grounding__what"><span class="grounding__name">{item.name}</span> <span class="grounding__detail">{item.detail}</span>{item.list && <ul class="grounding__list">{item.list.map((entry) => <li>{entry}</li>)}</ul>}{item.compared?.map((other, index) => <span class="grounding__compared" tabindex="0" aria-describedby={`grounding-tip-${item.name.replaceAll(' ', '-')}-${index}`}><span class="grounding__compared-label">{other.label}:</span> {other.value.replace(/\s\S+$/, ' ')}<span class="grounding__compared-end">{other.value.split(' ').at(-1)}<Icon name="info" size={13} /></span><span class="grounding__tip" role="tooltip" id={`grounding-tip-${item.name.replaceAll(' ', '-')}-${index}`}>{other.note}</span></span>)}</div>
+                  </li>
+                ))}
+              </ul>
+            </SolutionCard>
+          ))}
+        </div>
+      </div>
+      <PathCta source="grounding" direction="down" next={nextOf('grounding')} />
+    </div>
+  </section>
+
   {/* "The paths" (named so on 30 November 2026; "Get started" until then, which the buttons leading here still say),
       the former "Find your path" and the CRO's closing in one (Clément Cazaud, 28 November 2026): the visitor's
       domain, then the three situations, a simple card each; the visitor selects their path from their starting point,
       each situation entering the one path at its stage (the night of 2 December 2026, when the section was "The
       situations" for an hour, its title and eyebrow then put back). Links published as /#find-your-path land here too. */}
-  <section class="band band--raised" id="get-started" aria-labelledby="get-started-title">
+  <section class="band" id="get-started" aria-labelledby="get-started-title">
     <span id="find-your-path" aria-hidden="true"></span>
     <div class="container">
       <div class="band-head">
@@ -642,7 +716,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
             <option value="" selected disabled>Choose your domain</option>
             <DomainOptions preselect={false} />
           </select>
-          <p class="tree__none" data-tree-none hidden>No ready-made organization covers your domain yet: generate your own, situation B or C.</p>
+          <p class="tree__none" data-tree-none hidden>No ready-made organization covers your domain: generate your own, situation B or C.</p>
         </div>
         <ol class="paths5">
           {situations.map((situation) => (
@@ -660,7 +734,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
               <p class="path5__who">With the community, free</p>
               <p class="path5__poesis">By Poesis: {poesisOn(situation)}</p>
               <p class="path5__time" data-build-time><Icon name="clock" size={16} /> {situation.time}</p>
-              {situation.readyMade && <p class="path5__none" data-path-none hidden data-none-text="No ready-made organization covers your domain yet." data-unset-text="Choose your domain: situation A starts from a ready-made organization that covers it.">No ready-made organization covers your domain yet.</p>}
+              {situation.readyMade && <p class="path5__none" data-path-none hidden data-none-text="No ready-made organization covers your domain." data-unset-text="Choose your domain: situation A starts from a ready-made organization that covers it.">No ready-made organization covers your domain.</p>}
               {/* One button (Clément Cazaud, the night of 2 December 2026): the guide, in the documentation, the page of
                   the stage the situation enters the path at; each stage page leads to the offer of Poesis at its stage.
                   "Take it with Poesis", to the page of the offers, was its second button that day. */}
@@ -676,38 +750,8 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     </div>
   </section>
 
-  {/* The grounding (src/pages/index.astro, groundingPanels): SAF builds and runs Poesis. The organization it runs and
-      the platform it builds, each a box of SAF as in the solution, its indicators as rows, the figure first. */}
-  <section class="band" id="grounding" aria-labelledby="grounding-title">
-    <div class="container">
-      <div class="band-head">
-        <p class="eyebrow">{eyebrowOf('grounding')}</p>
-        <h2 id="grounding-title">SAF builds and runs Poesis.</h2>
-      </div>
-      <div class="grounding">
-        <p class="grounding__lead">Poesis teams run its portfolio, its products and its delivery on SAF, and develop SAF itself that way.</p>
-        <div class="grounding__panels">
-          {groundingPanels.map((panel) => (
-            <SolutionCard icon={panel.icon} product={panel.title} features={[]}>
-              <p class="component__label">{panel.label}</p>
-              <ul class="grounding__figures">
-                {panel.items.map((item) => (
-                  <li class="grounding__figure">
-                    <span class="grounding__value">{item.value}</span>
-                    <span class="grounding__what"><span class="grounding__name">{item.name}</span> <span class="grounding__detail">{item.detail}</span></span>
-                  </li>
-                ))}
-              </ul>
-            </SolutionCard>
-          ))}
-        </div>
-      </div>
-      <PathCta source="grounding" />
-    </div>
-  </section>
-
-  {/* The questions, the last section of the page (Clément Cazaud, 28 November 2026), under the grounding since
-      1 December 2026: on the raised ground, so that the bands still alternate. */}
+  {/* The questions, the last section of the page (Clément Cazaud, 28 November 2026), under the paths since 4 December
+      2026 (under the grounding from 1 December 2026): on the raised ground, so that the bands still alternate. */}
   <section class="band band--raised" id="questions" aria-labelledby="questions-title">
     <div class="container">
       <div class="band-head">

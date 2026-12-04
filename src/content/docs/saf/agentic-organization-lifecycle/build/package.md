@@ -7,8 +7,6 @@ nav_order: 4
 
 `saf build package` makes one plugin for each AI assistant your organization targets, carrying everything else of SAF: your users install nothing else.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf build package [options]
 ```

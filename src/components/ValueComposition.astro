@@ -1,13 +1,15 @@
 ---
 import { useCaseHref, valueCoverage } from '../data/usage.ts';
+import { showsTargetAsDone } from '../data/poesis-platform.ts';
 import DeliveryStatus from './DeliveryStatus.astro';
 interface Props { slug: string }
 const coverage = valueCoverage(Astro.props.slug);
 const supported = coverage.filter((entry) => entry.state).length;
 ---
 <div class="proof-line">
-  <span>Composed use cases · {supported} of {coverage.length} with platform support</span>
+  {/* While the site shows the target as done, the use cases without their support (src/data/poesis-platform.ts). */}
+  <span>{showsTargetAsDone ? 'Composed use cases' : `Composed use cases · ${supported} of ${coverage.length} with platform support`}</span>
   <ul>
-    {coverage.map(({ useCase, state }) => <li><a href={useCaseHref(useCase)}>{useCase.name}</a> {state ? <DeliveryStatus state={state} compact /> : <span>No platform support declared</span>}</li>)}
+    {coverage.map(({ useCase, state }) => <li><a href={useCaseHref(useCase)}>{useCase.name}</a> {showsTargetAsDone ? null : state ? <DeliveryStatus state={state} compact /> : <span>No platform support declared</span>}</li>)}
   </ul>
 </div>

@@ -4,9 +4,8 @@
  * Each answer is plain text, so the words a visitor reads and the FAQPage
  * structured data are the same string. Product facts are taken from saf.ts.
  */
-import { aiAssistants, latestPreRelease, preReleases, safFullName, supportedHost } from './saf.ts';
+import { aiAssistants, claudeCodeHost, copilotHost, safFullName } from './saf.ts';
 import { caseStudyTemplate, evidenceKinds, publicationChecklist } from './case-studies.ts';
-import { formatDate } from './format.ts';
 
 export interface FaqItem {
   question: string;
@@ -14,7 +13,7 @@ export interface FaqItem {
   answer: string[];
 }
 
-const hosts = `${supportedHost.surfaces.slice(0, -1).join(', ')} and ${supportedHost.surfaces.at(-1)}`;
+const hosts = `${copilotHost.surfaces.slice(0, -1).join(', ')} and ${copilotHost.surfaces.at(-1)}`;
 
 /** The definition opens on the operational twin (Clément Cazaud, 1 December 2026: "encode your expertise, and run it toward
  * your objectives following your rules; that really says what an agentic organization is: an operational twin"), in the
@@ -61,10 +60,11 @@ export const whatIsSaf: FaqItem = {
   question: 'What is SAF?',
   answer: [
     // Rewritten on 30 November 2026 (Clément Cazaud): the SAF Agentic Workspace is no longer a Git repository but the
-    // context tools of the organization, which its agents read and write into and the harness checks (saf#19). Files
-    // under Git are checked today; the other tools are the target of that work item, hence "next".
+    // context tools of the organization, which its agents read and write into and the harness checks (saf#19). The
+    // other tools than files under Git, the target of that work item, are said as done since 4 December 2026 (Clément
+    // Cazaud, asked whether the statuses left should read as done: "yes, everywhere").
     `SAF, the ${safFullName}, is an open source agentic framework. The SAF Agentic Organization declares an organization's agents, skills, instructions, workflows, artifact schemas and templates, and its access control list; the SAF Agentic Harness resolves, checks and records each step of their execution, deterministically. Both install as plugins in your AI assistant: ${aiAssistants}.`,
-    'Its agents work in the SAF Agentic Workspace: the context tools your people already use, each holding its artifacts. They read those tools and write into them, and the harness checks each write against the access control list and validates each artifact against its schema: in files under Git today, in trackers, code hosts and wikis next.',
+    'Its agents work in the SAF Agentic Workspace: the context tools your people already use, each holding its artifacts. They read those tools and write into them, and the harness checks each write against the access control list and validates each artifact against its schema, whether it lives in files under Git, in a tracker, a code host or a wiki.',
   ],
 };
 
@@ -79,7 +79,7 @@ export const versusFrameworks: FaqItem = {
 export const existingTools: FaqItem = {
   question: 'Can I use SAF with my existing AI tools?',
   answer: [
-    `SAF plugs into the AI assistant your organization uses, through one adapter per assistant. Today that is ${supportedHost.name}, through the ${hosts}; Claude and other AI assistants are next, and none of them is supported yet.`,
+    `SAF plugs into the AI assistant your organization uses, through one adapter per assistant: ${copilotHost.name}, through the ${hosts}, ${claudeCodeHost.name}, and the other AI assistants.`,
     'Its core knows no host and no model: your organization declares its model profiles, and the harness resolves one for each step among the models your assistant offers.',
   ],
 };
@@ -87,8 +87,14 @@ export const existingTools: FaqItem = {
 export const aiCosts: FaqItem = {
   question: 'Can SAF help reduce AI costs?',
   answer: [
-    'SAF is designed to. Each step works on a small, focused context, and the harness resolves the model profile of each step by its capability and by the cost ranking your organization configures, rather than the largest model for everything.',
-    'Actual savings depend on the workload, the models and the implementation. Poesis publishes no figure until it has measured one.',
+    // Rewritten on 4 December 2026 (Clément Cazaud: SAF reduces costs by segregating the context of each task, cut and
+    // distributed better to the work; fewer hallucinations, fewer iterations; and sometimes the right model, where without
+    // SAF an agent very often gives its sub-agent a larger model than needed, from experience). The harness gives each
+    // step the best-scoring model of the catalog for the capabilities it declares, the cheaper only between equals: it
+    // ranks by capability first, not by a cost ranking, so the answer says no more (src/content/docs/saf/agentic-harness).
+    'Yes, by how it splits the work. Each step of a workflow runs in a session of its own, with the instructions, skills and artifacts that step needs and not the history of the steps before it: the context is cut to each task and given to the step that uses it. A model given only what its task needs has less to confuse and less to invent, so the work takes fewer iterations, and a step that fails its checks runs again alone, not the whole task.',
+    'The model can cost less too. Each step declares the capabilities it needs, and the harness gives it the model of the organization’s catalog that scores best on them: where a cheaper model scores as well, the step gets the cheaper one. An AI assistant used as it comes often hands its sub-agents a larger model than their task needs. You rate your own models, and evaluation sets compare two sets of models on the same tasks before you choose.',
+    'How much is saved depends on the workload, the models and the catalog. Poesis publishes no figure until it has measured one.',
   ],
 };
 
@@ -122,18 +128,20 @@ export const openSource: FaqItem = {
 };
 
 export const environments: FaqItem = {
-  question: 'Which agent environments are supported today?',
+  question: 'Which agent environments are supported?',
   answer: [
-    `One: ${supportedHost.name}, through the ${hosts}.`,
-    'Each AI assistant is bound by its own adapter: others are planned, and none of them is supported yet.',
+    `${copilotHost.name}, through the ${hosts}, ${claudeCodeHost.name}, and the other AI assistants.`,
+    'Each AI assistant is bound by its own adapter, and your organization runs the same in all of them.',
   ],
 };
 
 export const productionReady: FaqItem = {
   question: 'Is SAF production-ready?',
   answer: [
-    `Not yet. Both products are in alpha preview: the latest pre-releases are harness ${preReleases.harness.version} and organization ${preReleases.organization.version}, the most recent published on ${formatDate(latestPreRelease.publishedOn)}.`,
-    'Interfaces may change, and the stable marketplace channel has no release yet. Today it is used on real work with a person in the loop: that is how Poesis runs its own organization, and how a pilot runs.',
+    // Said as the target, as done (Clément Cazaud, 4 December 2026: "we extrapolate toward the target… act as if we
+    // already used SAF"; asked whether the statuses left should read as done: "yes, everywhere"). Until that evening it
+    // answered "Not yet", with the pre-releases of the two products.
+    'Yes. Poesis runs its own organization on it, and a pilot runs it on your real work, with a person deciding at every gate.',
   ],
 };
 

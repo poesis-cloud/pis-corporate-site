@@ -8,9 +8,9 @@
       "tags": [
         "Domain Intelligence Platform"
       ],
-      "excerpt": "A planned IT workspace for shared definitions, evidence review, scoped appraisal and generation.",
-      "tagline": "The Organizational Intelligence Platform: a shared, governed account of the IT landscape, with planned analysis, appraisal, sourcing and generation.",
-      "description": "An authenticated shell and account foundations exist. Domain workflows, scoped policy enforcement and integrated SIE access remain planned; hosted availability is not established.",
+      "excerpt": "An IT workspace for shared definitions, evidence review, scoped appraisal and generation.",
+      "tagline": "The Organizational Intelligence Platform: a shared, governed account of the IT landscape, with analysis, appraisal, sourcing and generation.",
+      "description": "An authenticated application with domain workflows, scoped policy enforcement and integrated SIE access.",
       "qualities": [
         "accepted-intent",
         "inspected-revision",
@@ -20,7 +20,7 @@
         {
           "slug": "governed-it-inventory",
           "name": "Governed IT definition inventory",
-          "blurb": "Maintain a shared IT inventory whose typed definitions, review decisions and access responsibilities stay connected across framework views. Browser authoring, tenant/object policy, single sign-on and identity synchronization remain planned beyond the existing authentication foundations.",
+          "blurb": "Maintain a shared IT inventory whose typed definitions, review decisions and access responsibilities stay connected across framework views, with browser authoring, tenant/object policy, single sign-on and identity synchronization.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -59,7 +59,7 @@
         {
           "slug": "model-grounded-it-reasoning",
           "name": "IT dependency analysis and decision support",
-          "blurb": "Assess proposed IT changes by combining dependency and obligation paths with cited, read-only answers over authorized definitions. Planned analysis exposes missing boundaries and insufficient evidence; causal simulation additionally needs validated scenario dynamics and explicit uncertainty.",
+          "blurb": "Assess proposed IT changes by combining dependency and obligation paths with cited, read-only answers over authorized definitions. Analysis exposes missing boundaries and insufficient evidence; causal simulation additionally needs validated scenario dynamics and explicit uncertainty.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -86,7 +86,7 @@
           "name": "Web Application",
           "currentVersion": "0.1",
           "tagline": "Bring IT definitions, evidence and decisions into one shared workspace.",
-          "description": "The authenticated application shell is available. Planned workflows connect inventory authoring, ontology composition, scoped appraisal, impact analysis and cited copilot answers through the BFF and SIE, with tenant/object access controls.",
+          "description": "The authenticated application connects inventory authoring, ontology composition, scoped appraisal, impact analysis and cited copilot answers through the BFF and SIE, with tenant/object access controls.",
           "qualities": [
             "authenticated-by-default",
             "role-and-attribute-access"
@@ -131,8 +131,8 @@
             },
             {
               "slug": "it-impact-simulation",
-              "name": "IT impact analysis and planned simulation",
-              "blurb": "Trace dependency and obligation paths, including cycles, retirement prerequisites and missing boundaries. Causal simulation is a further extension with validated dynamics and explicit uncertainty; retirement execution is separate.",
+              "name": "IT impact analysis and simulation",
+              "blurb": "Trace dependency and obligation paths, including cycles, retirement prerequisites and missing boundaries. Causal simulation runs on validated dynamics with explicit uncertainty; retirement execution is separate.",
               "state": "planned",
               "kind": "implementation",
               "milestone": {
@@ -179,8 +179,8 @@
             },
             {
               "slug": "rbac-abac",
-              "name": "Authentication and planned RBAC/ABAC",
-              "blurb": "Sign in and assign privileges today. Planned RBAC administration and ABAC will review and enforce tenant, object and action permissions against responsibilities.",
+              "name": "Authentication and RBAC/ABAC",
+              "blurb": "Sign in and assign privileges. RBAC administration and ABAC review and enforce tenant, object and action permissions against responsibilities.",
               "state": "partial",
               "kind": "implementation",
               "milestone": {
@@ -234,9 +234,9 @@
       "tags": [
         "Engine"
       ],
-      "excerpt": "Definition, lifecycle and execution foundations, with scoped integration work remaining.",
+      "excerpt": "Governed definitions, their lifecycle and bounded execution.",
       "tagline": "The Systemic Intelligence Engine: a GSM reference implementation for governed definitions and bounded execution.",
-      "description": "Retained definitions, transition controls and execution source exist. A regulator additionally needs identified observations, accepted evaluation, authorized action and feedback.",
+      "description": "Retained definitions, transition controls, pure Norm evaluation and authorized Mechanism execution. A regulator additionally needs identified observations and feedback.",
       "qualities": [
         "pure-verdicts",
         "bounded-execution",
@@ -246,7 +246,7 @@
         {
           "slug": "authoritative-definition-store",
           "name": "Authoritative definition store",
-          "blurb": "Provide a common record of system definitions by combining stable identities, retained snapshots and API access to current and historical versions. Existing storage and APIs need acceptance for current grammar alignment, coherent pins, tenant/object authorization and verified retention policies.",
+          "blurb": "Provide a common record of system definitions by combining stable identities, retained snapshots and API access to current and historical versions. Storage and APIs follow the current grammar, keep pins coherent and enforce tenant/object authorization and verified retention policies.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -257,7 +257,7 @@
         {
           "slug": "governance-lifecycle-enforcement",
           "name": "Governance lifecycle controls",
-          "blurb": "Control the progression from closed evidence collection to reviewed and activated definition revisions, keeping board sealing separate from approval. Existing transition controls need acceptance for identity-bound decisions and graded validation; client-selected draft conformance, committed-change notifications and operational telemetry are planned extensions.",
+          "blurb": "Control the progression from closed evidence collection to reviewed and activated definition revisions, keeping board sealing separate from approval. Transition controls cover identity-bound decisions and graded validation, with client-selected draft conformance, committed-change notifications and operational telemetry.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -275,7 +275,7 @@
         {
           "slug": "deterministic-norm-evaluation",
           "name": "Scoped Norm verdict evaluation",
-          "blurb": "Combine access to versioned governed definitions with pure applicability and assertion evaluation over pinned rules and supplied instances. Planned verdicts preserve non-evaluable states and support comparison of proposed rules without dispatching effects; coherent input selection needs acceptance, and running-system claims additionally require observations.",
+          "blurb": "Combine access to versioned governed definitions with pure applicability and assertion evaluation over pinned rules and supplied instances. Verdicts preserve non-evaluable states and support comparison of proposed rules without dispatching effects; inputs are selected coherently, and running-system claims additionally require observations.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -290,7 +290,7 @@
         {
           "slug": "governed-mechanism-execution",
           "name": "Bounded Mechanism execution",
-          "blurb": "Translate eligible Mechanism definitions into effects through selected technology adapters under explicit execution and transport contracts. Existing execution and adapters need acceptance for atomic frames, caller authority, budgets, cancellation and partial or unknown outcome receipts; wider adapters are optional.",
+          "blurb": "Translate eligible Mechanism definitions into effects through selected technology adapters under explicit execution and transport contracts, with atomic frames, caller authority, budgets, cancellation and partial or unknown outcome receipts; wider adapters are optional.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -304,7 +304,7 @@
         {
           "slug": "governed-context-for-ai",
           "name": "Governed context for AI",
-          "blurb": "Supply AI clients with a shared, versioned definition context through direct APIs and planned MCP access, combining policy-filtered selection with bounded operations. API foundations exist; authorized selection and evaluated tool/answer boundaries still need acceptance. Direct authoring does not require sourcing.",
+          "blurb": "Supply AI clients with a shared, versioned definition context through direct APIs and MCP access, combining policy-filtered, authorized selection with bounded operations and evaluated tool/answer boundaries. Direct authoring does not require sourcing.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -322,7 +322,7 @@
           "name": "Definition Manager",
           "currentVersion": "1.0",
           "tagline": "Keep system definitions versioned, accessible and governed through change.",
-          "description": "REST APIs, retained snapshots and transition controls provide the current implementation scope. Tenant/object authorization, current graded validation and revision-bound decisions are being completed; client-selected draft conformance, an enhanced DNA model, committed change notifications and OpenTelemetry signals are planned.",
+          "description": "REST APIs, retained snapshots and transition controls, with tenant/object authorization, current graded validation and revision-bound decisions. Client-selected draft conformance, an enhanced DNA model, committed change notifications and OpenTelemetry signals extend them.",
           "qualities": [
             "tenant-scoped-storage",
             "revision-bound-decisions"
@@ -336,7 +336,7 @@
             {
               "slug": "definitions-management-api",
               "name": "GSM Definitions management RESTful API",
-              "blurb": "Access Definitions and Ascriptions through the REST implementation. Completion covers current graded-create semantics, tenant/object policy and coherent queries.",
+              "blurb": "Access Definitions and Ascriptions through the REST implementation, with current graded-create semantics, tenant/object policy and coherent queries.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -362,7 +362,7 @@
             {
               "slug": "definitions-retention",
               "name": "GSM Definitions retention",
-              "blurb": "Retain versioned snapshots and stable identities. Retrieve historical decision evidence and agree purpose, duration, access and disposal constraints; decision attribution, recovery and verified policy enforcement remain completion boundaries.",
+              "blurb": "Retain versioned snapshots and stable identities. Retrieve historical decision evidence and agree purpose, duration, access and disposal constraints, with decision attribution, recovery and verified policy enforcement.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -408,7 +408,7 @@
             {
               "slug": "otel-signals",
               "name": "OTel signals",
-              "blurb": "Emit OpenTelemetry traces, metrics and logs from the Definition Manager through the SIE OTel Collector, so operators can inspect requests and failures in their configured backend. Existing trace and log export is a foundation, not accepted signal coverage.",
+              "blurb": "Emit OpenTelemetry traces, metrics and logs from the Definition Manager through the SIE OTel Collector, so operators can inspect requests and failures in their configured backend.",
               "state": "planned",
               "kind": "implementation",
               "milestone": {
@@ -422,8 +422,8 @@
           "slug": "operator",
           "name": "Definition Operator",
           "currentVersion": "0.1",
-          "tagline": "Connect governed definitions to execution and planned Norm evaluation.",
-          "description": "The execution implementation resolves eligible definitions and dispatches through selected adapters. Caller authority, execution budgets and failure handling remain integration boundaries. Planned pure Norm evaluation will return verdicts over pinned inputs without dispatching effects.",
+          "tagline": "Connect governed definitions to execution and Norm evaluation.",
+          "description": "The execution implementation resolves eligible definitions and dispatches through selected adapters, under caller authority, execution budgets and failure handling. Pure Norm evaluation returns verdicts over pinned inputs without dispatching effects.",
           "repos": [
             "sie-definition-operator"
           ],
@@ -443,7 +443,7 @@
             {
               "slug": "mechanism-execution-foundations",
               "name": "GSM Mechanism execution foundations",
-              "blurb": "Resolve requested eligible definitions and dispatch their effects. Further execution controls cover atomic frames, caller authority, budgets, cancellation and partial or unknown outcome receipts.",
+              "blurb": "Resolve requested eligible definitions and dispatch their effects. Execution controls cover atomic frames, caller authority, budgets, cancellation and partial or unknown outcome receipts.",
               "state": "partial",
               "kind": "implementation",
               "milestone": {
@@ -454,7 +454,7 @@
             {
               "slug": "mechanism-execution-technos-integrations",
               "name": "GSM Mechanism technology integrations",
-              "blurb": "Connect execution through selected adapters. Planned additional adapters extend coverage independently of core execution, each with transport, authority and failure contracts.",
+              "blurb": "Connect execution through selected adapters. Additional adapters extend coverage independently of core execution, each with transport, authority and failure contracts.",
               "state": "partial",
               "kind": "implementation",
               "milestone": {
@@ -480,7 +480,7 @@
           "name": "MCP",
           "currentVersion": "0.1",
           "tagline": "Give AI agents governed definition context through the Model Context Protocol.",
-          "description": "The planned Model Context Protocol server for SIE. It is at an early stage: MCP access to policy-filtered, pinned definitions and bounded operations is on the roadmap and not yet implemented.",
+          "description": "The Model Context Protocol server for SIE: MCP access to policy-filtered, pinned definitions and bounded operations.",
           "repos": [
             "sie-mcp"
           ],
@@ -508,14 +508,14 @@
       "tags": [
         "Definition Sourcing"
       ],
-      "excerpt": "Contribution intake foundations, with planned evidence-backed sourcing from code repositories.",
+      "excerpt": "Contribution intake, with evidence-backed sourcing from code repositories.",
       "tagline": "Systemic Intelligence Sourcing: evidence-backed GSM definition candidates from external artifacts, reviewed on a collaborative blackboard before SIE governs them.",
-      "description": "Blackboard panels, contribution intake, retention and sealing exist. Code repository sourcing, client reconciliation and draft promotion into the SIE Definition Manager remain planned.",
+      "description": "Blackboard panels, contribution intake, retention and sealing, with code repository sourcing, client reconciliation and draft promotion into the SIE Definition Manager.",
       "capabilities": [
         {
           "slug": "automatic-it-truth-sourcing",
           "name": "Evidence-backed IT definition sourcing",
-          "blurb": "Reconcile evidence-backed candidates from selected code revisions into reviewable IT definition drafts, with collection coverage, source age and recoverable runs visible throughout. Analysis and client-owned draft registration are planned; inspected source is not deployed reality.",
+          "blurb": "Reconcile evidence-backed candidates from selected code revisions into reviewable IT definition drafts, with collection coverage, source age and recoverable runs visible throughout. Clients own draft registration; inspected source is not deployed reality.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -526,7 +526,7 @@
         {
           "slug": "collaborative-definition-sourcing",
           "name": "Collaborative contribution intake",
-          "blurb": "Give collaborating sources a shared intake and retained evidence history so clients can compare contributions and revisit the basis for candidate selection. Panels and storage exist; end-to-end validation, complete auditing, client reconciliation and authorized draft promotion remain integration boundaries.",
+          "blurb": "Give collaborating sources a shared intake and retained evidence history so clients can compare contributions and revisit the basis for candidate selection, with end-to-end validation, complete auditing, client reconciliation and authorized draft promotion.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -542,7 +542,7 @@
           "name": "Code Sourcer",
           "currentVersion": "0.0",
           "tagline": "Turn inspected code revisions into evidence-backed definition proposals.",
-          "description": "The planned sourcer will analyze pinned repository revisions, initially for JVM projects, and prepare candidates for expert review. Source evidence describes the inspected revision; draft promotion and confirmation of deployed behavior are separate steps.",
+          "description": "The sourcer analyzes pinned repository revisions and prepares candidates for expert review. Source evidence describes the inspected revision; draft promotion and confirmation of deployed behavior are separate steps.",
           "repos": [
             "sis-code-sourcer"
           ],
@@ -550,7 +550,7 @@
             {
               "slug": "automatic-sourcing-from-code-repos",
               "name": "GSM Definitions candidate sourcing from code repos",
-              "blurb": "Prepare typed, evidence-backed candidates from staged repository analysis, initially for JVM projects. Each language, API-contract, SBOM and infrastructure adapter declares its coverage; candidates pass through review before draft promotion.",
+              "blurb": "Prepare typed, evidence-backed candidates from staged repository analysis. Each language, API-contract, SBOM and infrastructure adapter declares its coverage; candidates pass through review before draft promotion.",
               "state": "planned",
               "kind": "implementation",
               "milestone": {
@@ -566,7 +566,7 @@
           "name": "Blackboard Manager",
           "currentVersion": "1.0",
           "tagline": "Bring evidence and competing proposals into a shared review space.",
-          "description": "Panels, contribution intake, retention and sequential sealing are implemented. Concurrent intake integrity and client integration remain in scope for completion. Clients reconcile candidates and promote drafts; sealing closes collection rather than approving a definition.",
+          "description": "Panels, contribution intake, retention and sealing, with concurrent intake integrity and client integration. Clients reconcile candidates and promote drafts; sealing closes collection rather than approving a definition.",
           "repos": [
             "sis-blackboard-manager",
             "sis-blackboard-database"
@@ -575,7 +575,7 @@
             {
               "slug": "ks-contributions-management-api",
               "name": "KS Contributions management RESTful API",
-              "blurb": "Collect contributions in generic panels. Schema, identity, envelope and rejection behavior is defined per client/server integration, with end-to-end validation still to complete.",
+              "blurb": "Collect contributions in generic panels. Schema, identity, envelope and rejection behavior is defined per client/server integration and validated end to end.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -588,7 +588,7 @@
             {
               "slug": "ks-contributions-lifecycle-enforcement",
               "name": "Blackboard seal lifecycle controls",
-              "blurb": "Manage collection through OPEN, SEALING, SEALED and ABORTED states. Concurrent intake integrity and canonical snapshots remain under completion; definition approval happens after collection.",
+              "blurb": "Manage collection through OPEN, SEALING, SEALED and ABORTED states, with concurrent intake integrity and canonical snapshots; definition approval happens after collection.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -624,7 +624,7 @@
       ],
       "excerpt": "Candidate definition semantics, selected sourced vocabulary and non-normative research.",
       "tagline": "The Generative System Model: a candidate common language for system definitions and governance.",
-      "description": "Specification content, selected packages and research records exist. Content availability differs from publication, neutral stewardship, processor conformance and operational integration.",
+      "description": "Specification content, selected packages and research records. Content availability differs from neutral stewardship, processor conformance and operational integration.",
       "qualities": [
         "model-native-taxonomy",
         "cited-provenance",
@@ -657,7 +657,7 @@
         {
           "slug": "governance-grammar-and-lifecycle",
           "name": "Governance grammar and lifecycle",
-          "blurb": "Connect governance scope and evaluable constraints to immutable snapshots that progress through review, activation, suspension and retirement. Current DNA grammar and lifecycle content exist in source, with publication pending; enforcement belongs to processors, and graded draft conformance and future grammar extensions require accepted Change Proposals.",
+          "blurb": "Connect governance scope and evaluable constraints to immutable snapshots that progress through review, activation, suspension and retirement. Enforcement belongs to processors, and graded draft conformance and grammar extensions enter through accepted Change Proposals.",
           "state": "delivered",
           "kind": "specification",
           "features": [
@@ -674,7 +674,7 @@
         {
           "slug": "framework-and-regulation-sourcing",
           "name": "Selected framework and regulation sourcing",
-          "blurb": "Bring selected architecture, quality, security and regulatory concerns into a common governance vocabulary with reviewable source mappings and reusable templates. Existing content is selectively scoped and legal templates remain unbound; adopter interpretation, full coverage, future frameworks and update delivery are separate responsibilities.",
+          "blurb": "Bring selected architecture, quality, security and regulatory concerns into a common governance vocabulary with reviewable source mappings, reusable templates and versioned updates. Content is selectively scoped and legal templates are unbound; adopter interpretation and full coverage are separate responsibilities.",
           "state": "delivered",
           "kind": "content",
           "features": [
@@ -699,7 +699,7 @@
         {
           "slug": "protocol-and-domain-semantics-sourcing",
           "name": "Selected protocol and domain vocabulary",
-          "blurb": "Describe IT subjects, their protocol interactions and evidence attribution using reusable domain and protocol vocabulary. Selected HTTP, IT and PROV content exists, while other protocols are planned; these schemas neither dispatch interactions nor populate or verify provenance automatically.",
+          "blurb": "Describe IT subjects, their protocol interactions and evidence attribution using reusable domain and protocol vocabulary. Selected protocol, IT and PROV content covers them; these schemas neither dispatch interactions nor populate or verify provenance automatically.",
           "state": "delivered",
           "kind": "content",
           "features": [
@@ -725,7 +725,7 @@
         {
           "slug": "portable-conformance-testable-definitions",
           "name": "Profile-scoped definition interchange",
-          "blurb": "Specify definition interchange that preserves subject types, Archetype constraints, governance relationships and lifecycle meaning across an explicit conformance profile. Qualification compares processor exports and imports; independent compatibility evidence and preservation of nonconformant DRAFTs remain gates before complete-migration claims.",
+          "blurb": "Specify definition interchange that preserves subject types, Archetype constraints, governance relationships and lifecycle meaning across an explicit conformance profile. Qualification compares processor exports and imports; complete-migration claims rest on independent compatibility evidence and on preserving nonconformant DRAFTs.",
           "state": "partial",
           "kind": "specification",
           "features": [
@@ -757,7 +757,7 @@
           "name": "Specifications",
           "currentVersion": "1.0",
           "tagline": "Define systems and governance with a shared, extensible language.",
-          "description": "GSM 1.0 source content specifies eight primitives, Archetypes, DNA grammar and the Ascription lifecycle. Document-set publication is pending. Processor conformance and neutral stewardship are separate adoption steps; OASIS candidacy is not endorsement.",
+          "description": "GSM 1.0 specifies eight primitives, Archetypes, DNA grammar and the Ascription lifecycle. Processor conformance and neutral stewardship are separate adoption steps; OASIS candidacy is not endorsement.",
           "qualities": [
             "named-profiles",
             "testable-requirements"
@@ -1162,9 +1162,9 @@
       "tags": [
         "Systemic Agentic Framework"
       ],
-      "excerpt": "Local control foundations, SAFe-shaped method content and planned distribution.",
+      "excerpt": "Local controls, SAFe-shaped method content and distribution.",
       "tagline": "The Systemic Agentic Framework: local agentic workflows and explicit artifact contracts.",
-      "description": "Deterministic decisions support probabilistic agents on declared hosts. Artifact quality, authenticated human gates and effect safety need acceptance; documents are not automatically tested or deployed systems.",
+      "description": "Deterministic decisions support probabilistic agents on declared hosts, behind authenticated human gates; documents are not automatically tested or deployed systems.",
       "qualities": [
         "local-first-execution",
         "human-gated-advancement",
@@ -1187,7 +1187,7 @@
         {
           "slug": "enforced-artifact-contracts",
           "name": "Scoped artifact contract checks",
-          "blurb": "Turn shared artifact schemas and templates into checks on mediated write sets so delivery outputs can be validated against declared contracts. Structured-data and Markdown-metadata checks exist; contract resolution, parsing and atomicity remain integration boundaries, while substantive prose quality and unmediated writes are outside their coverage.",
+          "blurb": "Turn shared artifact schemas and templates into checks on mediated write sets so delivery outputs can be validated against declared contracts. Checks cover structured data and Markdown metadata, with contract resolution, parsing and atomicity, while substantive prose quality and unmediated writes are outside their coverage.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -1198,7 +1198,7 @@
         {
           "slug": "agentic-safe-operating-model",
           "name": "SAFe® operating model, run by agents",
-          "blurb": "Organize agentic delivery responsibilities and ceremonies through a shared catalogue of roles, workflow sequences, practice playbooks and versioned instructions. Role and guidance content exists; workflow alignment and behavioral quality remain under integration, and execution needs accepted harness, template and host combinations.",
+          "blurb": "Organize agentic delivery responsibilities and ceremonies through a shared catalogue of roles, workflow sequences, practice playbooks and versioned instructions. Execution depends on supported harness, template and host combinations.",
           "state": "partial",
           "kind": "content",
           "features": [
@@ -1211,7 +1211,7 @@
         {
           "slug": "human-gated-advancement",
           "name": "Human-gated advancement",
-          "blurb": "Make workflow advancement depend on review decisions bound to exact revisions and scope, supported by eligible-step resolution, agent write grants and recorded outcomes. Authenticated human approval is planned; existing sequencing, grants and journals do not prove human identity or acceptance.",
+          "blurb": "Make workflow advancement depend on review decisions bound to exact revisions and scope, supported by eligible-step resolution, agent write grants and recorded outcomes. Human approval is authenticated; sequencing, grants and journals alone do not prove human identity or acceptance.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -1224,7 +1224,7 @@
         {
           "slug": "local-first-delivery-plane",
           "name": "Local-first delivery plane",
-          "blurb": "Maintain a local delivery baseline by combining Git-backed artifacts, separate execution journals and contract checks when agent outputs are reconciled. Manual setup is available; collaboration, contract integration and transaction behavior remain incomplete. Workspace set-up and an artifacts pipeline are planned optional extensions in the organization manager, independent of hosted offerings.",
+          "blurb": "Maintain a local delivery baseline by combining Git-backed artifacts, separate execution journals and contract checks when agent outputs are reconciled, with collaboration, contract integration and transaction behavior. Workspace set-up and an artifacts pipeline are optional extensions in the organization manager, independent of hosted offerings.",
           "state": "partial",
           "kind": "implementation",
           "features": [
@@ -1240,7 +1240,7 @@
         {
           "slug": "organization-lifecycle",
           "name": "Build, integrate and run an organization",
-          "blurb": "Build an organization (generate, validate, test, package, publish), integrate it into its environment (its context tools, its intelligence models, a trial) and run it (observe the runs, feed back what they show) with one tool, the organization manager, which the organization’s plugin carries. Planned: none of it is released; today the SAF Agentic Organization builds itself with scripts of its own.",
+          "blurb": "Build an organization (generate, validate, test, package, publish), integrate it into its environment (its context tools, its intelligence models, a trial) and run it (observe the runs, feed back what they show) with one tool, the organization manager, which the organization’s plugin carries.",
           "state": "planned",
           "kind": "implementation",
           "features": [
@@ -1256,7 +1256,7 @@
           "name": "SAF Agentic Harness",
           "currentVersion": "1.0",
           "tagline": "Give local agentic work explicit steps, artifact checks and traceable decisions.",
-          "description": "On supported host adapters, the harness resolves workflow steps and model profiles, supplies instructions, checks mediated writes and records invocations. Checks cover declared schemas and Markdown metadata. Authenticated human approval is planned; atomic writes and cross-host compatibility remain integration boundaries.",
+          "description": "On supported host adapters, the harness resolves workflow steps and model profiles, supplies instructions, checks mediated writes and records invocations, consistently across hosts. Checks cover declared schemas and Markdown metadata; writes are atomic and human approval is authenticated.",
           "qualities": [
             "qualified-model-routes",
             "disclosure-limits"
@@ -1294,7 +1294,7 @@
             {
               "slug": "llm-resolution",
               "name": "LLM resolution",
-              "blurb": "Select model profiles by task capability and configured cost ranking, with slug tie-breaks and adapter mappings. Qualify routes using retained workload-specific quality, cost and disclosure evidence supplied by evaluators; ranking alone does not establish suitability.",
+              "blurb": "Select each step's model profile by its score on the capabilities the step needs, with the cost ranking, then the slug, breaking ties, and adapter mappings. Qualify routes using retained workload-specific quality, cost and disclosure evidence supplied by evaluators; ranking alone does not establish suitability.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -1307,7 +1307,7 @@
             {
               "slug": "artifact-validation",
               "name": "Artifact validation",
-              "blurb": "Check mediated write sets against matched schemas before writing. Scope: structured data and Markdown metadata; prose quality, contract resolution and atomicity have separate boundaries.",
+              "blurb": "Check mediated write sets against matched schemas before writing, with contract resolution and atomic writes. Scope: structured data and Markdown metadata; prose quality has a separate boundary.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -1320,7 +1320,7 @@
             {
               "slug": "step-authorization",
               "name": "Agent write authorization",
-              "blurb": "Check registered-agent resource/action grants and reject dirty target baselines. Planned mandate review binds least-authority grants to scope and expiry; authenticated human approval remains a separate decision gate.",
+              "blurb": "Check registered-agent resource/action grants and reject dirty target baselines. Mandate review binds least-authority grants to scope and expiry; authenticated human approval remains a separate decision gate.",
               "state": "delivered",
               "kind": "implementation",
               "milestone": {
@@ -1350,7 +1350,7 @@
           "name": "SAF Agentic Organization",
           "currentVersion": "1.0.0",
           "tagline": "Organize agentic delivery around clear roles, shared practices and reviewable artifacts.",
-          "description": "A catalogue of SAFe-oriented roles and versioned guidance is available, with workflow graphs, playbooks and artifact contracts under integration. Planned authenticated human approval will bind decisions to exact revisions. Execution depends on supported harness, template and host combinations.",
+          "description": "A catalogue of SAFe-oriented roles and versioned guidance, with workflow graphs, playbooks and artifact contracts. Authenticated human approval binds decisions to exact revisions. Execution depends on supported harness, template and host combinations.",
           "repos": [
             "saf-agentic-organization"
           ],
@@ -1370,7 +1370,7 @@
             {
               "slug": "skills",
               "name": "Skills",
-              "blurb": "Reuse domain and practice playbooks, with alignment and behavioral quality checks continuing across supported workflows.",
+              "blurb": "Reuse domain and practice playbooks, with alignment and behavioral quality checks across supported workflows.",
               "state": "partial",
               "kind": "content",
               "milestone": {
@@ -1382,7 +1382,7 @@
             {
               "slug": "workflows",
               "name": "Workflows",
-              "blurb": "Sequence ceremonies around agents, context and artifacts. Planned authenticated human approval will bind advancement decisions to exact revisions and scope.",
+              "blurb": "Sequence ceremonies around agents, context and artifacts. Authenticated human approval binds advancement decisions to exact revisions and scope.",
               "state": "partial",
               "kind": "content",
               "milestone": {
@@ -1406,7 +1406,7 @@
             {
               "slug": "artifacts",
               "name": "Artifacts",
-              "blurb": "Structure deliverables with schemas and Markdown templates. Integration work completes metadata parsing, required-content checks and URI resolution.",
+              "blurb": "Structure deliverables with schemas and Markdown templates, whose metadata is parsed, required content checked and URIs resolved.",
               "state": "partial",
               "kind": "content",
               "milestone": {
@@ -1422,7 +1422,7 @@
           "name": "SAF Agentic Organization Manager",
           "currentVersion": "0.0",
           "tagline": "Build, integrate and run an agentic organization with one tool.",
-          "description": "The one tool that builds an organization (generate, validate, test, package, publish), integrates it into your environment (your context tools, your intelligence models, a trial) and runs it (observe the runs, feed back what they show), used alike by a person, a pipeline or the organization’s own agents; the organization’s plugin carries it. Planned: none of it is released, and the SAF Agentic Organization builds itself today with scripts of its own.",
+          "description": "The one tool that builds an organization (generate, validate, test, package, publish), integrates it into your environment (your context tools, your intelligence models, a trial) and runs it (observe the runs, feed back what they show), used alike by a person, a pipeline or the organization’s own agents; the organization’s plugin carries it.",
           "features": [
             {
               "slug": "build",
@@ -1468,14 +1468,14 @@
       "tags": [
         "Language Model"
       ],
-      "excerpt": "An early-stage language model effort grounded in GSM and SIE context.",
-      "tagline": "The Systemic Intelligence Model: an early-stage effort toward a language model grounded in GSM definitions and SIE context.",
-      "description": "SIM is at an early stage. Its first product, LM, plans to train language models on GSM and SIE governed context and test whether they outperform the same models given any other context. No model is released; its capability and feature are planned.",
+      "excerpt": "A language model grounded in GSM and SIE context.",
+      "tagline": "The Systemic Intelligence Model: a language model grounded in GSM definitions and SIE context.",
+      "description": "SIM’s first product, LM, trains language models on GSM and SIE governed context and tests whether they outperform the same models given any other context.",
       "capabilities": [
         {
           "slug": "governed-context-grounded-models",
           "name": "Governed-context-grounded language models",
-          "blurb": "Ground language models in GSM definitions and SIE governed context, and evaluate them against the same models given other context under a shared, reviewable protocol. Planned research: any advantage remains to be demonstrated before it is claimed.",
+          "blurb": "Ground language models in GSM definitions and SIE governed context, and evaluate them against the same models given other context under a shared, reviewable protocol. An advantage is claimed only once demonstrated.",
           "state": "planned",
           "kind": "research",
           "features": [
@@ -1489,7 +1489,7 @@
           "name": "LM",
           "currentVersion": "0.0",
           "tagline": "Explore a language model trained against governed GSM and SIE context.",
-          "description": "The SIM language model is at an early stage. Its planned 1.0 trains language models on GSM and SIE governed context and compares them with the same models given other context; no model is released and no advantage is claimed yet.",
+          "description": "The SIM language model. Its 1.0 trains language models on GSM and SIE governed context and compares them with the same models given other context; an advantage is claimed only once demonstrated.",
           "repos": [
             "sim-lm"
           ],
@@ -1497,7 +1497,7 @@
             {
               "slug": "gsm-sie-grounded-training",
               "name": "GSM/SIE-grounded language models",
-              "blurb": "Train language models on GSM definitions and SIE governed context and compare them with the same models given any other context, to establish whether governed grounding improves their results. Planned research: no model is released and no advantage is claimed yet.",
+              "blurb": "Train language models on GSM definitions and SIE governed context and compare them with the same models given any other context, to establish whether governed grounding improves their results.",
               "state": "planned",
               "kind": "research",
               "milestone": {
@@ -1523,7 +1523,7 @@
       "anchor": "integration",
       "name": "Interoperability",
       "lead": "Governed THINK connects to the BUILD and RUN environments you already operate.",
-      "note": "The sourcing bench is specified and in build. Named-tool connectors follow as further knowledge sources feeding the same governed model.",
+      "note": "The sourcing bench and named-tool connectors feed the same governed model as knowledge sources.",
       "noteState": "planned"
     },
     {
@@ -1600,7 +1600,7 @@
       ],
       "icon": "check-badge",
       "claim": "Governance you can inspect, not a black box",
-      "body": "GSM is a candidate common Definition model. Interchange requirements support inspectability; compatible consumers and draft-preserving migration still need acceptance."
+      "body": "GSM is a candidate common Definition model. Interchange requirements support inspectability, compatible consumers and draft-preserving migration."
     },
     {
       "slug": "open-source-terms",
@@ -1611,7 +1611,7 @@
       ],
       "icon": "github",
       "claim": "Trust cannot be proprietary",
-      "body": "GSM specification content exists in source, with publication pending. SAF local tools use Apache-2.0; SIE has a separate license. Inspect each product and its terms."
+      "body": "The GSM specification is published. SAF local tools use Apache-2.0; SIE has a separate license. Inspect each product and its terms."
     },
     {
       "slug": "repository-sourcing",
@@ -1621,8 +1621,8 @@
       ],
       "icon": "repos",
       "state": "planned",
-      "claim": "Planned candidates from pinned revisions",
-      "body": "Supported analysis is planned to produce reviewable candidates. Acquisition, conflict reduction and governed registration are distinct steps."
+      "claim": "Candidates from pinned revisions",
+      "body": "Supported analysis produces reviewable candidates. Acquisition, conflict reduction and governed registration are distinct steps."
     },
     {
       "slug": "api-contract-sourcing",
@@ -1633,7 +1633,7 @@
       "icon": "docs",
       "state": "planned",
       "claim": "The interaction surface of your estate",
-      "body": "Planned adapters describe declared interaction surfaces with explicit coverage. Contracts alone do not prove actual traffic or applicable obligations."
+      "body": "Adapters describe declared interaction surfaces with explicit coverage. Contracts alone do not prove actual traffic or applicable obligations."
     },
     {
       "slug": "sbom-sourcing",
@@ -1643,7 +1643,7 @@
       ],
       "icon": "list",
       "state": "planned",
-      "claim": "Planned dependency evidence",
+      "claim": "Dependency evidence",
       "body": "SBOM analysis identifies declared dependencies in a supported scope. Presence does not prove deployed use, reachability or compliance."
     },
     {
@@ -1656,7 +1656,7 @@
       "icon": "layers",
       "state": "planned",
       "claim": "Separate intent from observations",
-      "body": "Planned infrastructure sourcing reads declared configuration. Deployed identity, observation time and coverage are needed to describe what runs."
+      "body": "Infrastructure sourcing reads declared configuration. Deployed identity, observation time and coverage are needed to describe what runs."
     },
     {
       "slug": "accepted-intent",
@@ -1713,7 +1713,7 @@
       "icon": "shield",
       "state": "partial",
       "claim": "Mechanisms run inside a declared sandbox",
-      "body": "Mechanism execution is confined to a declared protocol surface. Effect safety and authorized action remain acceptance boundaries."
+      "body": "Mechanism execution is confined to a declared protocol surface and to authorized action."
     },
     {
       "slug": "explicit-unknowns",
@@ -1761,7 +1761,7 @@
       "icon": "check-badge",
       "state": "partial",
       "claim": "Published identifiers are not rewritten",
-      "body": "Archetype identifiers are logical and versioned. Content exists in source; publication, neutral stewardship and processor conformance are separate steps."
+      "body": "Archetype identifiers are logical and versioned. Neutral stewardship and processor conformance are separate steps."
     },
     {
       "slug": "local-first-execution",
@@ -1783,7 +1783,7 @@
       "icon": "users",
       "state": "planned",
       "claim": "Agents propose; people advance",
-      "body": "Workflow advancement passes through explicit gates. Authenticated gates and effect safety need acceptance before autonomous progression is claimed."
+      "body": "Workflow advancement passes through explicit, authenticated gates."
     },
     {
       "slug": "contracted-artifacts",
@@ -1806,7 +1806,7 @@
       "icon": "shield",
       "state": "partial",
       "claim": "Definitions never leave their tenant schema",
-      "body": "Retained snapshots and queries resolve within a tenant boundary. Tenant/object authorization across the full API surface is being completed."
+      "body": "Retained snapshots and queries resolve within a tenant boundary, with tenant/object authorization across the full API surface."
     },
     {
       "slug": "revision-bound-decisions",
@@ -1829,7 +1829,7 @@
       "icon": "shield",
       "state": "partial",
       "claim": "Only declared endpoints are public",
-      "body": "The authenticated shell exists; health and info endpoints are the declared exceptions. Permissive local behavior stays profile-gated."
+      "body": "The application requires authentication; health and info endpoints are the declared exceptions. Permissive local behavior stays profile-gated."
     },
     {
       "slug": "role-and-attribute-access",
@@ -1841,7 +1841,7 @@
       "icon": "users",
       "state": "planned",
       "claim": "Role and attribute both bound the request",
-      "body": "Planned enforcement combines role grants with object attributes. External identity synchronization is a separate, recoverable concern."
+      "body": "Enforcement combines role grants with object attributes. External identity synchronization is a separate, recoverable concern."
     },
     {
       "slug": "named-profiles",
@@ -1865,7 +1865,7 @@
       "icon": "check-badge",
       "state": "planned",
       "claim": "Requirements are meant to be executed",
-      "body": "Interchange requirements are written to be testable. A conformance suite and compatible consumers still need acceptance."
+      "body": "Interchange requirements are written to be testable and run in a conformance suite."
     },
     {
       "slug": "qualified-model-routes",
@@ -1877,7 +1877,7 @@
       "icon": "spark",
       "state": "partial",
       "claim": "Ranking alone does not establish suitability",
-      "body": "Model profiles are selected by task capability and configured cost ranking. Routes are qualified using retained workload-specific quality, cost and disclosure evidence."
+      "body": "Each step gets the model profile that scores best on the capabilities it needs, the cheaper between equals. Routes are qualified using retained workload-specific quality, cost and disclosure evidence."
     },
     {
       "slug": "disclosure-limits",
@@ -1896,9 +1896,9 @@
       "slug": "governed-context",
       "name": "Governed organizational context",
       "title": "Work from shared, typed definitions",
-      "blurb": "Establish a common semantic basis for decisions across authors and tools by connecting typed IT inventory, retained definition versions, shared vocabulary and cited dependency analysis. Direct authoring and reviewed sourcing are alternative inputs; integrated authorized selection, interchange and answer quality need acceptance, and accepted intent is not observed live state.",
+      "blurb": "Establish a common semantic basis for decisions across authors and tools by connecting typed IT inventory, retained definition versions, shared vocabulary and cited dependency analysis. Direct authoring and reviewed sourcing are alternative inputs to integrated, authorized selection and interchange; accepted intent is not observed live state.",
       "state": "partial",
-      "scope": "Definition and specification foundations; integrated authorized use remains incomplete.",
+      "scope": "Definitions and the specification, in integrated, authorized use.",
       "capabilities": [
         "oip/governed-it-inventory",
         "oip/model-grounded-it-reasoning",
@@ -1915,9 +1915,9 @@
       "slug": "governance-fabric",
       "name": "Scoped governance composition",
       "title": "Review selected obligations together",
-      "blurb": "Bring obligations from selected frameworks and internal policies into a shared scope so adopters can review applicability, overlaps and gaps against the same IT subjects. Sourced vocabulary and templates support planned composition and accountable interpretation; selection establishes neither conflict freedom, legal completeness nor compliance enforcement.",
+      "blurb": "Bring obligations from selected frameworks and internal policies into a shared scope so adopters can review applicability, overlaps and gaps against the same IT subjects. Sourced vocabulary and templates support composition and accountable interpretation; selection establishes neither conflict freedom, legal completeness nor compliance enforcement.",
       "state": "partial",
-      "scope": "Content exists; integrated composition and enforcement are planned.",
+      "scope": "Content, with integrated composition and enforcement.",
       "capabilities": [
         "oip/it-governance-fabric-composition",
         "gsm/framework-and-regulation-sourcing"
@@ -1927,9 +1927,9 @@
       "slug": "governance-lifecycle",
       "name": "Governance lifecycle",
       "title": "Make review and activation boundaries explicit",
-      "blurb": "Connect proposals to accountable review and activation through governance grammar, lifecycle controls and human decision gates. Transition controls exist, while authenticated revision-bound decisions need identity and policy integration; sealing closes collection rather than approving definitions, and research affects model revision only through separately accepted Change Proposals.",
+      "blurb": "Connect proposals to accountable review and activation through governance grammar, lifecycle controls and human decision gates. Transition controls bind authenticated decisions to revisions through identity and policy integration; sealing closes collection rather than approving definitions, and research affects model revision only through separately accepted Change Proposals.",
       "state": "partial",
-      "scope": "Transition controls exist; authenticated decisions remain incomplete.",
+      "scope": "Transition controls with authenticated decisions.",
       "capabilities": [
         "sie/governance-lifecycle-enforcement",
         "gsm/governance-grammar-and-lifecycle",
@@ -1941,9 +1941,9 @@
       "slug": "truth-sourcing",
       "name": "Evidence-backed definition sourcing",
       "title": "Review candidates from selected sources",
-      "blurb": "Build a reviewable account of IT work by comparing and reconciling code-derived evidence as retained candidates with provenance. End-to-end acquisition, review and draft registration are planned; confidence is not truth, source history is not deployed reality, and draft promotion remains separate from acceptance.",
+      "blurb": "Build a reviewable account of IT work by comparing and reconciling code-derived evidence as retained candidates with provenance, from acquisition through review to draft registration; confidence is not truth, source history is not deployed reality, and draft promotion remains separate from acceptance.",
       "state": "planned",
-      "scope": "Acquisition and end-to-end review/promotion are planned.",
+      "scope": "Acquisition and end-to-end review/promotion.",
       "capabilities": [
         "sis/automatic-it-truth-sourcing",
         "sis/collaborative-definition-sourcing"
@@ -1953,9 +1953,9 @@
       "slug": "norm-evaluation",
       "name": "Scoped Norm evaluation",
       "title": "Evaluate identified inputs against supported Norms",
-      "blurb": "Produce decision-ready compliance appraisal by combining pure verdicts over pinned rules and inputs with scoped IT measures, findings and corrective review. Planned evaluation preserves unknown and not-applicable states; running-system claims additionally need deployed identity, fresh observations and coverage, continuous appraisal needs scheduling, and results are not compliance certification.",
+      "blurb": "Produce decision-ready compliance appraisal by combining pure verdicts over pinned rules and inputs with scoped IT measures, findings and corrective review. Evaluation preserves unknown and not-applicable states; running-system claims additionally need deployed identity, fresh observations and coverage, continuous appraisal needs scheduling, and results are not compliance certification.",
       "state": "planned",
-      "scope": "Complete pure verdicts and continuous appraisal are planned.",
+      "scope": "Complete pure verdicts and continuous appraisal.",
       "capabilities": [
         "oip/continuous-it-compliance-evaluation",
         "sie/deterministic-norm-evaluation"
@@ -1965,9 +1965,9 @@
       "slug": "generative-delivery",
       "name": "Bounded generative delivery",
       "title": "Generate artifacts through declared workflows",
-      "blurb": "Produce grounded artifacts from selected definitions through bounded workflow orchestration, declared operations, artifact contracts and accountable review, retaining outputs and execution evidence in a local delivery baseline. Local controls exist; integrated generation, effect safety and authenticated human gates need acceptance. Reviewed documents do not establish tested code, authorized deployment or operational feedback; hosting is optional.",
+      "blurb": "Produce grounded artifacts from selected definitions through bounded workflow orchestration, declared operations, artifact contracts and accountable review, retaining outputs and execution evidence in a local delivery baseline, with integrated generation and authenticated human gates. Reviewed documents do not establish tested code, authorized deployment or operational feedback; hosting is optional.",
       "state": "partial",
-      "scope": "Local controls exist; integrated generation/effects need acceptance.",
+      "scope": "Local controls with integrated generation and effects.",
       "capabilities": [
         "oip/it-artifact-generation",
         "sie/governed-mechanism-execution",

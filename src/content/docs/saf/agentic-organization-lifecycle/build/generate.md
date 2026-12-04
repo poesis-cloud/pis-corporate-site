@@ -7,8 +7,6 @@ nav_order: 1
 
 `saf build generate` writes the constituents of an organization: from nothing, from your documents, from an organization already published, or from what its runs showed. Every file it writes is yours to edit, and it never writes over one. It writes neither the workspace nor the intelligence models: they come from [Integrate](../integrate/README.md).
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf build generate [<kind> <name>] [options]
 ```

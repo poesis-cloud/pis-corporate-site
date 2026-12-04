@@ -7,8 +7,6 @@ nav_order: 5
 
 `saf build publish` makes a packaged version available where its users get it: the Poesis SAF marketplace, or a marketplace of your own. SAF publishes; it does not deploy.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf build publish [options]
 ```

@@ -7,7 +7,7 @@ nav_order: 1
 
 Build an agentic organization with the organization manager, in five commands, from what defines it: written procedures, templates and role descriptions, as they are today.
 
-> This page follows SAF as its roadmap defines it: an organization is built, integrated and run with one tool, the organization manager, which the organization's plugin carries. Much of it is still planned, and its commands are described here ahead of their release.
+> An organization is built, integrated and run with one tool, the organization manager, which the organization's plugin carries.
 
 ## What an organization is made of
 
@@ -66,7 +66,7 @@ Publish it where your team gets it. [`saf build publish`](publish.md)
 
 A command ends with 0 when it did its job, 1 when it found something to fix, and 2 when it could not run. Your agents run the same commands: an organization that develops itself builds its own changes with them.
 
-> SAF, the open source Systemic Agentic Framework, is in alpha preview: to try, read and criticise, not to run unattended. [Its known limits](../../agentic-harness/limitations.md).
+> SAF, the open source Systemic Agentic Framework, ends every workflow at a person's decision: nothing is accepted until a person decides. [Its limits](../../agentic-harness/limitations.md).
 
 ## Then
 

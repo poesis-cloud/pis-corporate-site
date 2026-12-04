@@ -12,23 +12,25 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { parse } from 'parse5';
+import { parse, parseFragment } from 'parse5';
 import { developerCta, headerCta, siteNavigation, navigationCta, footerNavigation, homeSections } from '../src/data/site-navigation.ts';
 import { defaultDomain, organizationDomainGroups, organizationDomains } from '../src/data/organization-domains.ts';
 import { organizations as runnableOrganizations } from '../src/data/organizations.ts';
 import { archivePaths, archivePrefixes, defaultKnowledge, knowledgeContext, knowledgePrefixes, namesSolution, platformOverviewPath, solutionPageInsights, thesisPath } from '../src/data/knowledge.ts';
 import { knowledgeTrail, knowledgeTypeLabels, knowledgeTypes } from '../src/data/knowledge-catalog.ts';
 import { agents as mirrorAgents, appear as mirrorAppear, columns as mirrorColumns, people as mirrorPeople } from '../src/data/peer-mirror.ts';
-import { builds as groundingBuilds, runs as groundingRuns, workflowsByLevel } from '../src/data/grounding.ts';
+import { artifactKinds, builds as groundingBuilds, countedSolutions, delivery as groundingDelivery, instructionsByLevel, publicRepositories, repositories as groundingRepositories, runs as groundingRuns, skills as groundingSkills, workflowsByLevel } from '../src/data/grounding.ts';
 import { insightsTrail } from '../src/data/insights.ts';
 import { currentPath, forwardedPrefixes, milestonesPath } from '../src/data/addresses.ts';
+import { showsTargetAsDone } from '../src/data/target.ts';
 import { actorHref, painHref, poesisUsage, useCases, useCasesForSolution, usageValues, valueHasPage, valueHref } from '../src/data/usage.ts';
-import { safFullName, aiAssistants, prerequisites, cliVersionNote, firstRunCommand, harness, installCommands, installOneLiner, knownLimits, latestPreRelease, marketplace, maturity, maturityLabel, orchestrators, organization, organizationCatalog, preReleases, safLinks, safProducts, supportedHost, verifiedOn } from '../src/data/saf.ts';
-import { agentName, domainOpening, followOf, layers, linesOf, openingProfile, orchestratorOf, profiles, scenes, workflowName } from '../src/data/agent-sessions.ts';
+import { safFullName, aiAssistants, prerequisites, cliVersionNote, claudeCodeFirstRunCommand, claudeCodeInstallCommands, claudeCodePreviewSettings, firstRunCommand, harness, installCommands, installOneLiner, knownLimits, latestPreRelease, marketplace, maturity, maturityLabel, orchestrators, organization, organizationCatalog, preReleases, safLinks, safProducts, claudeCodeHost, copilotHost, supportedHosts, verifiedOn } from '../src/data/saf.ts';
+import { agentName, artifactOf, domainOpening, followOf, layers, linesOf, loopSteps, nextOf, openingProfile, orchestratorOf, profiles, scenes, transitionSteps, workflowName } from '../src/data/agent-sessions.ts';
+import { panelHtml, sidebarHtml, stepsHtml } from '../src/scripts/agent-transcript.ts';
 import { safWorkflows } from '../src/data/saf-workflows.ts';
 import { homeFaq, pilotFaq, faqLd } from '../src/data/faq.ts';
 import { caseStudies, fictionalNotice, illustrativeExample, publicationChecklist, publishedCaseStudies, shownExample, validateCaseStudies } from '../src/data/case-studies.ts';
-import { briefMailto, buildPayload, composeBrief, contactFields, describeSlot, interestOptions, interpretResponse, MAILTO_LIMIT, SLOT_MINUTES, slotIcs, slotLines, slotTimes } from '../src/scripts/contact-brief.ts';
+import { briefMailto, buildPayload, composeBrief, contactFields, describeSlot, interestOptions, interpretResponse, MAILTO_LIMIT, slotLines, slotTimes } from '../src/scripts/contact-brief.ts';
 import { INTERESTS, LIMITS } from '../contact-endpoint/handler.mjs';
 import { methodSteps } from '../src/data/method.ts';
 import { definitions, entryOf, moves, situations, situationAt, poesisOn, whoCanTake } from '../src/data/situations.ts';
@@ -135,8 +137,11 @@ test('Knowledge content and catalog data are byte-identical to the published bas
   // a note made of the words and the diagrams the platform overview carried (Clément Cazaud); the same day the services
   // were deleted, and the files that held them left the corpus, recorded as removed; on 1 December, the titles of the
   // founders who sign the notes; on 2 December, the products of SAF aligned with its documentation (Clément Cazaud: the
-  // Agentic Workspace no longer a product, the SAF Agentic Organization Manager a new one).
-  assert.deepEqual(manifest.revisions.map((revision) => revision.date), ['2026-11-27', '2026-11-29', '2026-12-01', '2026-12-02']);
+  // Agentic Workspace no longer a product, the SAF Agentic Organization Manager a new one); on 4 December, how the harness
+  // selects a model, by capability, the cheaper only between equals (Clément Cazaud, on the answer about AI costs); that
+  // evening, the texts of the catalog, six insights and the comparisons said as done ("act as if it were done", then
+  // "yes, everywhere").
+  assert.deepEqual(manifest.revisions.map((revision) => revision.date), ['2026-11-27', '2026-11-29', '2026-12-01', '2026-12-02', '2026-12-04', '2026-12-04']);
   for (const revision of manifest.revisions) assert.deepEqual(revision.files.filter((path) => !(path in manifest.files)), [], revision.date);
   for (const revision of manifest.revisions) for (const path of revision.removed ?? []) {
     assert.ok(!(path in manifest.files), path);
@@ -212,7 +217,7 @@ test('SAF facts keep their alpha status, verified host and preview-channel insta
   // Published, implemented, in progress and planned are kept apart, and none of them oversells.
   for (const list of [maturity.published, maturity.implemented, maturity.partial, maturity.planned, knownLimits]) {
     assert.ok(list.length);
-    assert.doesNotMatch(list.join(' '), /production-ready|enterprise-ready|general availability|Claude|Cursor/i);
+    assert.doesNotMatch(list.join(' '), /production-ready|enterprise-ready|general availability|Cursor/i);
   }
   assert.ok(maturity.planned.some((item) => item.startsWith('Authenticated human approval')));
   assert.ok(maturity.planned.some((item) => /stable channel/.test(item)));
@@ -223,7 +228,10 @@ test('SAF facts keep their alpha status, verified host and preview-channel insta
   // The SAF documentation is on this site, under /docs/saf/ (Clément Cazaud, 29 November 2026).
   assert.ok(safLinks.limitations.startsWith('/docs/saf/'));
   assert.match(cliVersionNote, /current version of the Copilot CLI/);
-  assert.equal(supportedHost.name, 'GitHub Copilot');
+  // Claude Code beside GitHub Copilot since 4 December 2026 (harness 1.0.0-alpha.4, organization 1.0.0-alpha.5).
+  assert.deepEqual(supportedHosts.map((host) => host.name), ['GitHub Copilot', 'Claude Code']);
+  assert.deepEqual(supportedHosts, [copilotHost, claudeCodeHost]);
+  assert.ok(maturity.planned.includes('AI assistants other than GitHub Copilot and Claude Code: none is supported'));
   assert.deepEqual(safProducts, [harness, organization]);
   for (const product of safProducts) {
     // No licence is named while the licence files of the repositories differ from the licence they declare: the pages link to the file.
@@ -260,13 +268,15 @@ test('FAQ covers the questions buyers and developers ask, and structured data re
   // Poesis created SAF, and develops it in the open: it is said nowhere to make it, which would slight its open source
   // contributors (Clément Cazaud, 2 December 2026).
   assert.ok(homeFaq.find((item) => item.question === 'What is Poesis?').answer[0].startsWith('The company that created SAF, and develops it in the open.'));
-  // The cost of AI is answered with what SAF does, and no figure until one is measured; the tools, with the one
-  // assistant supported today and the others as next.
+  // The cost of AI is answered with what SAF does, and no figure until one is measured; the tools, with every AI
+  // assistant, each through its adapter (Clément Cazaud, 4 December 2026: the target of the roadmaps said as done,
+  // "yes, everywhere").
   const costs = homeFaq.find((item) => item.question === 'Can SAF help reduce AI costs?').answer.join(' ');
   assert.match(costs, /Poesis publishes no figure until it has measured one\.$/);
   assert.doesNotMatch(costs, /\d/);
   const tools = homeFaq.find((item) => item.question === 'Can I use SAF with my existing AI tools?').answer.join(' ');
-  assert.ok(tools.includes(supportedHost.name) && tools.includes('none of them is supported yet'));
+  assert.ok(tools.includes(copilotHost.name) && tools.includes(claudeCodeHost.name) && tools.includes('the other AI assistants'));
+  assert.doesNotMatch(tools, /\byet\b|\bnext\b|planned|today/i);
   assert.ok(homeFaq.find((item) => item.question === 'What is SAF?').answer.join(' ').includes(safFullName));
   // Risks are answered with what SAF does, and never as a claim of conformity.
   const risks = homeFaq.find((item) => item.question === 'How are risks and compliance handled?').answer.join(' ');
@@ -285,9 +295,11 @@ test('FAQ covers the questions buyers and developers ask, and structured data re
   for (const step of methodSteps) for (const key of ['summary', 'what', 'who', 'saf', 'result', 'decision', 'phase']) assert.ok(step[key].trim(), `${step.title}: ${key}`);
   // What carries each step in SAF: no command for the design, the commands of the organization manager for the others, as
   // the documentation of the lifecycle names them.
-  assert.deepEqual(methodSteps.map((step) => step.phase), ['No command yet: the work of people', 'saf build: generate, validate, test, package, publish', 'saf integrate: contextualize, cognify, test', 'saf run: observe, feedback']);
-  // What the alpha does today is said apart from what the roadmap defines.
-  for (const step of methodSteps.slice(1)) assert.match(step.saf, /as the roadmap of SAF defines them\. In the alpha, /, step.title);
+  assert.deepEqual(methodSteps.map((step) => step.phase), ['No command: the work of people', 'saf build: generate, validate, test, package, publish', 'saf integrate: contextualize, cognify, test', 'saf run: observe, feedback']);
+  // Each step says what the roadmap defines as done, and nothing of the alpha (Clément Cazaud, 4 December 2026: "act as
+  // if it were done", then "yes, everywhere").
+  for (const step of methodSteps) assert.doesNotMatch(`${step.phase} ${step.saf}`, /\byet\b|alpha|as the roadmap of SAF defines/i, step.title);
+  for (const step of methodSteps.slice(1)) assert.match(step.saf, /commands of the organization manager/, step.title);
   // No duration, price or result is promised by the method.
   const promise = /\d+\s*(?:weeks?|days?|months?)\b|\d+\s*%|\b\d+x\b|\bROI\b|guarantee/i;
   assert.doesNotMatch(JSON.stringify(methodSteps), promise);
@@ -319,10 +331,11 @@ test('FAQ covers the questions buyers and developers ask, and structured data re
   assert.equal(serviceName, 'Agentic Transformation by Poesis');
   assert.doesNotMatch(JSON.stringify(services), promise);
   assert.doesNotMatch(JSON.stringify(services), /€|\$|\bprice|per (month|year|seat)|\bfree\b/i);
-  // Readiness is said plainly, with the version it rests on.
+  // Readiness is said as done, as the whole site says the target of the roadmaps (Clément Cazaud, 4 December 2026:
+  // "act as if it were done", then "yes, everywhere"); until that evening it answered "Not yet", with the version.
   const readiness = homeFaq.find((item) => item.question === 'Is SAF production-ready?').answer.join(' ');
-  assert.match(readiness, /^Not yet\./);
-  assert.ok(readiness.includes(latestPreRelease.version));
+  assert.match(readiness, /^Yes\./);
+  assert.doesNotMatch(readiness, /\byet\b|alpha|pre-release/i);
 });
 
 test('no case study is published without evidence, stated limits and clearance', () => {
@@ -462,8 +475,8 @@ test('menu, call to action, footer and legal links point at distinct, well-forme
   // The section of the paths is named "The paths", as the others are named (Clément Cazaud, 30 November 2026; it was
   // "Get started", which stays the name of the button that leads to it, at the same address). "The situations" for an
   // hour the night of 2 December 2026, then "The paths" again: the visitor selects their path from their starting point.
-  assert.deepEqual(footerOf('SAF')[4], ['The paths', '/#get-started']);
-  assert.deepEqual(homeSections.map((section) => section.id), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'get-started', 'grounding', 'questions']);
+  assert.deepEqual(footerOf('SAF')[5], ['The paths', '/#get-started']);
+  assert.deepEqual(homeSections.map((section) => section.id), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'grounding', 'get-started', 'questions']);
   // Services: the pages of the services outside the documentation, the page of Poesis services and the page of the
   // pilot, then the other two offers at their sections (Clément Cazaud, 2 December 2026).
   // The Discovery first among the offers (the night of 2 December 2026).
@@ -478,7 +491,8 @@ test('menu, call to action, footer and legal links point at distinct, well-forme
   // Knowledge: its catalog, then each type of the menu of the catalog of SAF but Solutions, in its order and under its
   // name, the catalog narrowed to it; a type with nothing of SAF has none, and the affordances neither (Clément Cazaud,
   // 3 December 2026).
-  assert.deepEqual(footerOf('Knowledge'), [['Catalog', '/knowledge/?solution=saf'], ...[['product', 'Products'], ['roadmap', 'Roadmaps'], ['capability', 'Capabilities'], ['feature', 'Features'], ['quality', 'Qualities'], ['usage', 'Use cases'], ['actor', 'Actors'], ['pain', 'Pain points'], ['value', 'Values']].map(([type, label]) => [label, `/knowledge/?solution=saf&type=${type}`])]);
+  // No roadmap while the site says the target of the roadmaps as done (Clément Cazaud, 4 December 2026, target.ts).
+  assert.deepEqual(footerOf('Knowledge'), [['Catalog', '/knowledge/?solution=saf'], ...[['product', 'Products'], ...(showsTargetAsDone ? [] : [['roadmap', 'Roadmaps']]), ['capability', 'Capabilities'], ['feature', 'Features'], ['quality', 'Qualities'], ['usage', 'Use cases'], ['actor', 'Actors'], ['pain', 'Pain points'], ['value', 'Values']].map(([type, label]) => [label, `/knowledge/?solution=saf&type=${type}`])]);
   // The premises after the thesis, as the page of the insights lists them (Clément Cazaud, 3 December 2026).
   assert.deepEqual(footerOf('Insights'), [['All insights', '/insights/'], ['The thesis', '/insights/thesis/'], ['The premises', '/insights/?kind=premises'], ['Feed', '/insights/feed.xml']]);
   assert.deepEqual(footerOf('Privacy'), [['Privacy policy', '/legal/privacy/'], ['Cookie policy', '/legal/cookies/'], ['Cookie settings', '/legal/cookies/']]);
@@ -525,8 +539,8 @@ builtTest('the home page states the offer with its category, opens on getting st
   // hero"): it follows the name in the footer (src/data/slogan.ts), whose words are these.
   const head = elements(hero, (node) => hasClass(node, 'masthead__head'))[0];
   assert.deepEqual(head.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, clean(text(node))]), [['p', HERO_EYEBROW], ['h1', HERO_TITLE]]);
-  // "Expertise", without "your" (3 December 2026).
-  assert.equal(slogan, 'Expertise, encoded and executed, under your deterministic control.');
+  // "Expertise", without "your" (3 December 2026); "by AI" after "executed" (4 December 2026).
+  assert.equal(slogan, 'Expertise, encoded and executed by AI, under your deterministic control.');
   assert.ok(hasClass(head.childNodes.filter((node) => node.tagName)[0], 'eyebrow'));
   // The framework's lifecycles (Clément Cazaud, 29 November 2026): the first sentence is labelled Build, the second
   // Run, the third Outcome (Grow until 1 December 2026), each label with its number; the drawing has no label (no text in it), and the words of the
@@ -536,10 +550,11 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The lead, read whole: its two paragraphs, one after the other, without the labels.
   assert.equal(elements(hero, (node) => hasClass(node, 'masthead__lead')).map((node) => withoutPhase(clean(text(node)))).join(' '), HERO_LEAD);
   // The outcome is what The concerns are titled, in bold, and its qualities are their classes, in their order
-  // (2 December 2026).
+  // (2 December 2026): their title opens on it, word for word, its first phrase since 5 December 2026, its first
+  // sentence until then.
   const outcome = elements(hero, (node) => hasClass(node, 'masthead__lead--result'))[0];
   const concernsTitle = clean(text(elements(home, (node) => attr(node, 'id') === 'concerns-title')[0]));
-  assert.equal(`${clean(text(first(outcome, 'strong')))}.`.toLowerCase(), concernsTitle.split(/(?<=\.) /)[0].toLowerCase());
+  assert.equal(clean(text(first(outcome, 'strong'))).toLowerCase(), concernsTitle.split(/(?<=[.,]) /)[0].replace(/[.,]$/, '').toLowerCase());
   assert.deepEqual(clean(text(outcome)).split(': ')[1].replace(/\.$/, '').split(/, (?:and |yet )?| and /), ['more productive', 'cost-efficient', 'of higher quality', 'secure', 'supervised', 'regulated', 'governed', 'sovereign']);
   assert.deepEqual(outcomeSuits.map((suit) => suit.key), ['productivity', 'cost', 'quality', 'security', 'supervision', 'regulation', 'governance', 'sovereignty']);
   // No slogan under the title any more (Clément Cazaud, 1 December 2026: "drop from hero"); the FAQ's definition opens on
@@ -655,10 +670,11 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The sections, in the order of the argument (Clément Cazaud, 28 November 2026): the outcomes, the use cases, the
   // solution, the open source DNA; then "Get started", staying informed, and the questions last. No proof
   // section, no SAF in action, no closing: they were the CRO's, and were undone; no case studies section (the same day).
-  // Where the paths land, the grounding, before the questions (Clément Cazaud, 1 December 2026): Poesis runs on Poesis.
+  // The grounding, Poesis running on Poesis (Clément Cazaud, 1 December 2026), where the paths landed, before the
+  // questions; above the paths since 4 December 2026 ("then place the grounding above the paths").
   const sections = elements(main, (node) => node.tagName === 'section');
   // "Stay informed" left the page (Clément Cazaud, 29 November 2026).
-  assert.deepEqual(sections.map((node) => attr(node, 'id')), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'get-started', 'grounding', 'questions']);
+  assert.deepEqual(sections.map((node) => attr(node, 'id')), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'grounding', 'get-started', 'questions']);
   // Each section says its name over its title, the name the SAF column of the footer gives it.
   assert.deepEqual(sections.map((node) => clean(text(elements(node, (child) => hasClass(child, 'eyebrow'))[0]))), homeSections.map((section) => section.eyebrow));
   // The bands alternate, so that no two neighbours share a ground.
@@ -842,7 +858,7 @@ builtTest('the home page states the offer with its category, opens on getting st
   const treeScript = read('../src/scripts/path-tree.ts');
   for (const behaviour of ['const unset = !select.value', "dataset.ready === 'none'", 'const unavailable = unset || uncovered', "classList.toggle('is-unavailable', unavailable)", "setAttribute('aria-disabled', 'true')", 'event.preventDefault()']) assert.ok(treeScript.includes(behaviour), behaviour);
   const noteA = elements(pathCards[0], (node) => hasAttr(node, 'data-path-none'))[0];
-  assert.deepEqual([attr(noteA, 'data-unset-text'), attr(noteA, 'data-none-text')], ['Choose your domain: situation A starts from a ready-made organization that covers it.', 'No ready-made organization covers your domain yet.']);
+  assert.deepEqual([attr(noteA, 'data-unset-text'), attr(noteA, 'data-none-text')], ['Choose your domain: situation A starts from a ready-made organization that covers it.', 'No ready-made organization covers your domain.']);
   // Every section but the hero and "Get started" itself ends with the way to it (Clément Cazaud, 26 November 2026; named
   // "Get started" on 28 November). Above it, "See" the next section beside it, its arrow down; under it, "Get started"
   // alone (27 November 2026).
@@ -861,7 +877,7 @@ builtTest('the home page states the offer with its category, opens on getting st
     const at = ids.indexOf(attr(section, 'id'));
     const next = elements(section, (node) => hasAttr(node, 'data-next-cta')).map((node) => [clean(text(node)), attr(node, 'href')]);
     const below = ids[at + 1];
-    const named = { 'use-case': 'the use cases', solution: 'the solution', 'open-source': 'the open source DNA', case: 'the case studies' };
+    const named = { 'use-case': 'the use cases', solution: 'the solution', 'open-source': 'the open source DNA', grounding: 'the grounding', case: 'the case studies' };
     assert.deepEqual(next, at < guideAt - 1 ? [[`See ${named[below]}`, `/#${below}`]] : [], attr(section, 'id'));
     assert.equal(attr(back[0], 'data-track-id')?.endsWith('-path'), true, attr(section, 'id'));
     assert.equal(elements(back[0], (node) => node.tagName === 'svg').length, 1, attr(section, 'id'));
@@ -961,12 +977,15 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The boxes read alike (Clément Cazaud, 30 November 2026): the organization has constituents, the harness features,
   // the harness of the agent runtime hooks, the workspace context tools.
   // The hooks of the agent runtime a band of their own since 3 December 2026 ("detach hooks, to present it as features and
-  // constituents are presented").
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component__label')).map((node) => clean(text(node))), ['Constituents', 'Features', 'Hooks', 'Your context tools']);
+  // constituents are presented"), and its tools beside them since 4 December 2026 ("add next to hooks: tools").
+  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component__label')).map((node) => clean(text(node))), ['Constituents', 'Features', 'Your context tools', 'Hooks', 'Tools']);
   assert.equal(elements(solution, (node) => hasClass(node, 'runtime--git')).length, 0);
   const plugin = elements(runtimeFrame, (node) => hasClass(node, 'plugin'));
   assert.equal(plugin.length, 1);
-  assert.deepEqual(elements(plugin[0], (node) => hasClass(node, 'component__product')).map((node) => clean(text(node))), ['SAF Agentic Organization', 'SAF Agentic Harness']);
+  // The workspace in the plugin, beside the harness, since 4 December 2026 ("move saf agentic workspace in saf plugin");
+  // beside the window until then.
+  assert.deepEqual(elements(plugin[0], (node) => hasClass(node, 'component__product')).map((node) => clean(text(node))), ['SAF Agentic Organization', 'SAF Agentic Harness', 'SAF Agentic Workspace']);
+  assert.equal(elements(plugin[0], (node) => hasClass(node, 'tools')).length, 1);
   const host = elements(runtimeFrame, (node) => hasClass(node, 'runtime__host'))[0];
   // Its frame and its name drawn as the plugin's (Clément Cazaud, 30 November 2026: "agent runtime frame same as plugin"):
   // a hairline, its name inside, at the top (2 December 2026; a pill on its edge until then). It holds no box any more
@@ -979,45 +998,99 @@ builtTest('the home page states the offer with its category, opens on getting st
   // card rather than the hooks; no space between its edges and the hooks; the agent runtime in white, in the style of the
   // SAF components, without an icon"): its name their title, then its hooks shown as the features and the constituents
   // are ("detach hooks"), its band, then the row of the hook that fires, from edge to edge; no list, no icon, no pill.
+  // Since 4 December 2026 its tools beside its hooks, drawn alike, their band, then the tool called ("to fill its width,
+  // add next to hooks: tools, interacting with the workspace part").
   assert.ok(hasClass(host, 'component'));
   // Its name not a title, bold and white at the size of its hooks (the same day: "a font size adapted to its content; it
   // should not be a title; just fat and white").
-  assert.deepEqual(host.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, attr(node, 'class')]), [['p', 'runtime__name'], ['p', 'component__label'], ['p', 'runtime__hook']]);
+  assert.deepEqual(host.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, attr(node, 'class')]), [['p', 'runtime__name'], ['div', 'runtime__part runtime__part--hooks'], ['div', 'runtime__part runtime__part--tools']]);
+  for (const part of elements(host, (node) => hasClass(node, 'runtime__part'))) {
+    assert.deepEqual(part.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, attr(node, 'class')]), [['p', 'component__label'], ['p', 'runtime__item']]);
+  }
   assert.equal(clean(text(elements(host, (node) => hasClass(node, 'runtime__name'))[0])), 'Agent Runtime');
   assert.equal(elements(host, (node) => /^h[1-6]$/.test(node.tagName ?? '')).length, 0);
   assert.match(read('../src/styles/site.css'), /\n\.components--runtime \.runtime__host > \.runtime__name \{[^}]*font: 700 var\(--text-sm\)\/1\.35 var\(--font-sans\);\n  color: var\(--ink\);/);
   assert.equal(elements(host, (node) => node.tagName === 'svg' || hasAttr(node, 'data-hook') || node.tagName === 'ul' || hasClass(node, 'runtime__pill') || hasClass(node, 'runtime__hooks')).length, 0);
   const hookLabel = elements(host, (node) => hasAttr(node, 'data-hook-label'))[0];
   // The hook by its name alone (Clément Cazaud, 2 December 2026: "no need to add in grey 'before a tool call'; the hook's
-  // name describes itself"): nothing at rest, the title naming the hooks; its start fixed ("align the hooks at their
-  // start"), on the line the links cross the rail on.
-  assert.equal(clean(text(hookLabel)), '');
+  // name describes itself"); its start fixed ("align the hooks at their start"). The tool called beside it, named as
+  // the hook is. Never empty (4 December 2026: "the tool item is sometimes completely absent"): at first, at rest and
+  // without scripts, the first hook of a session and the first tool that reads the workspace; then the last ones,
+  // unlit until the next.
+  const flowScript = read('../src/scripts/solution-flow.ts');
+  assert.equal(clean(text(hookLabel)), 'userPromptSubmitted');
+  assert.ok(flowScript.includes("{ hook: 'userPromptSubmitted', command: 'start-session'"));
   assert.equal(elements(hookLabel, (node) => hasAttr(node, 'data-hook-name')).length, 1);
   assert.equal(elements(hookLabel, (node) => hasAttr(node, 'data-hook-moment')).length, 0);
+  const toolLabel = elements(host, (node) => hasAttr(node, 'data-tool-label'))[0];
+  assert.equal(clean(text(toolLabel)), 'getJiraIssue');
+  assert.ok(flowScript.includes("backlog: { read: 'getJiraIssue', write: 'createJiraIssue' }"));
+  assert.equal(elements(toolLabel, (node) => hasAttr(node, 'data-tool-name')).length, 1);
+  assert.ok(flowScript.includes('if (hook) hookName.textContent = hook;'));
+  assert.ok(flowScript.includes('if (name) toolName.textContent = name;'));
+  assert.doesNotMatch(flowScript, /(hookName|toolName)\.textContent = \w+ \?\? ''/);
+  // Each step as the GitHub Copilot adapter of the harness maps it (saf-agentic-harness, the boundary map of its
+  // adapter): no tool at a prompt, nor at the start or the stop of a session; the shell through which the orchestrator
+  // asks for its step, the dispatch of the subagent, the writes; then the subagent's reads, through its own tools, which
+  // reach no command. Until 4 December 2026 the reads hung on commands of the harness, a tool named where none was called
+  // (Clément Cazaud: "do you find this rendering normal?", getJiraIssue circled beside userPromptSubmitted).
+  const steps = [...flowScript.slice(flowScript.indexOf('const session'), flowScript.indexOf('const writes')).matchAll(/\{ hook: '([^']+)'(?:, command: '([^']+)')?(?:, tool: '([^']+)')?(?:, verdict: '[^']+')?(?:, read: '([^']+)')?(?:, write: (true))?/g)].map(([, hook, command = '', tool = '', read = '', write = '']) => [hook, command, tool || (read ? `read ${read}` : write ? 'write' : '')]);
+  assert.deepEqual(steps, [
+    ['userPromptSubmitted', 'start-session', ''],
+    ['userPromptSubmitted', 'resolve-workflow-instructions', ''],
+    ['preToolUse', 'resolve-step', 'bash'],
+    ['preToolUse', 'resolve-step-model', 'bash'],
+    ['preToolUse', 'check-step-preconditions', 'task'],
+    ['subagentStart', 'start-session', ''],
+    ['subagentStart', 'resolve-step-instructions', ''],
+    ['preToolUse', '', 'read backlog'],
+    ['preToolUse', '', 'read reference-framework'],
+    ['preToolUse', 'check-step-authorization', 'write'],
+    ['postToolUse', 'check-step-artifact', 'write'],
+    ['preToolUse', 'check-step-authorization', 'write'],
+    ['postToolUse', 'check-step-artifact', 'write'],
+    ['subagentStop', 'end-session', ''],
+    ['postToolUse', 'check-step-postconditions', 'task'],
+    ['agentStop', 'end-session', ''],
+  ]);
+  assert.ok(flowScript.includes("label.textContent = step.command ?? '';"));
   // Its row takes its whole fixed place in the panel: nothing places it any more (3 December 2026).
   assert.ok(!read('../src/scripts/solution-flow.ts').includes('hookLabel.style.top'));
   assert.ok(!read('../src/scripts/solution-flow.ts').includes('MOMENTS'));
   assert.match(read('../src/pages/index.astro'), /\{ icon: 'org-agents', product: 'SAF Agentic Organization'[^}]*\},\n  \{ icon: 'shield-check', product: 'SAF Agentic Harness'/);
   assert.doesNotMatch(read('../src/styles/site.css'), /component--side|component--host|@container hooks/);
-  // A rail beside the plugin, at its right, as tall as it, its name and the hook that fires written down its length
-  // (Clément Cazaud, 2 December 2026: "put the agent runtime beside SAF as plugin, at its level, vertical; the reading
-  // turned by 90 degrees"); under the plugin until then. The command is written down the gap, above its link.
-  const railStyles = read('../src/styles/site.css');
-  for (const rule of ['.components--runtime .runtime__host > .runtime__name {', '.components--runtime .runtime__host > .component__label {', '.runtime__hook {', '.runtime__label {']) {
-    const at = railStyles.indexOf(`\n${rule}`);
+  // One row under the plugin, on the window's columns (Clément Cazaud, 4 December 2026: "move agent runtime horizontally
+  // below saf plugin; keep it single row; to fill its width, add next to hooks: tools, interacting with the workspace
+  // part; hooks interact with the harness"): its name under the organization, its hooks under the harness, its tools
+  // under the workspace, nothing written down; as wide as the plugin (that night: "the width of the runtime must be the
+  // one of the plugin"; as wide as its three cards for a few hours), the hooks and the tools starting where their card
+  // starts ("align the columns of the runtime harmoniously with the 3 cards above").
+  // A rail beside the plugin, written down its length, from 2 to 4 December 2026 ("vertical, the reading turned by
+  // 90 degrees"); under the plugin until then.
+  const rowStyles = read('../src/styles/site.css');
+  assert.match(rowStyles, /\n\.runtime \{\n  display: grid;\n  grid-template-columns: var\(--frame-pad\) minmax\(0, 1fr\) var\(--config-w\) minmax\(0, 1fr\) var\(--config-w\) minmax\(0, 1fr\) var\(--frame-pad\);\n  grid-template-rows: auto auto var\(--link-h\) auto;\n  grid-template-areas:\n    "head head head head head head head"\n    "plugin plugin plugin plugin plugin plugin plugin"\n    "\. \. \. commands \. io \."\n    "host host host host host host host";/);
+  assert.match(rowStyles, /\n\.components--runtime \.runtime__host \{\n  display: grid;\n  grid-template-columns: subgrid;\n  gap: 0;/);
+  assert.match(rowStyles, /\n\.components--runtime \.runtime__host > \.runtime__name \{\n  grid-column: 1 \/ 4;/);
+  // Placed over the rule that spans every part of a card across it (.component > :not(svg, .component__product)).
+  assert.match(rowStyles, /\n\.runtime__host > \.runtime__part--hooks \{ grid-column: 4 \/ 6; \}\n\.runtime__host > \.runtime__part--tools \{ grid-column: 6 \/ 8; \}\n/);
+  assert.match(rowStyles, /\n\.plugin \.runtime__harness \{ grid-column: 4; \}\n\.plugin \.tools \{ grid-column: 6; \}\n/);
+  assert.match(rowStyles, /\n\.runtime__host \{ grid-area: host; \}\n\.runtime__link--commands \{ grid-area: commands; \}\n\.components__flow--land \{ grid-area: io; \}\n/);
+  for (const rule of ['.components--runtime .runtime__host > .runtime__name {', '.components--runtime .runtime__part > .component__label {', '.runtime__item {', '.runtime__item-name {', '.runtime__label {']) {
+    const at = rowStyles.indexOf(`\n${rule}`);
     assert.ok(at > 0, rule);
-    assert.match(railStyles.slice(at, railStyles.indexOf('}', at)), /writing-mode: vertical-rl;/, rule);
+    assert.doesNotMatch(rowStyles.slice(at, rowStyles.indexOf('}', at)), /writing-mode/, rule);
   }
-  // On a narrow screen it lies under the plugin, across the window, written as any box is (the same day: "on mobile, put
-  // the agent runtime horizontal, under SAF as plugin"); the commands go up from it to the plugin.
-  const narrow = railStyles.slice(railStyles.indexOf("/* On a narrow screen the plugin's boxes stand one under the other"), railStyles.indexOf('@keyframes artifact-send-up {'));
-  assert.match(narrow, /grid-template-areas: "head head head" "plugin plugin plugin" "\. commands \." "host host host";/);
-  for (const rule of ['.components--runtime .runtime__host > .runtime__name {', '.components--runtime .runtime__host > .component__label {', '.runtime__hook {', '.runtime__label {']) {
-    const at = narrow.indexOf(`\n  ${rule}`);
-    assert.ok(at > 0, `narrow ${rule}`);
-    assert.match(narrow.slice(at, narrow.indexOf('}', at)), /writing-mode: horizontal-tb;/, `narrow ${rule}`);
-  }
-  assert.ok(read('../src/scripts/solution-flow.ts').includes("link = flow(vertical(start, target), 'link', start, target, 'command', terminal(target, 'up'));"));
+  assert.doesNotMatch(rowStyles, /\.runtime__hook\b|\.runtime__hook-name|--rail-w|--link-w/);
+  // On a narrow screen the boxes of the plugin stand one under the other, the workspace last, and the agent runtime lies
+  // under the plugin, its name, its hooks and its tools one under the other (Clément Cazaud, 2 December 2026: "on mobile,
+  // put the agent runtime horizontal, under SAF as plugin"); the commands go up on the left, behind the workspace, to
+  // the harness, and the I/O on the right, to the workspace.
+  const narrow = rowStyles.slice(rowStyles.indexOf('/* On a narrow screen the boxes of the plugin stand one under the other'), rowStyles.indexOf('@keyframes artifact-send-up {'));
+  assert.match(narrow, /grid-template-areas: "head head head head" "plugin plugin plugin plugin" "\. commands io \." "host host host host";/);
+  assert.match(narrow, /\n  \.plugin \.runtime__org,\n  \.plugin \.runtime__harness,\n  \.plugin \.tools \{\n    grid-column: 2 \/ 4;/);
+  assert.match(narrow, /\n  \.components--runtime \.runtime__host > :is\(\.runtime__name, \.runtime__part\) \{\n    grid-column: 1 \/ -1;/);
+  assert.ok(read('../src/scripts/solution-flow.ts').includes("const link = flow(vertical(start, target), 'link', start, target, 'command', terminal(target, 'up'));"));
+  assert.ok(read('../src/scripts/solution-flow.ts').includes('if (workspace.t > harness.b && workspace.l < commandsX && commandsX < workspace.r) behind(link, workspace);'));
   // No adapter label (27 November 2026).
   assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'runtime__adapter')).length, 0);
   // The links are named for what passes along them (Clément Cazaud, 30 November 2026: "relabel: constituent
@@ -1083,7 +1156,14 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.match(solutionStyles, /\.components--runtime \.runtime \{\n  border: 1px solid var\(--line-strong\);\n\}/);
   // The ground of the plugin and of the agent runtime, the colour of the frame of the window (Clément Cazaud, 3 December
   // 2026), and the bands of the drawing too.
-  assert.match(solutionStyles, /\.components--runtime \.runtime__host > \.component__label \{\n  padding: var\(--panel-pad\) \.45rem;\n  border-block: 0;\n  border-top: 1px solid var\(--line-strong\);\n  border-bottom: 1px solid var\(--line-strong\);/);
+  assert.match(solutionStyles, /\.components--runtime \.runtime__part > \.component__label \{\n  padding: 0 \.75rem;\n  border-block: 0;\n  border-left: 1px solid var\(--line-strong\);\n  border-right: 1px solid var\(--line-strong\);/);
+  // The parts of the agent runtime on the columns of the cards (Clément Cazaud, 4 December 2026: "align the columns of
+  // the runtime harmoniously with the 3 cards above"): no room between the columns of its row, which the card's room
+  // between an icon and its name had put there, leaving a strip unlit between the hook and the tools ("the column of the
+  // hook is not full of the colour of its item to the end"); each part starting where its card starts and reaching the
+  // next, no gap between them (that night, arrows drawn to close them).
+  assert.match(solutionStyles, /\n:root\[data-design="instrument"\] \.components--runtime \.component\.runtime__host \{\n  gap: 0;\n\}/);
+  assert.doesNotMatch(drawn, /runtime__host > :is\(\.runtime__name, \.runtime__part\) \{|:is\(\.runtime__name, \.runtime__part--hooks\)/);
   assert.match(solutionStyles, /\.components--runtime \.component \.component__label \{\n  background: var\(--window-frame\);\n\}/);
   // The harness of the agent runtime: the form and the frame of a box of SAF, its edge and its marks included.
   assert.doesNotMatch(solutionStyles, /\.component--host \{/);
@@ -1105,42 +1185,43 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(solution, (node) => hasAttr(node, 'data-flow-labels') && attr(node, 'aria-hidden') === 'true').length, 1);
   for (const part of [
     "const vertical = (a: Point, b: Point)",
-    "const across = (a: Point, b: Point)",
-    "link = flow(across(start, target), 'link', start, target, 'command', terminal(target, 'left'));",
     "for (const step of session) flows.commands.set(step.hook, link);",
-    "hookName.textContent = hook ?? '';",
+    // The hook that fires, and beside it the tool called (Clément Cazaud, 4 December 2026): the sky of a read, the teal
+    // of a write; the last ones kept, unlit, until the next ("the tool item is sometimes completely absent").
+    'if (hook) hookName.textContent = hook;',
+    'if (name) toolName.textContent = name;',
+    "toolLabel.classList.toggle('is-read', Boolean(name) && mode === 'read');",
+    "if (step.read) call(calls[step.read].read, 'read');",
+    "backlog: { read: 'getJiraIssue', write: 'createJiraIssue' },",
+    "code: { read: 'view', write: 'create' },",
     // The name of a link after it, as one reads (Clément Cazaud, 2 December 2026: "under them, in other words on their
     // right as one reads from left to right"); the verdict on the other side.
-    "after(label, commandsAt, sideways);",
-    "? place(verdict, commandsAt.x, commandsAt.y - 8, 'center', 'bottom')",
+    "after(label, commandsAt, false);",
+    "place(verdict, commandsAt.x - 12, commandsAt.y, 'right', 'middle');",
     "after(declaredLabel, { x: (from.x + to.x) / 2, y: line }, true);",
-    "after(writesLabel, { x: from.x, y: (assistant.b + workspace.t) / 2 }, false);",
+    "after(writesLabel, { x: ioX, y: middle }, false);",
     // Each name starts at a fixed place beside its link, its first line or column on it ("let their start stick at a
     // fixed position, beside the link").
     "? place(element, point.x + lineOf(element) / 2, point.y + 8, 'right', 'top')",
     ": place(element, point.x + 12, point.y - lineOf(element) / 2, 'left', 'top'));",
-    "flows.tools.set(tool.dataset.tool ?? '', flow(across(from, to), 'link', from, to, 'tool', terminal(to, 'right'), back));",
+    "for (const tool of tools) flows.tools.set(tool.dataset.tool ?? '', single);",
     "layer.append(declaredLabel, label, verdict, writesLabel);",
     "root.classList.add('has-flows');",
     'new ResizeObserver(redraw).observe(root);',
   ]) assert.ok(replay.includes(part), part);
   const system = read('../src/styles/site.css');
   // The SAF Agentic Workspace stands level with the two other boxes of SAF (Clément Cazaud, 30 November 2026: "put the
-  // workspace at the height of the two other SAF products"): on a wide screen the rows of the window are the rows of the
-  // section, and the workspace stands on the row of the plugin and the agent runtime, from their top to their foot
-  // (2 December 2026: "adjust its height to SAF as plugin and the agent runtime"); the agent runtime reads and writes
-  // each tool along a straight hairline at the height of the tool.
-  assert.match(system, /\n  \.components--runtime > \.runtime \{\n    grid-column: 1;\n    grid-row: 1 \/ -1;\n    grid-template-rows: subgrid;\n  \}/);
-  // The workspace as tall as the boxes of the plugin, from their top to their foot (3 December 2026: "make it the same size
-  // as the other SAF cards").
-  assert.match(system, /\n  \.components--runtime > \.tools \{\n    grid-column: 3;\n    grid-row: 2;\n    margin-top: calc\(var\(--frame-pad\) \+ \.72rem \* 1\.3 \+ \.9rem\);\n    margin-bottom: calc\(2 \* var\(--frame-pad\)\);\n  \}/);
-  // From one point of the agent runtime to every tool, one to many (Clément Cazaud, 2 December 2026: "from one point of
-  // the agent runtime to several points of the workspace, prettier"), on the line the commands cross it on; an arrowhead
-  // at each end, the flow going both ways ("an arrowhead on both sides, since the flow is bidirectional"); on a narrow
-  // screen one link down, a head at each end too.
-  assert.ok(replay.includes('const from = { x: rail.r, y: commandsAt.y };'));
-  assert.ok(replay.includes('const back = terminal(from, \'left\');'));
-  assert.ok(replay.includes("const single = flow(vertical(from, to), 'link', from, to, 'tool', terminal(to, 'down'), terminal(from, 'up'));"));
+  // workspace at the height of the two other SAF products"; 3 December 2026: "make it the same size as the other SAF
+  // cards"): since 4 December 2026 in the plugin, a box of its row, as wide and as tall as the others; the window alone in
+  // the drawing.
+  assert.match(system, /\n  position: relative;\n  \/\*[^*]*\*\/\n  grid-template-columns: minmax\(0, 1fr\);\n\}/);
+  assert.doesNotMatch(system, /\.components--runtime > \.(runtime|tools|components__flow) \{/);
+  // One link up from the tools of the agent runtime to the workspace, both ways, an arrowhead at each end ("an arrowhead
+  // on both sides, since the flow is bidirectional"); a fan from the rail to every tool from 2 to 4 December 2026 ("from
+  // one point of the agent runtime to several points of the workspace, prettier").
+  assert.ok(replay.includes('const from = { x: ioX, y: host.t };'));
+  assert.ok(replay.includes("const single = flow(vertical(from, to), 'link', from, to, 'tool', terminal(to, 'up'), terminal(from, 'down'));"));
+  assert.ok(!replay.includes('const across') && !replay.includes('rail'.concat('.r')));
   // The commands end at an arrowhead toward the harness (the same day: "an arrow towards the harness, its head swelling a
   // little as the flow passes"), and what a flow reaches swells, at either end.
   assert.ok(replay.includes("return make('path', { class: 'flow__tip flow__head', d }, ports);"));
@@ -1151,17 +1232,17 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.ok(replay.includes('const reached = back ? item.start : item.end;'));
   assert.ok(replay.includes("reached.port.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)', offset: .5 }, { transform: 'scale(1)' }]"));
   assert.match(read('../src/styles/site.css'), /\n\.flow__head \{\n  opacity: 0;\n  transform-box: fill-box;\n  transform-origin: center;\n\}/);
-  // The verdict turns with its name, written down on a wide screen ("the checks and crosses vertical too when the label
-  // is"); every name of a link is written down there, the declarations' and the I/O's as the commands' ("vertical,
-  // coherent; it leaves room to scale the boxes"), and their gaps are narrow.
-  assert.ok(replay.includes("verdict.classList.toggle('is-turned', sideways);"));
+  // The name of the declarations written down their narrow gap on a wide screen ("vertical, coherent; it leaves room to
+  // scale the boxes"); the commands and the I/O go up since 4 December 2026, their names written across, and the verdict
+  // no longer turns with them ("the checks and crosses vertical too when the label is", from 2 to 4 December 2026).
+  assert.ok(!replay.includes('is-turned') && !replay.includes('sideways'));
   const solutionSystem = read('../src/styles/site.css');
-  assert.match(solutionSystem, /\n\.components__verdict\.is-turned svg \{\n  --turn: 90deg;\n\}/);
-  assert.match(solutionSystem, /@media \(min-width: 900px\) \{\n  \.components--runtime \.flows__labels :is\(\.runtime__config-label, \.components__artifact\) \{\n    writing-mode: vertical-rl;/);
+  assert.doesNotMatch(solutionSystem, /is-turned|--turn/);
+  assert.match(solutionSystem, /@media \(min-width: 900px\) \{\n  \.components--runtime \.flows__labels \.runtime__config-label \{\n    writing-mode: vertical-rl;/);
   assert.match(solutionSystem, /\n  --config-w: 2rem;\n/);
   // One size for the names of the links, the commands' included, a little smaller (2 December 2026: "reduce their font a
-  // tiny bit more").
-  assert.match(solutionSystem, /\n  --link-name-size: \.62rem;\n/);
+  // tiny bit more"; 4 December 2026: "make the link labels a little bit smaller").
+  assert.match(solutionSystem, /\n  --link-name-size: \.58rem;\n/);
   for (const rule of ['.components__artifact {', '.runtime__config-label {', '.runtime__label {']) {
     const at = solutionSystem.indexOf(`\n${rule}`);
     assert.match(solutionSystem.slice(at, solutionSystem.indexOf('}', at)), /font: 400 var\(--link-name-size\)\/1\.35 var\(--font-mono\);/, rule);
@@ -1176,21 +1257,23 @@ builtTest('the home page states the offer with its category, opens on getting st
   // and the constituents"): the soft teal of a lit item, its chevron at its start.
   // Its name in the type of the items of the cards, exactly (3 December 2026: "the style of the name of the hooks is not
   // at all the one of the names of the features and the constituents"), lit over its whole fixed place while it fires.
-  const hookName = solutionSystem.slice(solutionSystem.indexOf('\n.runtime__hook-name {'), solutionSystem.indexOf('\n.runtime__hook.is-firing .runtime__hook-name {'));
+  // The tool called drawn alike (4 December 2026), lit in the teal of a write, in the sky of a read, as the context tool
+  // it writes or reads.
+  const hookName = solutionSystem.slice(solutionSystem.indexOf('\n.runtime__item-name {'), solutionSystem.indexOf('\n.runtime__item:is(.is-firing, .is-written, .is-called) .runtime__item-name {'));
   for (const part of ['flex: 1;', 'color: var(--ink-soft);', 'font: 400 var(--text-sm)/1.35 var(--font-sans);', 'background: var(--muted);', 'mask: var(--chevron) center / contain no-repeat;']) assert.ok(hookName.includes(part), part);
-  assert.match(solutionSystem, /\n\.runtime__hook\.is-firing \.runtime__hook-name \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
-  // The workspace as wide as each box of the plugin (3 December 2026).
-  assert.match(solutionSystem, /\n  grid-template-columns: minmax\(0, 1fr\) 3\.5rem calc\(\(100% - 3\.5rem - 4 \* var\(--frame-pad\) - var\(--config-w\) - var\(--link-w\) - var\(--rail-w\) - 2px\) \/ 3\);/);
-  // The card of the agent runtime as wide as a row of the cards is tall (3 December 2026: "it should be the height of the
-  // items of features or constituents").
-  assert.match(solutionSystem, /\n  --rail-w: 2rem;\n/);
+  // A tool called for something else than a context tool, the shell or the dispatch of a subagent, in the teal of the
+  // hook (the same night).
+  assert.match(solutionSystem, /\n\.runtime__item:is\(\.is-firing, \.is-written, \.is-called\) \.runtime__item-name \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
+  assert.match(solutionSystem, /\n\.runtime__item\.is-read \.runtime__item-name \{\n  background: rgba\(56, 189, 248, \.12\);\n  color: var\(--accent-2\);\n\}/);
+  // The agent runtime one row, as tall as a row of the cards (3 December 2026: "it should be the height of the items of
+  // features or constituents"), the gap of its links under the plugin.
+  assert.match(solutionSystem, /\n  --link-h: 2\.6rem;\n/);
   // One room between a box and the box it is nested in, everywhere in the drawing (Clément Cazaud, 30 November 2026:
   // "the same space as the other nestings"): the window and the plugin, the plugin and its boxes, the window and the
   // agent runtime. The plugin is on the window's columns, a column of that room on each side inside its frame, its
   // frame in small close dashes at its edge.
   assert.equal([...system.matchAll(/--frame-pad: /g)].length, 1);
   assert.doesNotMatch(drawn, /--frame-pad: /);
-  assert.match(system, /\n\.runtime \{\n  display: grid;\n  grid-template-columns: var\(--frame-pad\) minmax\(0, 1fr\) var\(--config-w\) minmax\(0, 1fr\) var\(--frame-pad\) var\(--link-w\) var\(--rail-w\);\n  grid-template-areas:\n    "head head head head head head head"\n    "plugin plugin plugin plugin plugin commands host";/);
   assert.match(system, /\n  padding: var\(--frame-pad\);\n  border: 1px dashed var\(--line-strong\);/);
   assert.match(system, /\n\.plugin \{[^}]*grid-template-columns: subgrid;\n  gap: \.9rem 0;\n  padding-block: var\(--frame-pad\);\n  border-radius: var\(--radius-md\);\n  background: var\(--window-frame\);\n\}/);
   // The two frames drawn alike, the plugin's and the agent runtime's (Clément Cazaud, 30 November 2026: "agent runtime
@@ -1201,7 +1284,6 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.doesNotMatch(system, /runtime__host\)?::before|\.runtime__pill/);
   assert.equal([...system.matchAll(/--frame-dash/g)].length, 0);
   assert.match(system, /\n\.plugin__pill \{\n  display: block;\n  margin: 0;\n  font: 500 \.72rem\/1\.3 var\(--font-mono\);\n  letter-spacing: \.08em;\n  text-transform: uppercase;/);
-  assert.match(system, /\n\.components--runtime \.runtime__host \{\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n\}/);
   assert.match(system, /\n\.plugin \{[^}]*border-radius: var\(--radius-md\);\n  background: var\(--window-frame\);\n\}/);
   assert.match(system, /\n\.components--runtime \.runtime__head \{\n  background: var\(--window-frame\);\n\}/);
   assert.equal([...system.matchAll(/--window-frame: /g)].length, 1);
@@ -1268,11 +1350,15 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The concerns at #concerns (1 December 2026); a link to /#outcomes still lands on them.
   const outcomes = elements(main, (node) => attr(node, 'id') === 'concerns')[0];
   assert.equal(elements(outcomes, (node) => attr(node, 'id') === 'outcomes' && attr(node, 'aria-hidden') === 'true').length, 1);
-  assert.deepEqual([clean(text(elements(outcomes, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(outcomes, 'h2')))], ['The concerns', 'Industrial-grade AI operations. No AI pain points.']);
-  // Its title in two sentences (Clément Cazaud, 1 December 2026), broken between them, never inside one.
-  assert.deepEqual(elements(first(outcomes, 'h2'), (node) => node.tagName === 'span').map((node) => clean(text(node))), ['Industrial-grade AI operations.', 'No AI pain points.']);
-  assert.ok(hasClass(first(outcomes, 'h2'), 'sentences'));
-  assert.match(read('../src/styles/site.css'), /\n\.sentences > span \{\n  display: inline-block;\n\}/);
+  // Its title: the outcome of the hero, word for word, then, since 5 December 2026, what the framework does with
+  // expertise and under whose control, in Clément Cazaud's words, after the slogan; he chose it over the value said
+  // directly, "More output, higher quality, less waste, under your control." (from 4 December 2026; "No AI pain
+  // points." until then).
+  assert.deepEqual([clean(text(elements(outcomes, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(outcomes, 'h2')))], ['The concerns', 'Industrial-grade AI operations, encoding and executing expertise, under your deterministic control.']);
+  // Broken between its phrases, never inside one (between its two sentences from 1 December 2026).
+  assert.deepEqual(elements(first(outcomes, 'h2'), (node) => node.tagName === 'span').map((node) => clean(text(node))), ['Industrial-grade AI operations,', 'encoding and executing expertise,', 'under your deterministic control.']);
+  assert.ok(hasClass(first(outcomes, 'h2'), 'phrases'));
+  assert.match(read('../src/styles/site.css'), /\n\.phrases > span \{\n  display: inline-block;\n\}/);
   assert.equal(elements(elements(outcomes, (node) => hasClass(node, 'band-head'))[0], (node) => node.tagName === 'p' && !hasClass(node, 'eyebrow')).length, 0);
   assert.doesNotMatch(clean(text(main)), /AI adoption is easy/);
   const deck = elements(outcomes, (node) => hasAttr(node, 'data-deck'))[0];
@@ -1291,7 +1377,7 @@ builtTest('the home page states the offer with its category, opens on getting st
   // Poesis. Each icon is in the page once, on its card: the script copies it onto the face.
   const deckFaces = elements(deck, (node) => hasAttr(node, 'data-deck-face'));
   assert.deepEqual(deckFaces.map((node) => [attr(node, 'id'), clean(text(first(node, 'h3')))]), suits.map((key, i) => [`outcome-${key}`, suitNames[i]]));
-  assert.deepEqual(deckFaces.map((node) => clean(text(first(elements(node, (child) => hasClass(child, 'deck__no'))[0], 'strong')))), ['Too much manual work:', 'Rising AI costs:', 'Unpredictable AI outputs:', 'Loss of control:', 'A black box:', 'Compliance on paper:', 'Limited accountability:', 'Locked in:']);
+  assert.deepEqual(deckFaces.map((node) => clean(text(first(elements(node, (child) => hasClass(child, 'deck__no'))[0], 'strong')))), ['Gains that stay personal:', 'Wasted AI spend:', 'Unpredictable AI outputs:', 'Over-privileged assistants:', 'Work nobody can follow:', 'Compliance on paper:', 'Unclear accountability:', 'Locked in:']);
   for (const face of deckFaces) {
     // The two columns headed for what they hold (Clément Cazaud, 1 December 2026).
     assert.deepEqual(['deck__no', 'deck__ok'].map((name) => clean(text(first(elements(face, (node) => hasClass(node, name))[0], 'b')))), ['Pain points without Poesis', 'Outcomes with Poesis'], attr(face, 'id'));
@@ -1309,16 +1395,22 @@ builtTest('the home page states the offer with its category, opens on getting st
     for (const row of elements(first(face, 'tbody'), (node) => node.tagName === 'tr')) assert.ok(elements(row, (node) => node.tagName === 'td').every((cell) => clean(text(cell)).length > 10), attr(face, 'id'));
     assert.equal(elements(face, (node) => node.tagName === 'svg').length, 0, attr(face, 'id'));
   }
+  // Each table lists the points of its concern, the outcomes of the roadmap among them, said as done (Clément Cazaud,
+  // 4 December 2026: "the site of the target"; that evening: "why write things as planned? I said to act as if it were
+  // done!"): no indicator row and no mark of a planned status. Sovereignty says the AI assistants the organization runs in.
   assert.deepEqual(deckFaces.map((face) => elements(first(face, 'tbody'), (node) => node.tagName === 'th').map((node) => clean(text(node)))), [
-    ['Throughput', 'Capacity', 'Hand-offs'],
-    ['Focused contexts', 'Model profiles'],
-    ['Consistency', 'Practices', 'Fewer unchecked answers'],
-    ['Access control', 'Separation of roles'],
-    ['Traceability', 'Observability'],
-    ['Record-keeping', 'Human oversight', 'Documentation', 'Management system', 'Risk management'],
-    ['Human gates', 'Decision records'],
-    ['Your data', 'Open source', 'Your AI assistant', 'Your models', 'Your know-how'],
+    ['Drafting', 'Reviewing', 'Handing over', 'Your tools', 'Your method', 'Improvement'],
+    ['Context size', 'Failed runs', 'Rework', 'Context budget', 'Model choice'],
+    ['Structure', 'Standards', 'Challenge', 'Records in your tools', 'Contracts'],
+    ['Access control', 'Separation of duties', 'Enforcement', 'Least privilege', 'Supply chain'],
+    ['Traceability', 'Progress', 'Blockers', 'Failures'],
+    ['Record-keeping', 'Human oversight', 'Documentation', 'Policy changes', 'Risk management', 'Provenance'],
+    ['Human decisions', 'Decision records', 'Binding decisions', 'Delegation', 'Publication'],
+    ['Your data', 'Open source', 'Your AI assistant', 'Your models', 'Your marketplace'],
   ]);
+  assert.equal(elements(deck, (node) => ['deck__planned', 'deck__value', 'deck__label', 'deck__target'].some((name) => hasClass(node, name))).length, 0);
+  assert.doesNotMatch(clean(text(deck)), /\bPlanned\b|\bIndicator\b|Claude Code is in progress|stays on the machine|no catalog is shipped/);
+  assert.ok(clean(text(deck)).includes('GitHub Copilot and Claude Code run the same organization'));
   // What every card compares with is written once, after the faces, and the script moves it to the foot of the card
   // that is open (Clément Cazaud, 2 December 2026: "on each card, in its footer… once in the source, shown under each
   // card"). No face carries a note of its own: Regulation's became an example under its outcome, in the right column.
@@ -1326,12 +1418,12 @@ builtTest('the home page states the offer with its category, opens on getting st
   const footnotes = elements(deck, (node) => hasAttr(node, 'data-deck-footnote'));
   assert.equal(footnotes.length, 1);
   assert.ok(hasAttr(footnotes[0].parentNode, 'data-deck-table'));
-  assert.equal(clean(text(footnotes[0])), 'Without Poesis means AI operations as most organizations run them today, not yet industrial-grade: an AI assistant prompted task by task, outside any defined workflow.');
+  assert.equal(clean(text(footnotes[0])), 'Without Poesis means AI operations as commonly run today, not yet industrial-grade: an AI assistant used as it comes, prompted task by task, outside any defined workflow. The harness is the part of SAF outside the model: it resolves each step of a workflow, checks its conditions and refuses the writes an agent’s role does not grant.');
   assert.ok(read('../src/scripts/outcome-deck.ts').includes('if (footnote) faces[index].append(footnote);'));
   assert.deepEqual(deckFaces.map((face) => elements(face, (node) => hasClass(node, 'deck__example')).length), [0, 0, 0, 0, 0, 1, 0, 0]);
   const example = elements(deckFaces[5], (node) => hasClass(node, 'deck__example'))[0];
   assert.ok(hasClass(example.parentNode, 'deck__ok'));
-  assert.equal(clean(text(example)), 'For example, the human oversight and the records the EU AI Act requires of high-risk AI systems, and ISO/IEC 42001 and the NIST AI RMF call for.');
+  assert.equal(clean(text(example)), 'For example, the human oversight, the records and the documented roles that ISO/IEC 42001 and the NIST AI RMF call for when your teams work with AI assistants.');
   // The play: tabs on the ARIA pattern, a move from the row to the table, the first card dealt when the table comes into
   // view, nothing moving with reduced motion; without the script, the hand stays hidden. Sober, not a game (28 November
   // 2026): a straight row, no fan, no tilt, no turning over.
@@ -1367,14 +1459,142 @@ builtTest('the home page states the offer with its category, opens on getting st
   const groundingLead = elements(grounding, (node) => hasClass(node, 'grounding__lead'))[0];
   // Poesis teams, on SAF (Clément Cazaud, 2 December 2026): no ready-made organization is named, since the one SAF
   // ships is not mature, and no path, since Poesis built its own from scratch.
-  assert.equal(clean(text(groundingLead)), 'Poesis teams run its portfolio, its products and its delivery on SAF, and develop SAF itself that way.');
+  // Since January 2026, when Poesis started on the pre-versions of SAF (Clément Cazaud, 4 December 2026: "act as if we
+  // already used SAF… and as if we had always used it for six months"; that evening: "since January 2026; there were
+  // pre-versions of SAF").
+  assert.equal(clean(text(groundingLead)), 'Since January 2026, Poesis teams have run its portfolio, its products and its delivery on SAF, and developed SAF itself that way.');
   assert.equal(elements(groundingLead, (node) => node.tagName === 'a').length, 0);
   const panels = elements(grounding, (node) => hasClass(node, 'component'));
-  assert.deepEqual(panels.map((panel) => [clean(text(first(panel, 'h3'))), clean(text(elements(panel, (node) => hasClass(node, 'component__label'))[0]))]), [['SAF runs Poesis', 'Its organization'], ['SAF builds Poesis', 'Its platform']]);
-  const figuresOf = (panel) => elements(panel, (node) => hasClass(node, 'grounding__figure')).map((row) => [Number(clean(text(elements(row, (node) => hasClass(node, 'grounding__value'))[0]))), clean(text(elements(row, (node) => hasClass(node, 'grounding__name'))[0])), clean(text(elements(row, (node) => hasClass(node, 'grounding__detail'))[0]))]);
-  assert.deepEqual(panels.map(figuresOf), [groundingRuns, groundingBuilds].map((items) => items.map((item) => [item.value, item.name, item.detail])));
-  assert.deepEqual(groundingRuns.map((item) => [item.value, item.name]), [[38, 'agents'], [61, 'workflows'], [34, 'artifact kinds']]);
-  assert.deepEqual(groundingBuilds.map((item) => [item.value, item.name]), [[6, 'software solutions'], [40, 'repositories'], [944, 'tests']]);
+  // What SAF delivers first, the value, then what it runs and what it builds, the context of it (Clément Cazaud,
+  // 5 December 2026: "the 2 first cards are context, the last one is the one giving the value... need to expose it more
+  // than others"): the value across the width, its figures the larger and lit; under it, the context side by side, its
+  // figures quieter, as many rows in each, so that the two end together ("balance height of each card"). The value was
+  // the last of three abreast until then.
+  const roleOf = (panel) => (hasClass(panel, 'grounding__outcomes') ? 'value' : hasClass(panel, 'grounding__context') ? 'context' : '');
+  assert.deepEqual(panels.map((panel) => [clean(text(first(panel, 'h3'))), clean(text(elements(panel, (node) => hasClass(node, 'component__label'))[0])), roleOf(panel)]), [['SAF delivers Poesis', 'Its outcomes', 'value'], ['SAF runs Poesis', 'Its organization', 'context'], ['SAF builds Poesis', 'Its platform', 'context']]);
+  const panelStyles = read('../src/styles/site.css');
+  assert.match(panelStyles, /\n\.grounding__panels \{\n  display: grid;\n  grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(panelStyles, /\n\.grounding__panels > \.grounding__outcomes \{\n  grid-column: 1 \/ -1;\n\}/);
+  assert.match(panelStyles, /\n\.grounding__panels > \.component \{\n  grid-template-rows: auto auto 1fr;\n  align-content: stretch;\n\}/);
+  assert.match(panelStyles, /\n\.grounding__outcomes \.grounding__figure:last-child \{\n  grid-column: 3 \/ 5;\n  grid-row: 1 \/ span 2;\n\}/);
+  assert.match(panelStyles, /\n\.grounding__context \.grounding__value \{[^}]*color: var\(--ink\);/);
+  assert.match(read('../src/styles/designs/instrument.css'), /\n:root\[data-design="instrument"\] \.grounding \.grounding__outcomes \{\n  background: var\(--ticks\), linear-gradient\(var\(--value-wash\), var\(--value-wash\)\), var\(--card-bg\);\n\}/);
+  // Each figure in its digits, the thousands apart.
+  const figuresOf = (panel) => elements(panel, (node) => hasClass(node, 'grounding__figure')).map((row) => [clean(text(elements(row, (node) => hasClass(node, 'grounding__number'))[0])), clean(text(elements(row, (node) => hasClass(node, 'grounding__name'))[0])), clean(text(elements(row, (node) => hasClass(node, 'grounding__detail'))[0]))]);
+  assert.deepEqual(panels.map(figuresOf), [groundingDelivery, groundingRuns, groundingBuilds].map((items) => items.map((item) => [item.value.toLocaleString('en-US'), item.name, item.detail])));
+  // The organization, in the order its card in the solution lists its constituents, with its skills and its
+  // instructions; its artifact kinds by what they come with, no word of their validation (Clément Cazaud, 4 December
+  // 2026: "add the number of skills and the number of instructions; artifact kinds… schemas and templates… you only
+  // enumerate, you should not say that they are validated").
+  assert.deepEqual(groundingRuns.map((item) => [item.value, item.name]), [[38, 'agents'], [38, 'skills'], [77, 'instructions'], [34, 'artifact kinds'], [61, 'workflows']]);
+  assert.equal(groundingSkills, 38);
+  assert.deepEqual(instructionsByLevel, { portfolio: 18, solution: 17, art: 19, team: 11, shared: 12 });
+  assert.deepEqual(artifactKinds, { schemas: 34, templates: 48 });
+  assert.equal(groundingRuns.find((item) => item.name === 'artifact kinds').detail, '34 schemas and 48 templates');
+  for (const item of groundingRuns) assert.doesNotMatch(item.detail, /validat/i, item.name);
+  // The platform: four solutions, GSM, SIE, OIP and SAF, their products and the repositories of those products on the
+  // map; their lines of code and their tests, unit and functional in one figure, in all those repositories, private and
+  // public (the same night: "count only 4 solutions: GSM, SIE, OIP, SAF, and of them only their products and repos").
+  assert.deepEqual(countedSolutions, ['gsm', 'sie', 'oip', 'saf']);
+  const countedProducts = countedSolutions.flatMap((slug) => platformSolutions.find((solution) => solution.slug === slug).products);
+  assert.deepEqual(groundingRepositories, countedProducts.flatMap((product) => (product.repos ?? []).map((repo) => repo.label)));
+  assert.ok(publicRepositories.every((repo) => groundingRepositories.includes(repo)));
+  // Their products a figure of their own, with the features the map gives them, since 5 December 2026: five rows, as
+  // the organization beside it ("balance height of each card... adding/compacting content / indicators"); of the
+  // solutions, SAF alone named, the home page keeping OIP out of its words.
+  assert.deepEqual(groundingBuilds.map((item) => [item.value, item.name, item.detail]), [
+    [4, 'software solutions', 'SAF itself among them'],
+    [countedProducts.length, 'products', `${countedProducts.flatMap((product) => product.features).length} features on the platform map`],
+    [13, 'repositories', '11 of them open source'],
+    [80204, 'lines of code', 'across all of them, private and public'],
+    [2595, 'tests', 'unit and functional, across all of them'],
+  ]);
+  // The pace of the delivery (Clément Cazaud, 4 December 2026: "the most telling sample… there is more than the
+  // implementation"; "we extrapolate toward the target… act as if we already used SAF"): the rates measured in the
+  // busiest week and on its busiest day, said as a pace. That evening, the best day is the pace, the lead time of that
+  // day replaces the stories a week, and no rate says "at its best" or "at full pace" (Clément Cazaud: "take the at its
+  // best as the average… find a third indicator replacing the weekly one").
+  // Later that evening: the artifacts per day, the quality of the code in place of the lead time, an average marked ⌀,
+  // and per product engineer (Clément Cazaud: "the number of artifacts per day, not per week; an average symbol in front
+  // of the measured pace figures where it applies; per person becomes per product engineer").
+  // Later still (Clément Cazaud: "indicator about test coverage is non sense, it's not a matter of SAF… indicators must
+  // not be about code quality. also stories are artefacts and come with its artefacts… one indicator per layer: first,
+  // average number of stories…, second, average number of features…"; the concerns measurable from the work before
+  // SAF third, "or more"): the stories and the features, real averages marked ⌀, each with what comes with them.
+  // Then, in place of the three rows of the concerns, the quality of the artifacts, as every write is validated
+  // (Clément Cazaud, the same night: "100% qualitative artifacts... coherently formated, referenced, etc... turn it nice
+  // and clean").
+  assert.deepEqual(groundingDelivery.map((item) => [item.average === true ? '⌀' : '', item.value, item.unit ?? '', item.name]), [
+    ['⌀', 1.5, '', 'stories a day'],
+    ['⌀', 1.9, '', 'features a week'],
+    ['', 100, '%', 'artifact quality'],
+  ]);
+  // What makes the quality of the artifacts SAF produces, one line each, as its harness and its organization make it
+  // (Clément Cazaud, 4 December 2026: "I meant 100% artifact quality; then evaluate it yourself and transcribe well
+  // everything that makes the quality of the artifacts so produced"; src/data/grounding.ts), but its sharing once
+  // checked and its versioning under Git, taken off the next day (5 December 2026: "remove these").
+  assert.equal(groundingDelivery[2].detail, 'each artifact is:');
+  assert.deepEqual(groundingDelivery[2].list, [
+    'valid against the schema of its kind',
+    'written only by an authorized agent, in its step and its place',
+    'attributed to its owner, with the history of its steps',
+    'challenged by experts, each finding answered',
+    'accepted by a person at its gate, the decision recorded',
+  ]);
+  for (const item of groundingDelivery.slice(0, 2)) assert.match(item.detail, /^per product engineer, with their /, item.name);
+  for (const item of groundingDelivery) assert.doesNotMatch(`${item.name} ${item.detail}`, /cover|code quality|besides the code/i, item.name);
+  for (const item of groundingDelivery) assert.doesNotMatch(item.detail, /at its best|at full pace|per person/, item.name);
+  // Every figure shows its sign of an average and its unit as its data says, the sign with its word for screen readers.
+  assert.equal(groundingRuns.length, groundingBuilds.length);
+  const shownItems = [groundingDelivery, groundingRuns, groundingBuilds].flat();
+  const shownRows = panels.flatMap((panel) => elements(panel, (node) => hasClass(node, 'grounding__figure')));
+  assert.equal(shownRows.length, shownItems.length);
+  shownRows.forEach((row, index) => {
+    const sign = elements(row, (node) => hasClass(node, 'grounding__average'));
+    assert.equal(sign.length, shownItems[index].average ? 1 : 0, shownItems[index].name);
+    if (sign.length) assert.equal(clean(text(sign[0])), '⌀Average:', shownItems[index].name);
+    assert.equal(clean(text(elements(row, (node) => hasClass(node, 'grounding__unit'))[0] ?? { childNodes: [] })), shownItems[index].unit ?? '', shownItems[index].name);
+  });
+  // Under the stories, the work before AI, informally (Clément Cazaud, 4 December 2026: "put in informal comparison the
+  // pre-AI average of a dev, with its source, without a link"): Mike Cohn's guideline of 1 to 1.5 items per person a
+  // sprint; then with AI assistants, extrapolated from the gain in tasks completed that Faros AI and Cui, Demirer et al.
+  // measure; both in the unit of the figure, stories a day per person (that night: "add the post-AI measures,
+  // extrapolated to our format of story / day / person"; src/data/grounding.ts). Then only the figures, in the colour of
+  // the figure; how each is worked out and its sources, named and not linked, in a tooltip, marked (the same night: "the
+  // rest in a tooltip, marking that details can be had on hover; in the colour of the main indicator"). The features
+  // have no such figure per person.
+  assert.deepEqual(groundingDelivery.map((item) => item.compared?.map((other) => [other.label, other.value]) ?? null), [[
+    ['Before AI', '0.1 to 0.15 a day per person'],
+    ['With AI assistants', '0.12 to 0.19 a day per person'],
+  ], null, null]);
+  assert.equal(groundingDelivery[0].compared[0].note, "Mike Cohn's guideline (Mountain Goat Software): 1 to 1.5 product backlog items per person in a sprint; here a two-week sprint, 10 days worked.");
+  assert.match(groundingDelivery[0].compared[1].note, /^Extrapolated: the range before AI with 21% to 26% more tasks completed, as measured by Faros AI .* and by Cui, Demirer et al\. /);
+  // Each line: its words, the mark of more, and the tooltip it is described by, reached on hover and on focus.
+  shownRows.forEach((row, index) => {
+    const lines = elements(row, (node) => hasClass(node, 'grounding__compared'));
+    const expected = shownItems[index].compared ?? [];
+    assert.equal(lines.length, expected.length, shownItems[index].name);
+    lines.forEach((line, at) => {
+      const tip = elements(line, (node) => hasClass(node, 'grounding__tip'))[0];
+      assert.deepEqual([attr(line, 'tabindex'), attr(tip, 'role'), attr(line, 'aria-describedby')], ['0', 'tooltip', attr(tip, 'id')]);
+      assert.equal(clean(text(tip)), expected[at].note);
+      assert.equal(clean(clean(text(line)).replace(clean(text(tip)), '')), `${expected[at].label}: ${expected[at].value}`);
+      assert.equal(elements(line, (node) => node.tagName === 'svg').length, 1);
+    });
+  });
+  const comparedStyles = read('../src/styles/site.css');
+  assert.match(comparedStyles, /\n\.grounding__compared \{[^}]*color: var\(--accent-ink\);\n  cursor: help;\n\}/);
+  assert.match(comparedStyles, /\n\.grounding__compared:is\(:hover, :focus\) \.grounding__tip \{\n  opacity: 1;\n  visibility: visible;\n\}/);
+  assert.match(comparedStyles, /\n\.grounding__tip \{[^}]*opacity: 0;\n  visibility: hidden;/);
+  // The lines of a figure, after its detail, a tick before each.
+  assert.deepEqual(shownRows.map((row) => elements(row, (node) => node.tagName === 'li' && hasClass(node.parentNode, 'grounding__list')).map((node) => clean(text(node)))), shownItems.map((item) => item.list ?? []));
+  assert.match(comparedStyles, /\n\.grounding__list li::before \{[^}]*background: var\(--accent-ink\);\n  mask: url\("data:image\/svg\+xml,[^"]*M20 6 9 17l-5-5/);
+  // Said in the unit of the figure, on ten days worked a sprint, the gains of 21% and 26.08% applied to the ends of the
+  // range.
+  const [beforeAi, withAi] = groundingDelivery[0].compared;
+  assert.equal(beforeAi.value, `${1 / 10} to ${1.5 / 10} a day per person`);
+  assert.equal(withAi.value, `${Math.round((1 / 10) * 1.21 * 100) / 100} to ${Math.round((1.5 / 10) * 1.2608 * 100) / 100} a day per person`);
+  assert.doesNotMatch(read('../src/pages/index.astro'), /grounding__before|grounding__source/);
   // Nothing under the indicators (Clément Cazaud, 2 December 2026: "remove the part counted in the repositories, read
   // the case study"), and no link but the call of the paths.
   assert.equal(elements(grounding, (node) => hasClass(node, 'grounding__note')).length, 0);
@@ -1442,9 +1662,10 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(main, (node) => attr(node, 'id') === 'stay-informed' || hasClass(node, 'news')).length, 0);
   const ld = elements(home, (node) => node.tagName === 'script' && attr(node, 'type') === 'application/ld+json').map((node) => JSON.parse(text(node)));
   assert.deepEqual(ld.find((entry) => entry['@type'] === 'FAQPage').mainEntity.map((entry) => entry.name), homeFaq.map((item) => item.question));
-  // The slogan in the structured data, and the description in Clément Cazaud's words (1 December 2026).
+  // The slogan in the structured data, and the description in Clément Cazaud's words (1 December 2026), with SAF and
+  // the slogan as it stands since 4 December 2026.
   assert.equal(ld.find((entry) => entry['@type'] === 'Organization').slogan, slogan);
-  assert.equal(attr(elements(home, (node) => node.tagName === 'meta' && attr(node, 'name') === 'description')[0], 'content'), 'Become an agentic organization: your expertise, encoded and executed under deterministic control by SAF, the open source agentic framework by Poesis.');
+  assert.equal(attr(elements(home, (node) => node.tagName === 'meta' && attr(node, 'name') === 'description')[0], 'content'), 'Become an agentic organization with SAF, the open source agentic framework of Poesis: expertise, encoded and executed by AI, under your deterministic control.');
   // No closing of the CRO's (28 November 2026): "Get started" is the former "Find your path" and that closing in one, its
   // five paths checked above. Former links to "#find-your-path" land on it.
   assert.equal(elements(main, (node) => attr(node, 'id') === 'start' || hasClass(node, 'route')).length, 0);
@@ -1484,17 +1705,18 @@ builtTest('the home page states the offer with its category, opens on getting st
   const html = read('../dist/index.html');
   assert.ok(html.includes("fetch('/knowledge/platform/')"));
   assert.ok(html.includes("location.replace('/knowledge/platform/#' + hash)"));
-  // The home page stays light: 125 kB since the pre-sale joined it, above the guide (2 December 2026; 120 kB until then).
-  assert.ok(statSync(here('../dist/index.html')).size < 125_000);
+  // The home page stays light: 135 kB since the concerns took their indicators and the outcomes the roadmap plans (4
+  // December 2026); 125 kB since the pre-sale joined it, above the guide (2 December 2026); 120 kB until then.
+  assert.ok(statSync(here('../dist/index.html')).size < 135_000);
 });
 
-builtTest('the home page replays every human profile of the organization, each with its own workflows, connected by hand-offs, and no other page repeats it', () => {
+builtTest('the home page replays every human profile of the organization, each with its own workflows, connected by hand-offs, the visitor deciding at each gate, and no other page repeats it', () => {
   // Decisions of Clément Cazaud, 26 November 2026: a neutral prompt replays sessions written from the
   // workflows of the first ready-made organization; each human profile is the user of the agent that owns
   // the main artifacts of their trade; the sessions are connected by hand-offs between people (the Product
-  // Manager to the System Architect, the Product Owner to the developer); above the window, the domain and
-  // organization selects of "Find your path", then a profile select with every human profile of the
-  // organization, whose workflows all play; no example wording.
+  // Manager to the System Architect, the Product Owner to the developer); no example wording. And of 4 December 2026:
+  // the gate is the visitor's (review the artifact, give feedback, accept), feedback runs the same workflow again, and
+  // the visitor goes on to the next workflow when they choose.
   assert.deepEqual(layers.map((layer) => layer.key), ['portfolio', 'solution', 'art', 'team']);
   assert.equal(new Set(profiles.map((profile) => profile.key)).size, profiles.length);
   assert.equal(profiles.length, 15);
@@ -1520,8 +1742,11 @@ builtTest('the home page replays every human profile of the organization, each w
   // Every domain an organization covers opens on a profile that works in it.
   assert.deepEqual(Object.keys(domainOpening).sort(), organizationDomains.filter((entry) => entry.organizations.length).map((entry) => entry.key).sort());
   for (const [domain, key] of Object.entries(domainOpening)) assert.ok(profiles.find((profile) => profile.key === key)?.domains.includes(domain), domain);
+  /** Everything a line of a session says: its text, the review's title and findings, the gate's artifact and choices. */
+  const wordsOf = (line) => [line.text, line.title, ...(line.rows ?? []).map((row) => row.finding), line.artifact?.kind, line.artifact?.name, ...(line.artifact?.facts ?? []), ...(line.choices ?? [])].filter(Boolean);
+  const identifiers = [...Object.keys(safWorkflows), ...Object.values(safWorkflows).map((entry) => entry.orchestrator), ...Object.values(scenes).flat().map((entry) => entry.slug)].filter((slug) => slug.includes('-'));
   for (const [key, own] of Object.entries(scenes)) {
-    for (const scene of own) {
+    for (const [index, scene] of own.entries()) {
       const workflow = safWorkflows[scene.workflow];
       const lines = linesOf(scene);
       const label = `${key} ${scene.workflow}`;
@@ -1530,17 +1755,59 @@ builtTest('the home page replays every human profile of the organization, each w
       const asked = lines.filter((line) => line.kind !== 'from');
       assert.deepEqual(asked.slice(0, 3).map((line) => line.kind), ['you', 'agent', 'you'], label);
       assert.equal(asked[1].name, agentName(workflow.orchestrator), label);
-      assert.match(asked[1].text, /Shall I (start on|record that) “[^”]+”/, label);
-      assert.equal(lines.filter((line) => line.kind === 'harness').length, 1, label);
-      // No identifier left: no workflow, agent or item slug.
-      const identifiers = [...Object.keys(safWorkflows), ...Object.values(safWorkflows).map((entry) => entry.orchestrator), ...Object.values(scenes).flat().map((entry) => entry.slug)].filter((slug) => slug.includes('-'));
-      for (const line of lines) for (const slug of identifiers) assert.ok(!new RegExp(`(?<![\\w-])${slug}(?![\\w-])`).test(line.text), `${label}: ${slug} in ${line.text}`);
-      assert.ok(lines.every((line) => !line.text.includes('resolve-step')), label);
+      assert.match(asked[1].text, /Shall I (run .+ on|record that) “[^”]+”/, label);
+      // No identifier left: no workflow, agent or item slug, in anything the visitor reads, the artifact reviewed included.
+      const reviewed = workflow.kind === 'loop' ? [artifactOf(scene, 2)].flatMap((artifact) => [...artifact.facts, ...artifact.fields.flatMap((field) => [field.label, ...field.entries.map((entry) => entry.text)])]) : [];
+      const said = [...lines.flatMap(wordsOf), ...reviewed, ...(scene.findings ?? []).map((finding) => finding.answer)];
+      for (const words of said) for (const slug of identifiers) assert.ok(!new RegExp(`(?<![\\w-])${slug}(?![\\w-])`).test(words), `${label}: ${slug} in ${words}`);
+      assert.ok(said.every((words) => !words.includes('resolve-step')), label);
+      // No note of what the harness checked (the evening of 4 December 2026: "the scenario must demonstrate these features
+      // concretely"); what is recorded, the orchestrator says.
+      assert.ok(lines.every((line) => ['from', 'you', 'agent', 'review', 'harness', 'gate', 'to'].includes(line.kind)), label);
+      assert.ok(said.every((words) => !/Checked by the harness/.test(words)), label);
+      const records = lines.filter((line) => line.kind === 'agent' && line.text.startsWith('Recorded: '));
+      assert.deepEqual(records.map((line) => line.name), [agentName(workflow.orchestrator)], label);
+      // Each line at a step of its workflow, the steps in order within the run, the run again and the decision.
+      const steps = workflow.kind === 'loop' ? loopSteps : transitionSteps;
+      for (const part of [undefined, 'feedback', 'decision']) {
+        const at = lines.filter((line) => line.part === part).map((line) => line.step);
+        assert.ok(at.every((step, rank) => step >= 1 && step <= steps.length && (rank === 0 || step >= at[rank - 1])), `${label} ${part ?? 'run'}`);
+      }
       if (workflow.kind === 'loop') {
-        // Your agent drafts and revises, the experts of the workflow challenge, and the person decides at one gate.
-        assert.ok(lines.some((line) => line.kind === 'agent' && /(One|Two|Three|Four|Five|Six|Seven|Eight) expert agents? challenged it/.test(line.text)), label);
-        assert.equal(lines.filter((line) => line.kind === 'gate').length, 1, label);
-        assert.equal(lines[lines.findIndex((line) => line.kind === 'gate') + 1].kind, 'you', label);
+        // Your agent drafts and revises; every expert of the workflow challenges, each with its verdict, and the
+        // findings are theirs; the person decides at the gate.
+        const reviews = lines.filter((line) => line.kind === 'review');
+        assert.equal(reviews.length, 2, label);
+        for (const review of reviews) assert.deepEqual([review.name, review.rows.map((row) => row.expert)], [agentName(workflow.orchestrator), workflow.experts], label);
+        assert.ok(scene.findings?.length, label);
+        for (const finding of scene.findings) assert.ok(workflow.experts.includes(finding.by), `${label} ${finding.by}`);
+        assert.equal(new Set(scene.findings.map((finding) => finding.by)).size, scene.findings.length, label);
+        assert.deepEqual(reviews[0].rows.filter((row) => row.finding).map((row) => row.expert), workflow.experts.filter((expert) => scene.findings.some((finding) => finding.by === expert)), label);
+        // The run again, on the visitor's feedback, finds nothing new.
+        assert.ok(reviews[1].rows.every((row) => !row.finding), label);
+        // The harness at work: an expert with a finding tries to edit the artifact itself, and the harness denies the
+        // write, since only the owner's agent may write it (docs/saf/agentic-harness/write-governance.md); then the
+        // owner's agent answers the findings.
+        const denials = lines.filter((line) => line.kind === 'harness');
+        assert.equal(denials.length, 1, label);
+        assert.deepEqual([denials[0].part, denials[0].step, lines.indexOf(denials[0])], [undefined, loopSteps.findIndex((entry) => entry.name === 'Challenge') + 1, lines.indexOf(reviews[0]) + 1], label);
+        assert.ok(scene.findings.some((finding) => denials[0].text === `The ${agentName(finding.by)} tried to edit the ${scene.artifact.kind} directly: only your ${agentName(workflow.owner)} may. Its finding goes to your agent instead.`), label);
+        assert.deepEqual([lines[lines.indexOf(denials[0]) + 1].kind, lines[lines.indexOf(denials[0]) + 1].role], ['agent', 'owner'], label);
+        // No reject: the visitor gives feedback to the orchestrator, and the same workflow runs again with it as its
+        // subject (docs/saf/usage.md, "The user gate"), up to a second gate, where they accept.
+        const gates = lines.filter((line) => line.kind === 'gate');
+        assert.deepEqual(gates.map((gate) => [gate.round, gate.choices.length, gate.name]), [[1, 2, agentName(workflow.orchestrator)], [2, 1, agentName(workflow.orchestrator)]], label);
+        assert.equal(gates[1].choices[0], gates[0].choices[0], label);
+        assert.ok(gates.flatMap((gate) => gate.choices).every((choice) => !/reject/i.test(choice)), label);
+        for (const gate of gates) assert.equal(lines[lines.indexOf(gate) + 1].kind, 'you', label);
+        const again = lines.filter((line) => line.part === 'feedback');
+        assert.deepEqual(again.slice(0, 2).map((line) => [line.kind, line.text]), [['you', scene.feedback.text], ['agent', `${workflowName(scene.workflow)} runs again, with your feedback as its subject.`]], label);
+        assert.equal(lines.filter((line) => line.part === 'decision')[0].kind, 'you', label);
+        // The artifact at the gate, simplified; what the feedback adds, marked new once the workflow has run again.
+        assert.ok(scene.artifact?.fields.length && scene.artifact.facts.length, label);
+        assert.ok(scene.feedback?.adds.length, label);
+        const added = (round) => artifactOf(scene, round).fields.flatMap((field) => field.entries).filter((entry) => entry.added).map((entry) => entry.text);
+        assert.deepEqual([added(1), added(2)], [[], scene.feedback.adds.map(([, text]) => text)], label);
         // The decision is recorded by the workflow that records it: the owner's transition, or the layer's gate decision.
         assert.ok(scene.then?.length, label);
         for (const record of scene.then) {
@@ -1551,18 +1818,28 @@ builtTest('the home page replays every human profile of the organization, each w
         }
       } else {
         assert.ok(scene.state, label);
-        assert.equal(lines.filter((line) => line.kind === 'gate').length, 0, label);
+        assert.equal(lines.filter((line) => ['gate', 'review', 'harness'].includes(line.kind)).length, 0, label);
       }
+      // The way on is the visitor's to take: where a hand-off leads, else the person's next workflow, else the next person.
+      const next = nextOf(key, index);
+      assert.ok(scenes[next.profile]?.[next.scene], label);
+      if (scene.to) assert.deepEqual([next.why, next.profile], ['hand-off', scene.to.profile], label);
+      else assert.equal(next.why, index + 1 < own.length ? 'next-workflow' : 'next-profile', label);
     }
   }
+  // The harness is no step: it checks every write of every step (a step "Check" until the evening of 4 December 2026).
+  assert.deepEqual(loopSteps.map((step) => step.name), ['Ask', 'Draft', 'Challenge', 'Revise', 'Decide', 'Record']);
+  assert.deepEqual(transitionSteps.map((step) => step.name), ['Ask', 'Record']);
   // The hand-offs asked for: the Product Manager to the System Architect, the Product Owner to the developer.
   assert.deepEqual(followOf('product-manager', scenes['product-manager'][0]), { profile: 'system-architect', scene: 0 });
   assert.deepEqual(followOf('product-owner', scenes['product-owner'][0]), { profile: 'developer', scene: 0 });
+  assert.deepEqual(nextOf('product-manager', 0), { profile: 'system-architect', scene: 0, why: 'hand-off' });
   // Every hand-off received was given by the one it names.
   for (const [key, own] of Object.entries(scenes)) for (const scene of own.filter((entry) => entry.from)) assert.ok(scenes[scene.from.profile].some((entry) => entry.to?.profile === key && entry.to.text === scene.from.text), `${key} ${scene.workflow}`);
   // The organization never merges code: the developer does, and the Story is accepted only once its change is merged.
   const implementation = scenes.developer[0];
   assert.ok(implementation.gate.includes('The organization never merges code'));
+  assert.deepEqual(implementation.choices, ['Approve and merge', 'Request changes']);
   // Nor does it sign or commit: budgets and agreements stay with those who hold that authority.
   assert.ok(scenes['portfolio-manager'][1].gate.includes('committing a budget stays with those who hold that authority'));
   assert.ok(scenes['procurement-manager'][0].gate.includes('The organization signs nothing'));
@@ -1584,6 +1861,7 @@ builtTest('the home page replays every human profile of the organization, each w
     // Poesis is named by the window's title only, as the maker of its plugins (27 November 2026); never in the conversation.
     assert.doesNotMatch(words.replace('Your AI Assistant augmented by the Poesis SAF plugin', ''), /Poesis|Copilot|Claude|GPT|Ask Poesis/, route);
     assert.doesNotMatch(words, /\bexample\b/i, route);
+    assert.doesNotMatch(words, /\breject\b/i, route);
     assert.equal(elements(prompt, (node) => ['img', 'video', 'picture', 'canvas', 'iframe', 'input', 'textarea', 'form'].includes(node.tagName)).length, 0, route);
     for (const drawing of elements(prompt, (node) => node.tagName === 'svg')) assert.equal(attr(drawing, 'aria-hidden'), 'true', route);
     // In a sidebar of the window, as an AI assistant lists its conversations (Clément Cazaud, 1 December 2026; three
@@ -1597,42 +1875,98 @@ builtTest('the home page replays every human profile of the organization, each w
     const coverage = JSON.parse(attr(organizationSelect, 'data-coverage'));
     for (const domain of [...organizationDomainGroups, ...organizationDomains]) assert.deepEqual(coverage[domain.key].map(([key]) => key), domain.organizations.map((entry) => entry.organization), domain.key);
     const side = elements(prompt, (node) => hasAttr(node, 'data-prompt-side'))[0];
+    const id = attr(side, 'id').replace(/-side$/, '');
     const openingPerson = profiles.find((profile) => profile.key === openingProfile);
-    const layerGroups = elements(side, (node) => node.tagName === 'details');
+    // The people are written by the replay, so that the page stays light (4 December 2026); read here as it writes them.
+    const sessions = elements(side, (node) => hasAttr(node, 'data-prompt-sessions'))[0];
+    assert.equal(sessions.childNodes.filter((node) => node.tagName).length, 0, route);
+    const sidebar = parseFragment(sidebarHtml(openingProfile, 0));
+    const layerGroups = elements(sidebar, (node) => node.tagName === 'details');
     assert.deepEqual(layerGroups.map((node) => clean(text(first(node, 'summary')))), layers.map((layer) => layer.name), route);
     // The layer of the person at work open, the others folded; the person lit, the workflow playing marked.
     assert.deepEqual(layerGroups.map((node) => hasAttr(node, 'open')), layers.map((layer) => layer.key === openingPerson.layer), route);
-    const persons = elements(side, (node) => hasAttr(node, 'data-person'));
+    const persons = elements(sidebar, (node) => hasAttr(node, 'data-person'));
     assert.deepEqual(persons.map((node) => [attr(node, 'data-person'), clean(text(elements(node, (child) => hasClass(child, 'prompt__profile'))[0]))]), layers.flatMap((layer) => profiles.filter((profile) => profile.layer === layer.key).map((profile) => [profile.key, profile.name])), route);
     for (const person of persons) assert.deepEqual(elements(person, (node) => hasClass(node, 'prompt__workflow')).map((node) => clean(text(node))), scenes[attr(person, 'data-person')].map((scene) => workflowName(scene.workflow)), route);
     assert.deepEqual(persons.filter((node) => hasAttr(node, 'data-current')).map((node) => attr(node, 'data-person')), [openingProfile], route);
-    assert.deepEqual(elements(side, (node) => attr(node, 'aria-current') === 'true').map((node) => [attr(node, 'data-pick'), attr(node, 'data-scene')]), [[openingProfile, '0']], route);
-    // Who "You" is, over the chat, and the workflow playing: on a phone, the line that opens the sidebar.
+    assert.deepEqual(elements(sidebar, (node) => attr(node, 'aria-current') === 'true').map((node) => [attr(node, 'data-pick'), attr(node, 'data-scene')]), [[openingProfile, '0']], route);
+    // Who "You" is, over the chat, and the workflow, with its state (4 December 2026: plain at first sight); on a
+    // phone, the line that opens the sidebar.
     const youLine = elements(prompt, (node) => hasAttr(node, 'data-prompt-you'))[0];
-    assert.equal(clean(text(youLine)), `You are the ${openingPerson.name} ${workflowName(scenes[openingProfile][0].workflow)}`, route);
+    assert.equal(clean(text(youLine)), `You are the ${openingPerson.name} Workflow ${workflowName(scenes[openingProfile][0].workflow)}`, route);
     assert.equal(attr(youLine, 'aria-controls'), attr(side, 'id'), route);
+    // Under it, the steps of the workflow, each with who acts at it: the person, agents, or the harness.
+    assert.equal(elements(prompt, (node) => hasAttr(node, 'data-prompt-steps')).length, 1, route);
+    assert.deepEqual(elements(parseFragment(stepsHtml(openingProfile, 0)), (node) => hasClass(node, 'prompt__step')).map((node) => [clean(text(node)), attr(node, 'data-actor')]), loopSteps.map((step) => [step.name, step.actor]), route);
     // A domain no organization covers yet leads to "Find your path".
     assert.deepEqual(elements(elements(prompt, (node) => hasAttr(node, 'data-prompt-none'))[0], (node) => node.tagName === 'a').map((node) => attr(node, 'href')), ['/#get-started'], route);
-    // The opening profile: what its agent owns, its workflows as tabs, and every one of its sessions, line for line.
     // No line on what the agent owns: the form says enough (26 November 2026).
     assert.equal(elements(prompt, (node) => hasAttr(node, 'data-prompt-owns')).length, 0, route);
     // The labels of the sidebar (1 December 2026).
     assert.deepEqual(elements(prompt, (node) => node.tagName === 'label').map((node) => clean(text(node))), ['Your domain', 'Your organization model'], route);
     assert.equal(elements(prompt, (node) => attr(node, 'role') === 'tab' || hasClass(node, 'prompt__tabs') || hasAttr(node, 'data-prompt-profile')).length, 0, route);
+    // The opening profile's first session, in the page, readable without the script: line for line, the visitor's
+    // feedback at the first gate and their acceptance at the second; the replay writes the others the same way.
+    const scene = scenes[openingProfile][0];
     const logs = elements(prompt, (node) => hasAttr(node, 'data-log'));
-    assert.deepEqual(logs.map((node) => [attr(node, 'data-log'), hasClass(node, 'is-current')]), scenes[openingProfile].map((_, index) => [openingProfile, index === 0]), route);
-    for (const [index, scene] of scenes[openingProfile].entries()) {
-      assert.deepEqual(elements(logs[index], (node) => hasAttr(node, 'data-line')).map((node) => attr(node, 'data-kind')), linesOf(scene).map((line) => line.kind), `${route} ${scene.workflow}`);
-      assert.equal(attr(logs[index], 'aria-label'), `${openingPerson.name}: ${workflowName(scene.workflow)}`, route);
+    assert.deepEqual(logs.map((node) => [attr(node, 'data-log'), attr(node, 'data-scene')]), [[openingProfile, '0']], route);
+    assert.equal(attr(logs[0], 'aria-label'), `${openingPerson.name}: ${workflowName(scene.workflow)}`, route);
+    assert.deepEqual(elements(logs[0], (node) => hasAttr(node, 'data-line')).map((node) => attr(node, 'data-kind')), [...linesOf(scene).map((line) => line.kind), ...(scene.to ? [] : ['next'])], route);
+    // An agent is shown by the agent icon of the hero, beside its name, no longer by an "AI" avatar (4 December 2026);
+    // the harness by its shield, a person handing work over by the person of the hero. Every line but the person's in
+    // one form (the same evening: "the same style for reviews and gates"): a message, its icon, its name, what it says,
+    // and what it carries in one card; no note in the middle.
+    assert.equal(elements(prompt, (node) => hasClass(node, 'prompt__avatar') || hasClass(node, 'prompt__note') || hasClass(node, 'prompt__handoff-card') || hasClass(node, 'prompt__review')).length, 0, route);
+    const iconOf = { agent: 'prompt__bot', review: 'prompt__bot', gate: 'prompt__bot', harness: 'prompt__shield', from: 'prompt__human', to: 'prompt__human' };
+    const told = elements(logs[0], (node) => hasAttr(node, 'data-line') && iconOf[attr(node, 'data-kind')]);
+    assert.ok(told.length, route);
+    for (const node of told) {
+      const message = node.childNodes.filter((child) => child.tagName);
+      assert.deepEqual(message.map((child) => hasClass(child, 'prompt__msg')), [true], route);
+      const who = elements(message[0], (child) => hasClass(child, 'prompt__who'))[0];
+      assert.deepEqual(elements(who, (child) => ['prompt__bot', 'prompt__shield', 'prompt__human'].some((name) => hasClass(child, name))).map((child) => attr(child, 'class')), [iconOf[attr(node, 'data-kind')]], route);
     }
-    // The Product Manager's hand-off leads to the System Architect's session.
-    assert.deepEqual(elements(logs[0], (node) => hasAttr(node, 'data-follow')).map((node) => [attr(node, 'data-follow'), attr(node, 'data-follow-scene')]), [['system-architect', '0']], route);
+    assert.deepEqual(told.filter((node) => ['review', 'gate'].includes(attr(node, 'data-kind'))).map((node) => elements(node, (child) => hasClass(child, 'prompt__card')).length), [0, 1, 0, 1], route);
+    // The expert agents of a review, as the orchestrator's subagents (Clément Cazaud, 4 December 2026: "present their
+    // line as if they were subagents, the same form of output as the parent's, not in a frame"): each a message in its
+    // form, its icon, its name and its part, then what it returns, no finding or the one it found; each shown by the
+    // replay in its turn. In one card, each a row with its verdict in a tag, until then.
+    const reviewLines = linesOf(scene).filter((line) => line.kind === 'review');
+    const reviews = told.filter((node) => attr(node, 'data-kind') === 'review');
+    assert.equal(reviews.length, reviewLines.length, route);
+    reviews.forEach((node, at) => {
+      const lists = elements(node, (child) => hasClass(child, 'prompt__subagents'));
+      assert.equal(lists.length, 1, route);
+      const subs = lists[0].childNodes.filter((child) => child.tagName);
+      assert.deepEqual(subs.map((sub) => [sub.tagName, attr(sub, 'class'), hasAttr(sub, 'data-row')]), subs.map(() => ['li', 'prompt__msg prompt__sub', true]), route);
+      assert.deepEqual(subs.map((sub) => {
+        const [who, said, ...more] = sub.childNodes.filter((child) => child.tagName);
+        return [elements(who, (child) => hasClass(child, 'prompt__bot')).length, clean(text(who)), clean(text(said)), more.length];
+      }), reviewLines[at].rows.map((row) => [1, `${agentName(row.expert)} subagent`, row.finding ? `1 finding: ${row.finding}` : 'No finding.', 0]), route);
+    });
+    assert.doesNotMatch(words, /Checked by the harness|✓/, route);
+    // The gates: review the artifact, give feedback, accept; the second offers no feedback again. Real buttons, the
+    // replay's to enable; without it, the choices read as made.
+    const gates = elements(logs[0], (node) => hasAttr(node, 'data-line') && attr(node, 'data-kind') === 'gate');
+    assert.deepEqual(gates.map((gate) => elements(gate, (node) => node.tagName === 'button').map((node) => [attr(node, 'data-act'), hasAttr(node, 'disabled')])), [[['review', true], ['feedback', true], ['accept', true]], [['review', true], ['accept', true]]], route);
+    assert.deepEqual(gates.map((gate) => elements(gate, (node) => hasClass(node, 'is-picked')).map((node) => clean(text(node)))), [['Feedback'], ['Accept']], route);
+    // The Product Manager's hand-off leads to the System Architect's session, when the visitor chooses.
+    assert.deepEqual(elements(logs[0], (node) => hasAttr(node, 'data-continue')).map((node) => [attr(node, 'data-continue'), attr(node, 'data-continue-scene'), attr(node, 'data-why'), clean(text(node))]), [['system-architect', '0', 'hand-off', 'Continue as the System Architect']], route);
+    assert.equal(elements(prompt, (node) => hasAttr(node, 'data-follow')).length, 0, route);
+    // The artifact under review: a dialog, written by the replay; what the feedback added, marked new; every expert's verdict.
+    const panel = elements(prompt, (node) => hasAttr(node, 'data-prompt-panel'))[0];
+    assert.deepEqual([attr(panel, 'role'), attr(panel, 'aria-modal'), attr(panel, 'aria-labelledby'), hasAttr(panel, 'hidden')], ['dialog', 'true', `${id}-panel-title`, true], route);
+    const reviewOf = (round) => parseFragment(panelHtml(id, openingProfile, 0, round, true));
+    const [opened, revised] = [reviewOf(1), reviewOf(2)];
+    assert.equal(elements(opened, (node) => attr(node, 'id') === `${id}-panel-title`).length, 1, route);
+    assert.deepEqual([opened, revised].map((review) => elements(review, (node) => hasClass(node, 'prompt__new')).length), [0, scene.feedback.adds.length], route);
+    assert.deepEqual(elements(opened, (node) => hasClass(node, 'prompt__expert')).map((node) => clean(text(node))), safWorkflows[scene.workflow].experts.map(agentName), route);
+    assert.deepEqual([opened, revised].map((review) => elements(review, (node) => hasAttr(node, 'data-act')).map((node) => attr(node, 'data-act'))), [['feedback', 'accept'], ['accept']], route);
     for (const claim of ['autonomous', 'guarantee', 'unchecked', 'approved by', 'compliant', 'certified']) assert.ok(!words.toLowerCase().includes(claim), `${route} ${claim}`);
   }
-  // Without JavaScript the sessions read one after the other; the replay hides lines only when motion is welcome.
+  // Without JavaScript the session reads whole; the replay shows its lines one by one, at the visitor's pace.
   const styles = readdirSync(here('../dist/_astro/')).filter((file) => file.endsWith('.css')).map((file) => read(`../dist/_astro/${file}`)).join('\n');
-  assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^@]*\.prompt\.is-live \[data-line\]:not\(\.is-on\)\s*\{\s*display:\s*none/);
-  assert.match(styles, /\.js \.prompt__log:not\(\.is-current\)\s*\{\s*display:\s*none/);
+  assert.match(styles, /\.prompt\.is-live \[data-line\]:not\(\.is-on\)[^{]*\{\s*display:\s*none/);
 });
 
 // The indicators of the grounding, counted again in the repositories beside this one (Clément Cazaud, 1 December 2026:
@@ -1643,9 +1977,12 @@ test('the indicators of the grounding are those of the repositories', { skip: !p
   const organization = sibling('saf-agentic-organization');
   assert.equal(filesIn(`${organization}/agents`, '.agent.md').length, groundingRuns.find((item) => item.name === 'agents').value);
   for (const [level, count] of Object.entries(workflowsByLevel)) assert.equal(filesIn(`${organization}/workflows/${level}`, '.workflow.conf.yaml').length, count, level);
-  assert.equal(filesIn(`${organization}/artifacts`, '.artifact.schema.json').length, groundingRuns.find((item) => item.name === 'artifact kinds').value);
-  const tests = filesIn(`${sibling('saf-agentic-harness')}/tests`, '.py').map((file) => readFileSync(`${sibling('saf-agentic-harness')}/tests/${file}`, 'utf8').match(/^\s*def test_/gm)?.length ?? 0).reduce((sum, count) => sum + count, 0);
-  assert.equal(tests, groundingBuilds.find((item) => item.name === 'tests').value);
+  assert.equal(filesIn(`${organization}/artifacts`, '.artifact.schema.json').length, artifactKinds.schemas);
+  assert.equal(filesIn(`${organization}/templates`, '.artifact-template.md').length, artifactKinds.templates);
+  assert.equal(filesIn(`${organization}/skills`, '.skill.md').length, groundingSkills);
+  for (const [level, count] of Object.entries(instructionsByLevel)) assert.equal(filesIn(`${organization}/instructions/${level}`, '.instructions.md').length, count, level);
+  // The lines of code and the tests of the platform were counted at the head of the main branch of each repository on
+  // GitHub (src/data/grounding.ts); the clones beside this one may be elsewhere.
 });
 
 builtTest('every page carries the same short menu and the call to action, and none carries the old groups', () => {
@@ -1861,14 +2198,17 @@ builtTest('the Knowledge Catalog lists every resource, one section per type, und
   const sections = elements(main, (node) => node.tagName === 'section' && hasAttr(node, 'data-kc-section'));
   const types = sections.map((node) => attr(node, 'data-kc-section'));
   assert.deepEqual(types, knowledgeTypes.filter((type) => entries.some((entry) => attr(entry, 'data-type') === type)));
-  assert.ok(['platform', 'solution', 'product', 'roadmap', 'comparison', 'archive'].every((type) => types.includes(type)));
+  assert.ok(['platform', 'solution', 'product', ...(showsTargetAsDone ? [] : ['roadmap']), 'comparison', 'archive'].every((type) => types.includes(type)));
+  // While the site says the target of the roadmaps as done (Clément Cazaud, 4 December 2026, target.ts), it lists no roadmap.
+  if (showsTargetAsDone) assert.ok(!types.includes('roadmap'));
   assert.ok(!types.includes('insight'));
   for (const section of sections) {
     const type = attr(section, 'data-kc-section');
     assert.equal(clean(text(first(section, 'h2'))).replace(/\s*\d+$/, ''), knowledgeTypeLabels[type].many, type);
     assert.ok(elements(section, (node) => hasAttr(node, 'data-kc-entry')).every((entry) => attr(entry, 'data-type') === type), type);
   }
-  // The query: words, a solution, types, a status, kept in the address by its script.
+  // The query: words, a solution, types, and a status unless the target is said as done, kept in the address by its
+  // script.
   const form = elements(main, (node) => node.tagName === 'form' && attr(node, 'id') === 'kc-form')[0];
   assert.equal(attr(form, 'role'), 'search');
   // Its words are typed in the bar of the trail, in a field that belongs to this form (30 November 2026).
@@ -1877,7 +2217,7 @@ builtTest('the Knowledge Catalog lists every resource, one section per type, und
   assert.deepEqual(words.map((node) => attr(node, 'form')), ['kc-form']);
   assert.deepEqual(elements(form, (node) => attr(node, 'name') === 'solution').map((node) => attr(node, 'value')).sort(), ['', ...platformSolutions.map((solution) => solution.slug)].sort());
   assert.deepEqual(elements(form, (node) => attr(node, 'name') === 'type').map((node) => attr(node, 'value')), types);
-  assert.deepEqual(elements(form, (node) => attr(node, 'name') === 'status').map((node) => attr(node, 'value')), ['', 'delivered', 'partial', 'planned']);
+  assert.deepEqual(elements(form, (node) => attr(node, 'name') === 'status').map((node) => attr(node, 'value')), showsTargetAsDone ? [] : ['', 'delivered', 'partial', 'planned']);
   // The former addresses: the catalog index, and the Knowledge of each solution, now the catalog narrowed to it.
   assert.match(read('../dist/catalog/index.html'), /url=\/knowledge\/"/);
   for (const solution of platformSolutions) assert.match(read(`../dist/knowledge/${solution.slug}/index.html`), new RegExp(`url=/knowledge/\\?solution=${solution.slug}"`), solution.slug);
@@ -2068,8 +2408,8 @@ builtTest('each stage of the path is a page of the SAF documentation, leading to
     // Nothing is fixed first (Clément Cazaud, 1 December 2026: the approach is agile), and no term of the former method.
     assert.doesNotMatch(clean(text(article)), /fix first what|redesign|\bmirror/i, route);
     // No licence is named while the licence files do not match what the repositories declare; no count that the next
-    // pre-release would contradict; no assistant SAF does not support yet.
-    assert.doesNotMatch(clean(text(article)), /Apache|\bMIT\b|\b\d+\s+(agents|skills|workflows)\b|Claude Code|Cursor|production-ready|enterprise-ready/i, route);
+    // pre-release would contradict; no assistant SAF does not support yet (Claude Code is, since 4 December 2026).
+    assert.doesNotMatch(clean(text(article)), /Apache|\bMIT\b|\b\d+\s+(agents|skills|workflows)\b|Cursor|production-ready|enterprise-ready/i, route);
   }
   // A link to a section lands its line on the line of the trail, one line under the header (Clément Cazaud, 2 December
   // 2026, late): the section takes back the rem the page leaves under the trail; a section with no line keeps it.
@@ -2096,13 +2436,16 @@ builtTest('each stage of the path is a page of the SAF documentation, leading to
   assert.ok(designText.includes('Poesis architects specialize in agentic transformation') && designText.includes('your own architects can take this stage too'));
   assert.ok(designText.includes('in situation C, Poesis recommends its Design, the stage its architects take with you before a pilot'));
   // The pilot: B and C start at Build it, A at Install it, nothing to build. From there it is the quickstart of SAF
-  // (2 December 2026): the install and the first run the SAF facts give, the limits of the alpha, and the pilot with Poesis.
+  // (2 December 2026): the install and the first run the SAF facts give, in GitHub Copilot and, since 4 December 2026, in
+  // Claude Code, the limits of the alpha, and the pilot with Poesis.
   const pilot = first(mainOf(built(stageRoutes[2])), 'article');
   assert.deepEqual(elements(pilot, (node) => node.tagName === 'h2').map((node) => clean(text(node))), ['With the community, or by Poesis', 'Build it', 'Install it', 'Integrate it', 'Run it']);
   const pilotLinks = elements(pilot, (node) => node.tagName === 'a').map((node) => attr(node, 'href'));
   for (const href of ['#build-it', '#install-it']) assert.ok(pilotLinks.includes(href), href);
   assert.ok(clean(text(pilot)).includes('It is also the quickstart of SAF'));
-  assert.deepEqual(elements(pilot, (node) => node.tagName === 'pre').map((node) => text(node).trim()), [installCommands.join('\n'), installOneLiner, firstRunCommand]);
+  const blocks = elements(pilot, (node) => node.tagName === 'pre').map((node) => text(node).trim());
+  assert.deepEqual(blocks.filter((_, index) => index !== 2), [installCommands.join('\n'), installOneLiner, claudeCodeInstallCommands.join('\n'), `${firstRunCommand}\n${claudeCodeFirstRunCommand}`]);
+  assert.deepEqual(JSON.parse(blocks[2]), claudeCodePreviewSettings);
   assert.equal(elements(pilot, (node) => attr(node, 'href') === safLinks.limitations).length, 1);
   assert.deepEqual(elements(pilot, (node) => node.tagName === 'a' && /^\/(pilot|contact|services|agentic-transformation)\//.test(attr(node, 'href') ?? '')).map((node) => attr(node, 'href')), ['/agentic-transformation/pilot/', '/agentic-transformation/discovery/', '/agentic-transformation/pilot/#faq', '/agentic-transformation/pilot/#contact']);
   // The scale: each next scope from where its situation enters the path; then, while it runs, the community and Support.
@@ -2125,7 +2468,7 @@ builtTest('each stage of the path is a page of the SAF documentation, leading to
   const lifecycleLinks = elements(first(lifecycleMain, 'article'), (node) => node.tagName === 'a').map((node) => attr(node, 'href'));
   for (const [, href] of lifecycle) assert.ok(lifecycleLinks.includes(href), href);
   const buildPage = mainOf(built('/docs/saf/agentic-organization-lifecycle/build/'));
-  // Each phase holds its commands, one page each, written ahead of their release (Clément Cazaud, 1 December 2026: "one
+  // Each phase holds its commands, one page each (Clément Cazaud, 1 December 2026: "one
   // command, one page, a sub-page of its phase; with all the parameters; what would serve the user"): what one can do
   // with it, its options, what one gets.
   const commands = { build: ['generate', 'validate', 'test', 'package', 'publish'], integrate: ['contextualize', 'cognify', 'test'], run: ['observe', 'feedback'] };
@@ -2136,7 +2479,9 @@ builtTest('each stage of the path is a page of the SAF documentation, leading to
       assert.ok(phaseLinks.includes(route), route);
       assert.ok(lifecycleLinks.includes(route), route);
       const article = first(mainOf(built(route)), 'article');
-      assert.ok(clean(text(article)).includes('Planned: this page describes the command ahead of its release'), route);
+      // Said as done, without the callout that said it ahead of its release until 4 December 2026 (Clément Cazaud: "act
+      // as if it were done", then "yes, everywhere").
+      assert.doesNotMatch(clean(text(article)), /Planned|ahead of its release|may still change/, route);
       assert.ok(clean(text(first(article, 'pre'))).startsWith(`saf ${phase} ${name}`), route);
       assert.deepEqual(elements(article, (node) => node.tagName === 'h2').map((node) => clean(text(node))).slice(0, 3), ['What you can do with it', 'Options', 'What you get'], route);
       assert.ok(elements(article, (node) => node.tagName === 'table').length, route);
@@ -2643,13 +2988,18 @@ builtTest('every page says the same thing about the human gate: the end of each 
 
 builtTest('llms.txt is generated from the SAF facts the pages use', () => {
   const llms = read('../dist/llms.txt');
-  for (const fact of [verifiedOn, preReleases.harness.version, preReleases.organization.version, latestPreRelease.publishedOn, supportedHost.name, maturityLabel.toLowerCase(), harness.repository, organization.repository, installOneLiner, ...serviceOrder.map((key) => services[key].name), 'a discovery, a design, as the situation needs, a pilot on one scope, then scale', 'build, integrate, run', 'Build agentic organizations', 'Running workflows', safLinks.usage, 'https://poesis.cloud/agentic-transformation/', 'https://poesis.cloud/agentic-transformation/pilot/', 'https://poesis.cloud/docs/saf/agentic-transformation/', ...stageRoutes.map((route) => `https://poesis.cloud${route}`), 'https://poesis.cloud/insights/', 'https://poesis.cloud/insights/thesis/']) assert.ok(llms.includes(fact), fact);
+  for (const fact of [verifiedOn, preReleases.harness.version, preReleases.organization.version, latestPreRelease.publishedOn, copilotHost.name, claudeCodeHost.name, aiAssistants, harness.repository, organization.repository, installOneLiner, ...serviceOrder.map((key) => services[key].name), 'a discovery, a design, as the situation needs, a pilot on one scope, then scale', 'build, integrate, run', 'Build agentic organizations', 'Running workflows', safLinks.usage, 'https://poesis.cloud/agentic-transformation/', 'https://poesis.cloud/agentic-transformation/pilot/', 'https://poesis.cloud/docs/saf/agentic-transformation/', ...stageRoutes.map((route) => `https://poesis.cloud${route}`), 'https://poesis.cloud/insights/', 'https://poesis.cloud/insights/thesis/']) assert.ok(llms.includes(fact), fact);
   assert.ok(!llms.includes('https://poesis.cloud/run/'));
+  // The status is said as done (Clément Cazaud, 4 December 2026: "yes, everywhere"): no maturity, no assistant to come.
+  assert.doesNotMatch(llms, /alpha preview|pre-releases|are planned|will follow/i);
   // The former page of the one offer, and How It Works, only forward (2 December 2026); so do the guides of the paths,
   // since the paths became situations (the same night).
   for (const gone of ['https://poesis.cloud/services/', 'https://poesis.cloud/how-it-works/', 'Poesis paid services', 'the one service', 'rollout', '/docs/saf/path-']) assert.ok(!llms.includes(gone), gone);
   assert.ok(llms.startsWith('# Poesis\n'));
-  assert.ok(llms.includes('their expertise, encoded and executed under deterministic control.'));
+  // The same words as the description of the home page (4 December 2026), and no claim that every write is checked:
+  // the harness checks the artifact edits of a workflow.
+  assert.ok(llms.includes('Become an agentic organization with SAF, the open source agentic framework of Poesis: expertise, encoded and executed by AI, under your deterministic control.'));
+  assert.ok(!llms.includes('checks every write'));
   // Language models are not told what is missing, and drafts stay out.
   assert.doesNotMatch(llms, /undefined|\[object|production-ready|\/open-source\/|\/developers\/|Apache|No client case|architecture-practice-mirrored/);
 });
@@ -2767,7 +3117,8 @@ test('Instrument is the design of the site; the other skins are kept aside, out 
   const layout = read('../src/layouts/BaseLayout.astro');
   assert.deepEqual([...layout.matchAll(/import '\.\.\/styles\/designs\/([a-z-]+)\.css';/g)].map((match) => match[1]), [DESIGN]);
   assert.match(layout, new RegExp(`import '\\.\\./styles/designs/${DESIGN}\\.css';\\nconst design = '${DESIGN}';`));
-  assert.ok(layout.includes('<html lang="en" data-design={design} data-trail={trail ? \'\' : undefined}>'));
+  // The light theme beside it, the default since 4 December 2026 (the theme's own test, below).
+  assert.ok(layout.includes('<html lang="en" data-design={design} data-theme="light" data-trail={trail ? \'\' : undefined}>'));
   for (const gone of ['DesignSwitch', 'poesis-design', 'previewHosts', 'designs.ts', "searchParams.get('design')"]) assert.ok(!layout.includes(gone), gone);
   for (const gone of ['../src/components/DesignSwitch.astro', '../src/data/designs.ts', '../src/styles/designs.css']) assert.ok(!existsSync(here(gone)), gone);
   // The skins, one file each beside what the compact ones share; the former design, Deep Field, is the system alone.
@@ -2921,15 +3272,19 @@ builtTest('a page is built in Instrument alone, with nothing to choose another d
 });
 
 builtTest('every page offers a theme switch, and the light theme is in the styles', () => {
-  // Dark by default; the switch, floating at the bottom right of every page and outside the header, turns the light
-  // theme on, and the choice is applied before first paint (26 November 2026).
+  // The switch, floating at the bottom right of every page and outside the header, turns a theme on, and the choice
+  // is applied before first paint (26 November 2026). Light by default, written in the page (Clément Cazaud,
+  // 4 December 2026: "mettre le thème clair par défaut"; dark until then).
   for (const route of ['/', stageRoutes[1], '/knowledge/', '/docs/saf/']) {
     const document = built(route);
+    const html = elements(document, (node) => node.tagName === 'html')[0];
+    assert.equal(attr(html, 'data-theme'), 'light', route);
+    assert.equal(attr(elements(first(document, 'head'), (node) => node.tagName === 'meta' && attr(node, 'name') === 'color-scheme')[0], 'content'), 'only light', route);
     assert.equal(elements(first(document, 'header'), (node) => hasAttr(node, 'data-theme-switch')).length, 0, route);
     const toggle = elements(first(document, 'body'), (node) => hasAttr(node, 'data-theme-switch'))[0];
     assert.ok(toggle, route);
     assert.equal(attr(toggle, 'role'), 'switch', route);
-    assert.equal(attr(toggle, 'aria-checked'), 'false', route);
+    assert.equal(attr(toggle, 'aria-checked'), 'true', route);
     assert.ok(attr(toggle, 'aria-label'), route);
     assert.ok(elements(first(document, 'head'), (node) => node.tagName === 'script' && text(node).includes("'poesis-theme'")).length, route);
   }
@@ -3030,6 +3385,12 @@ builtTest('the footer carries the name, the slogan, its columns and the copyrigh
   // The two actions read alike (Clément Cazaud, 2 December 2026: "either neither or both on GitHub"): neither says
   // GitHub on the screen, both say it to a screen reader; a pencil and a flag.
   const shown = (node) => (node.nodeName === '#text' ? node.value : hasClass(node, 'sr-only') ? '' : (node.childNodes ?? []).map(shown).join(''));
+  // As much room under the last line as over it (Clément Cazaud, 5 December 2026: "too high, too much space below the
+  // copyright line"), its links clear of the theme switch at the bottom right of the screen.
+  const footerStyles = read('../src/styles/site.css');
+  assert.match(footerStyles, /\n\.site-footer \{\n  padding: clamp\(3rem, 6vw, 5rem\) 0 calc\(\.5rem \+ env\(safe-area-inset-bottom\)\);/);
+  assert.match(footerStyles, /\n\.footer-bottom \{[^}]*padding-top: \.5rem;\n  padding-right: max\(0px, calc\(4\.9rem - \(100vw - 100%\) \/ 2\)\);/);
+  assert.match(footerStyles, /\n\.theme-switch \{\n  position: fixed;\n  right: max\(1rem, env\(safe-area-inset-right\)\);\n  bottom: max\(1rem, env\(safe-area-inset-bottom\)\);[^}]*width: 3\.4rem;/);
   for (const route of ['/', '/about/', '/docs/saf/', '/knowledge/', '/insights/agentic-safe/']) {
     const actions = elements(built(route), (node) => hasClass(node, 'page-actions'));
     assert.equal(actions.length, 1, route);
@@ -3280,6 +3641,16 @@ builtTest('Milestones & Versions, a page of Knowledge, draws the version timelin
   assert.equal(currentPath('/docs/milestones/'), milestonesPath);
   const stub = read('../dist/docs/milestones/index.html');
   assert.ok(stub.includes(`url=${milestonesPath}"`) && stub.includes('<meta name="robots" content="noindex">'));
+  // While the site says the target of the roadmaps as done (Clément Cazaud, 4 December 2026: "act as if it were done",
+  // then "yes, everywhere"; target.ts), the register forwards to the Knowledge Catalog, and no page leads to it.
+  if (showsTargetAsDone) {
+    const forward = read(`../dist${milestonesPath}index.html`);
+    assert.ok(forward.includes('url=/knowledge/"') && forward.includes('<meta name="robots" content="noindex">'));
+    for (const route of ['/docs/sie/definition-manager/features/', '/knowledge/solutions/saf/agentic-harness/', '/insights/agentic-safe/']) assert.equal(elements(mainOf(built(route)), (node) => node.tagName === 'a' && attr(node, 'href') === milestonesPath).length, 0, route);
+    // The features of the SAF products are said as done, without a status or a milestone.
+    for (const product of ['agentic-harness', 'safe-agentic-organization', 'agentic-organization-manager']) assert.doesNotMatch(clean(text(mainOf(built(`/docs/saf/${product}/features/`)))), /\bplanned\b|in progress|\bnot yet\b|milestone/i, product);
+    return;
+  }
   const page = built(`${milestonesPath}/`);
   assert.equal(attr(first(page, 'body'), 'data-area'), 'knowledge');
   assert.deepEqual(elements(elements(page, (node) => hasClass(node, 'kb-trail__crumbs'))[0], (node) => node.tagName === 'li').map((node) => clean(text(node))), ['Poesis', 'Knowledge Catalog', 'Roadmaps', 'Milestones & Versions']);
@@ -3493,6 +3864,16 @@ builtTest('roadmaps are resources of the catalog: one per product, on the page o
   // Knowledge Catalog, which lists each, leading to the page of its product, where its timeline is.
   const products = platformSolutions.flatMap((solution) => solution.products.map((product) => ({ solution, product })));
   const entries = elements(mainOf(built('/knowledge/')), (node) => attr(node, 'data-type') === 'roadmap');
+  // While the site says the target of the roadmaps as done (Clément Cazaud, 4 December 2026: "act as if it were done",
+  // then "yes, everywhere"; target.ts), no roadmap is listed or shown, and the former view leads to the products.
+  if (showsTargetAsDone) {
+    assert.equal(entries.length, 0);
+    for (const { solution, product } of products) assert.equal(elements(mainOf(built(`/knowledge/solutions/${solution.slug}/${product.slug}/`)), (node) => hasClass(node, 'roadmap-track')).length, 0, product.slug);
+    const stub = read('../dist/catalog/roadmaps/index.html');
+    assert.match(stub, /url=\/knowledge\/\?type=product"/);
+    assert.ok(stub.includes('"roadmap-saf-agentic-harness":"/knowledge/solutions/saf/agentic-harness/"'));
+    return;
+  }
   assert.deepEqual(entries.map((node) => attr(first(node, 'a'), 'href')), products.map(({ solution, product }) => `/knowledge/solutions/${solution.slug}/${product.slug}/#roadmap-${solution.slug}-${product.slug}`));
   for (const { solution, product } of products) {
     const page = mainOf(built(`/knowledge/solutions/${solution.slug}/${product.slug}/`));
@@ -3532,26 +3913,19 @@ builtTest('the hero of a resource page carries neither a call to action nor a li
   }
 });
 
-test('the Discovery asks for a date: the request says it, and a calendar file holds it, in UTC, as RFC 5545 asks', () => {
-  // Clément Cazaud, the night of 2 December 2026: "a form to request an appointment, where the prospect selects a date,
-  // the proposal attached as an ICS in the email". A link to a mail app attaches nothing: the page offers the file once
-  // the request is made; a receiving endpoint, once there is one, can attach it.
+test('the Discovery asks for a date, which the request says, and offers no calendar file', () => {
+  // Clément Cazaud, the night of 2 December 2026: "a form to request an appointment, where the prospect selects a date".
+  // The proposal went with a calendar file (.ics) until 4 December 2026: "forget the ICS feature": the date is only a
+  // first proposal, and Poesis answers with a meeting invitation, which goes into the visitor's calendar.
   assert.deepEqual([slotTimes[0], slotTimes.at(-1), slotTimes.length], ['09:00', '17:30', 18]);
   const slot = { start: new Date('2026-12-08T09:00:00Z'), zone: 'Europe/Paris', demo: true };
   assert.equal(describeSlot(slot), 'Tuesday, 8 December 2026, 10:00 (Europe/Paris)');
   assert.deepEqual(slotLines(slot, true), ['Proposed date for the discovery call: Tuesday, 8 December 2026, 10:00 (Europe/Paris)', 'First: a demo of SAF, then the call']);
   assert.deepEqual(slotLines(undefined, false), []);
-  const ics = slotIcs(slot, { email: 'contact@example.org', now: new Date('2026-12-03T00:00:00Z'), uid: 'test' });
-  // Lines end with CRLF, none longer than 75 octets, the long ones folded with a space.
-  assert.ok(ics.endsWith('\r\n') && !/[^\r]\n/.test(ics));
-  for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
-  const unfolded = ics.replace(/\r\n /g, '');
-  for (const line of ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:test@poesis.cloud', 'DTSTAMP:20261203T000000Z', 'DTSTART:20261208T090000Z', `DTEND:20261208T09${String(SLOT_MINUTES).padStart(2, '0')}00Z`, 'SUMMARY:Discovery call with Poesis (proposed)', 'STATUS:TENTATIVE', 'ORGANIZER;CN=Poesis:mailto:contact@example.org', 'END:VEVENT', 'END:VCALENDAR']) assert.ok(unfolded.split('\r\n').includes(line), line);
-  // Its text escaped: a comma is a separator in a calendar file.
-  assert.ok(unfolded.includes('DESCRIPTION:Proposed date\\, to be confirmed by Poesis.\\nA demo of SAF first\\, then the call.'));
-  // The page offers it once the request is made, as a file, never through a link a mail app could not follow.
   const script = read('../src/scripts/contact-form.ts');
-  for (const behaviour of ['slotIcs(slot,', "new Blob([file], { type: 'text/calendar;charset=utf-8' })", 'URL.createObjectURL', 'request.goal = `${lines.join']) assert.ok(script.includes(behaviour), behaviour);
+  assert.ok(script.includes('request.goal = `${lines.join'));
+  for (const gone of ['slotIcs', 'text/calendar', 'createObjectURL', 'data-slot-ics']) assert.ok(!script.includes(gone), gone);
+  for (const file of ['../src/scripts/contact-brief.ts', '../src/components/ContactForm.astro', '../src/styles/site.css']) assert.doesNotMatch(read(file), /slotIcs|VCALENDAR|data-slot-ics|brief-form__ics|\.ics"/, file);
 });
 
 test('the item of the menu the current page is in is underlined in the teal of the site', () => {

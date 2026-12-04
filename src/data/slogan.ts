@@ -10,8 +10,12 @@
  * "Expertise", without "your", since 3 December 2026 (Clément Cazaud: "change the slogan to expertise, without the
  * your"): the expertise first, the control still the visitor's.
  *
+ * "By AI" after "executed" since 4 December 2026 (Clément Cazaud, in the Branding session: "Expertise, encoded and
+ * executed by AI, under your deterministic control."): who executes is said; the comma stays after "by AI", so the
+ * control still covers the encoding and the execution. The same words describe the organization on GitHub.
+ *
  * Until then, after the name: "Harnessing the generative AI era so that systems continuously develop on their own."
  * (its slogan on GitHub, 27 November 2026); in the structured data: "Generate a seed of an agentic organization that
  * mirrors yours. Plant it, and watch it produce and evolve."
  */
-export const slogan = 'Expertise, encoded and executed, under your deterministic control.';
+export const slogan = 'Expertise, encoded and executed by AI, under your deterministic control.';

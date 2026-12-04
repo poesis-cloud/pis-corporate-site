@@ -11,6 +11,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
 import RoadmapNote from '../../components/RoadmapNote.astro';
+import { showsTargetAsDone } from '../../data/poesis-platform.ts';
 import Icon from '../../components/Icon.astro';
 import { getAuthor } from '../../data/authors';
 import { appliedIn, articleHref, buildsOn, datedLong, insightsPath, minutesToRead } from '../../data/insights.ts';
@@ -58,7 +59,8 @@ const related = (premise ? appliedIn[slug] ?? [] : buildsOn(slug)).filter((entry
 
     <div class:list={['ins-article__layout', 'container', sections.length >= 3 && 'has-toc']}>
       <div class="ins-article__main">
-        <RoadmapNote />
+        {/* No note on the statuses while the site shows the target as done (src/data/poesis-platform.ts). */}
+        {!showsTargetAsDone && <RoadmapNote />}
         <div class="article-body ins-prose">
           <Content />
         </div>

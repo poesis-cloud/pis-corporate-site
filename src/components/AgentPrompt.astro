@@ -9,20 +9,25 @@
  * 2026; three choices above the window and the workflows as tabs until then): on top, the domain, the
  * same select as in "The paths" and one choice for both, and the organizations that cover it; under
  * them, every human profile of the organization, by layer, each the user of the agent that owns the
- * main artifacts of their trade, with its workflows. The person at work is lit, the workflow playing
- * marked, and "You are the ..." says it over the chat. Each session opens with what another person
- * handed off, and ends by handing off to the next: until the visitor chooses, the replay follows the
- * hand-offs from one person to another, the light moving down the sidebar with them. A domain no
- * organization covers yet, or "Your own organization", takes the visitor to "Get started".
+ * main artifacts of their trade, with its workflows. A domain no organization covers yet, or "Your own
+ * organization", takes the visitor to "Get started".
  *
- * The page holds the opening profile's sessions, readable one after the other without JavaScript;
- * the replay writes those of any other profile with the same writer (agent-transcript.ts). With
- * reduced motion a session is shown whole; otherwise it plays line by line, typed where the person
- * speaks.
+ * Over the chat (Clément Cazaud, 4 December 2026: "make 'You are the Product Manager' and the workflow running
+ * understood at first glance, without explaining"): who the visitor is, the workflow running and its state, then the
+ * steps of the workflow, each with who acts at it, a person or agents, the current one lit. In the chat, each agent
+ * beside the agent icon of the hero, every message but the person's in one form, what it carries in one card: the
+ * experts' verdicts; at the gate the main artifact, which the visitor reviews in a panel, simplified, then accepts or
+ * answers with feedback, which runs the workflow again. The harness shows itself where it acts, denying a write
+ * (the evening of 4 December 2026: no note that it checked). The replay waits at the gate, and at the end of a session, for the visitor: going on to the next
+ * workflow is theirs to choose ("it went too fast: it must go at the visitor's pace").
+ *
+ * The page holds the opening profile's first session, readable without JavaScript, the visitor's choices shown as
+ * made; the replay writes the sidebar, the steps, the panel and the other sessions with the same writer
+ * (agent-transcript.ts). With reduced motion, nothing moves: the lines up to the next decision are shown at once.
  */
 import DomainOptions from './DomainOptions.astro';
 import Icon from './Icon.astro';
-import { layers, openingProfile, profileOf, profiles, scenes, workflowName } from '../data/agent-sessions.ts';
+import { openingProfile, profileOf, scenes, workflowName } from '../data/agent-sessions.ts';
 import { defaultDomain, organizationDomainGroups, organizationDomains, organizationsOf } from '../data/organization-domains.ts';
 import { sessionHtml } from '../scripts/agent-transcript.ts';
 
@@ -36,35 +41,35 @@ const { id, source = 'page' } = Astro.props;
 const domainsAndGroups = [...organizationDomainGroups, ...organizationDomains];
 const coverage = Object.fromEntries(domainsAndGroups.map((domain) => [domain.key, organizationsOf(domain).map((entry) => [entry.organization.key, entry.organization.name])]));
 const opening = organizationsOf(domainsAndGroups.find((domain) => domain.key === defaultDomain)!);
-const sessionsHtml = scenes[openingProfile].map((_, index) => sessionHtml(id, openingProfile, index, index === 0)).join('');
-/** The opening profile: its layer, opened in the sidebar; its name and its first workflow, over the chat. */
-const openingLayer = profileOf(openingProfile).layer;
+/** The opening profile's name and its first workflow, over the chat; that session, in the chat. */
 const openingName = profileOf(openingProfile).name;
 const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
+const firstSession = sessionHtml(id, openingProfile, 0);
 ---
 <figure class="prompt" id={id} data-prompt data-source={source} data-profile={openingProfile} data-ready="some" aria-labelledby={`${id}-caption`}>
-  <figcaption class="sr-only" id={`${id}-caption`}>Replayed sessions with an agentic organization, for the profile chosen</figcaption>
+  <figcaption class="sr-only" id={`${id}-caption`}>Sessions with an agentic organization, replayed for the profile chosen; you decide at each gate</figcaption>
   <div class="prompt__window app-window">
     <div class="prompt__bar app-window__bar">
       <span class="prompt__dots app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
       {/* Any AI assistant, with the SAF plugins of Poesis (Clément Cazaud, 27 November 2026). */}
       <span class="prompt__where app-window__title">Your AI Assistant augmented by the Poesis SAF plugin</span>
       <span class="prompt__controls">
-        <button type="button" class="prompt__control" data-toggle aria-label="Pause the replay" hidden>
+        <button type="button" class="prompt__control" data-skip aria-label="Skip to your next decision" title="Skip to your next decision" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5 7.5 8 3 12.5M8.5 3.5 13 8l-4.5 4.5" /></svg>
+        </button>
+        <button type="button" class="prompt__control" data-toggle aria-label="Pause the replay" title="Pause the replay" hidden>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path class="prompt__pause" d="M5 3.5v9M11 3.5v9" /><path class="prompt__play" d="M5 3.2v9.6L12.8 8z" /></svg>
         </button>
-        <button type="button" class="prompt__control" data-replay aria-label="Replay this session" hidden>
+        <button type="button" class="prompt__control" data-replay aria-label="Replay this session" title="Replay this session" hidden>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" /><path d="M3 2.6v2.6h2.6" /></svg>
         </button>
       </span>
     </div>
 
-    {/* The sessions in a sidebar, as an AI assistant lists its conversations (Clément Cazaud, 1 December 2026: the
-        choices above the window and the tabs of the workflows took too much height, and a hand-off changed who "You"
-        is without the reader seeing it): the organization on top, then the people by layer, the one at work lit, its
-        workflows under it, the one playing marked. A hand-off moves the light to the next person. On a phone the
-        sidebar folds into one line over the chat, which opens it. */}
-    <div class="prompt__frame">
+    {/* The sessions in a sidebar, as an AI assistant lists its conversations (Clément Cazaud, 1 December 2026): the
+        organization on top, then the people by layer, written by the replay, the one at work lit, its workflows under
+        it, the one playing marked. On a phone the sidebar folds into the line over the chat, which opens it. */}
+    <div class="prompt__frame" data-prompt-frame>
       <aside class="prompt__side" id={`${id}-side`} data-prompt-side>
         <div class="prompt__org">
           <label class="prompt__label" for={`${id}-domain`}>Your domain</label>
@@ -77,35 +82,20 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
             <option value="own">Your own organization…</option>
           </select>
         </div>
-        <nav class="prompt__sessions" aria-label="Sessions, by profile" data-prompt-sessions>
-          {layers.map((layer) => (
-            <details class="prompt__layer" data-layer={layer.key} open={layer.key === openingLayer}>
-              <summary class="prompt__layer-name">{layer.name}</summary>
-              <ul class="prompt__people">
-                {profiles.filter((profile) => profile.layer === layer.key).map((profile) => (
-                  <li class="prompt__person" data-person={profile.key} data-current={profile.key === openingProfile ? '' : undefined}>
-                    <button type="button" class="prompt__profile" data-pick={profile.key} data-scene="0" data-track="business_transformation_click" data-track-id={`${source}-demo-profile`}>{profile.name}</button>
-                    <ul class="prompt__workflows">
-                      {scenes[profile.key].map((scene, index) => (
-                        <li><button type="button" class="prompt__workflow" data-pick={profile.key} data-scene={index} aria-current={profile.key === openingProfile && index === 0 ? 'true' : undefined}>{workflowName(scene.workflow)}</button></li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </nav>
+        <nav class="prompt__sessions" aria-label="Sessions, by profile" data-prompt-sessions></nav>
       </aside>
 
       <div class="prompt__main">
-        {/* Who "You" is, and the workflow playing: on a phone, the line that opens the sidebar. */}
+        {/* Who "You" is, and the workflow running, with its state: on a phone, the line that opens the sidebar. */}
         <button type="button" class="prompt__you" data-prompt-you aria-expanded="false" aria-controls={`${id}-side`}>
-          <span class="prompt__you-text"><span>You are the <strong data-prompt-who>{openingName}</strong></span> <span class="prompt__what" data-prompt-what>{openingWorkflow}</span></span>
+          <span class="prompt__face" aria-hidden="true"></span>
+          <span class="prompt__you-text"><span class="prompt__you-label">You are the</span> <strong data-prompt-who>{openingName}</strong></span>
+          <span class="prompt__run"><span class="prompt__run-label" data-prompt-state>Workflow</span> <span class="prompt__what" data-prompt-what>{openingWorkflow}</span></span>
           <svg class="prompt__fold" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
         </button>
+        <ol class="prompt__steps" aria-label="Steps of the workflow" data-prompt-steps></ol>
 
-        <div class="prompt__screen" data-screen set:html={sessionsHtml} />
+        <div class="prompt__screen" data-screen set:html={firstSession} />
 
         {/* The person's message is typed here, then lands whole in the conversation (27 November 2026). */}
         <div class="prompt__input" aria-hidden="true" data-prompt-input>
@@ -115,7 +105,11 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
           <span class="prompt__send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></span>
         </div>
       </div>
+
+      {/* The main artifact at the gate, simplified, written by the replay when the visitor reviews it. */}
+      <div class="prompt__panel" role="dialog" aria-modal="true" aria-labelledby={`${id}-panel-title`} data-prompt-panel hidden></div>
     </div>
+    <p class="sr-only" aria-live="polite" data-prompt-status></p>
 
     <div class="prompt__none" data-prompt-none>
       <p>The organization of your domain is yours to build: the guide gives you the path.</p>
@@ -129,6 +123,13 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
 </script>
 <style is:global>
   .prompt {
+    /* The glyphs of the hero (PeerMirror.astro): an agent, a person; and the artifact, the harness's shield, the way on. */
+    --prompt-glyph-agent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v2.5'/%3E%3Crect x='5' y='6' width='14' height='11' rx='3.5'/%3E%3Cpath d='M9.5 11v1.5M14.5 11v1.5'/%3E%3Cpath d='M3 10.5v3M21 10.5v3'/%3E%3C/svg%3E");
+    --prompt-glyph-person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6'/%3E%3C/svg%3E");
+    --prompt-glyph-doc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E");
+    --prompt-glyph-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z'/%3E%3Cpath d='M12 8.5v4M12 15.5v.01'/%3E%3C/svg%3E");
+    --prompt-glyph-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+    --prompt-glyph-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
     margin: 0;
     display: grid;
     /* One column no wider than the screen: a menu is as wide as its longest choice otherwise, and
@@ -140,17 +141,18 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
 
   /* ---- the frame: the sessions in a sidebar, the chat beside them (Clément Cazaud, 1 December 2026) ------------ */
   .prompt__frame {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
 
   .prompt__main {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-width: 0;
   }
 
-  /* Without the script the sidebar has nothing to do: the sessions read one after the other. */
+  /* Without the script the sidebar has nothing to do: the session reads from top to bottom. */
   .prompt__side {
     display: none;
     min-width: 0;
@@ -187,7 +189,6 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     color: var(--ink);
     font: inherit;
     font-size: .8rem;
-    color-scheme: dark;
     appearance: none;
     cursor: pointer;
     text-overflow: ellipsis;
@@ -300,10 +301,7 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     font: 500 .72rem/1.35 var(--font-mono);
   }
 
-  .prompt__workflow:hover {
-    color: var(--ink);
-  }
-
+  .prompt__workflow:hover,
   .prompt__workflow[aria-current='true'] {
     color: var(--ink);
   }
@@ -337,40 +335,166 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     outline-offset: -2px;
   }
 
-  /* Who "You" is, and the workflow playing, over the chat; it changes, lit, at a hand-off. On a phone, the line that
-     opens the sidebar. */
+  /* ---- who you are, and the workflow running (4 December 2026) ------------------------------------------------- */
+  /* The person as the hero draws one, in their disc; the agents, in their teal box (on a light ground, the disc white and
+     the glyph of an agent white: scripts/light-theme.mjs turns the dark ink of both); the harness in a box of the colour
+     of governance, its shield; a person handing work over, the person of the hero, outlined. */
+  .prompt__face,
+  .prompt__bot,
+  .prompt__shield,
+  .prompt__human {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .prompt__face {
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    background: #0b1020;
+    box-shadow: 0 0 10px rgba(45, 212, 191, .3);
+  }
+
+  .prompt__face::before {
+    content: '';
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--accent);
+    -webkit-mask: var(--prompt-glyph-person) center / contain no-repeat;
+    mask: var(--prompt-glyph-person) center / contain no-repeat;
+  }
+
+  .prompt__bot {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: .4rem;
+    background: var(--accent);
+  }
+
+  .prompt__bot::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    background: #0b1020;
+    -webkit-mask: var(--prompt-glyph-agent) center / contain no-repeat;
+    mask: var(--prompt-glyph-agent) center / contain no-repeat;
+  }
+
+  .prompt__shield,
+  .prompt__human {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: .4rem;
+  }
+
+  .prompt__shield {
+    background: var(--gov);
+  }
+
+  .prompt__human {
+    border: 1.5px solid var(--gov-line);
+  }
+
+  .prompt__shield::before,
+  .prompt__human::before {
+    content: '';
+    width: .95rem;
+    height: .95rem;
+    -webkit-mask: var(--prompt-glyph-shield) center / contain no-repeat;
+    mask: var(--prompt-glyph-shield) center / contain no-repeat;
+  }
+
+  .prompt__shield::before {
+    background: #0b1020;
+  }
+
+  .prompt__human::before {
+    background: var(--gov);
+    -webkit-mask-image: var(--prompt-glyph-person);
+    mask-image: var(--prompt-glyph-person);
+  }
+
   .prompt__you {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: .6rem;
+    gap: .45rem .7rem;
     width: 100%;
-    padding: .6rem 1rem;
+    padding: .7rem 1rem;
     border: 0;
     border-bottom: 1px solid var(--line);
-    background: transparent;
+    background: rgba(45, 212, 191, .045);
     color: var(--ink-soft);
     font: inherit;
-    font-size: .86rem;
     text-align: left;
   }
 
   .prompt__you-text {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: .15rem .6rem;
+    display: grid;
     min-width: 0;
+    line-height: 1.2;
+  }
+
+  .prompt__you-label,
+  .prompt__run-label {
+    color: var(--muted);
+    font-size: .72rem;
   }
 
   .prompt__you strong {
     color: var(--ink);
+    font-size: 1.02rem;
+    font-weight: 650;
+  }
+
+  /* The workflow running, its state before it: running, waiting for the person, done. */
+  .prompt__run {
+    display: grid;
+    justify-items: end;
+    margin-left: auto;
+    min-width: 0;
+    line-height: 1.25;
+    text-align: right;
+  }
+
+  .prompt__run-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+
+  .prompt__run-label::before {
+    content: '';
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .prompt[data-state='running'] .prompt__run-label::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .prompt[data-state='waiting'] .prompt__run-label {
+    color: var(--gov);
     font-weight: 600;
   }
 
+  .prompt[data-state='waiting'] .prompt__run-label::before {
+    background: var(--gov);
+    box-shadow: 0 0 0 3px var(--gov-soft);
+  }
+
+  .prompt[data-state='done'] .prompt__run-label::before {
+    background: var(--status-delivered);
+  }
+
   .prompt__what {
-    color: var(--muted);
-    font: 500 .72rem/1.3 var(--font-mono);
+    color: var(--ink);
+    font: 600 .8rem/1.3 var(--font-mono);
   }
 
   .prompt__fold {
@@ -385,6 +509,7 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     transition: transform var(--duration-fast) var(--ease);
   }
 
+  /* A hand-off: the name of the person changes, lit. */
   .prompt__you.is-changing strong {
     animation: prompt-you 1.4s ease-out;
   }
@@ -400,6 +525,70 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
 
   html:not(.js) .prompt__fold {
     display: none;
+  }
+
+  /* The steps of the workflow, each with who acts at it; the steps done, then the current one, lit. */
+  .prompt__steps {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    margin: 0;
+    padding: .5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .prompt__steps:empty {
+    display: none;
+  }
+
+  .prompt__step {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .3rem;
+    color: var(--muted);
+    font: 500 .7rem/1.2 var(--font-mono);
+    white-space: nowrap;
+    opacity: .55;
+  }
+
+  .prompt__step + .prompt__step::before {
+    content: '';
+    width: .85rem;
+    height: 1px;
+    margin-right: .05rem;
+    background: var(--line-strong);
+  }
+
+  .prompt__step-icon {
+    width: .85rem;
+    height: .85rem;
+    background: currentColor;
+    -webkit-mask: var(--prompt-glyph-agent) center / contain no-repeat;
+    mask: var(--prompt-glyph-agent) center / contain no-repeat;
+  }
+
+  .prompt__step[data-actor='person'] .prompt__step-icon {
+    -webkit-mask-image: var(--prompt-glyph-person);
+    mask-image: var(--prompt-glyph-person);
+  }
+
+  .prompt__step.is-done {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  .prompt__step[aria-current='step'] {
+    color: var(--accent-ink);
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  .prompt__step[data-actor='person'][aria-current='step'] {
+    color: var(--gov);
   }
 
   /* On a wide screen, with the script: the sidebar on the left of the chat, as tall as it, scrolling if it must; the
@@ -428,7 +617,8 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     }
   }
 
-  /* On a phone, with the script: the line over the chat opens the sidebar, under it. */
+  /* On a phone, with the script: the line over the chat opens the sidebar, under it; the steps show their icons, the
+     current one named. */
   @media (max-width: 759px) {
     .js .prompt__main {
       display: contents;
@@ -452,17 +642,42 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
       transform: rotate(180deg);
     }
 
-    .js .prompt__screen {
+    .js .prompt__steps {
       order: 2;
     }
 
-    .js .prompt__input {
+    .js .prompt__screen {
       order: 3;
+    }
+
+    .js .prompt__input {
+      order: 4;
+    }
+
+    .prompt__step:not([aria-current='step']) .prompt__step-name {
+      display: none;
+    }
+
+    .prompt__run {
+      justify-items: start;
+      margin-left: 2.8rem;
+      text-align: left;
+    }
+
+    .prompt__fold {
+      order: -1;
+      margin-left: auto;
+    }
+
+    .prompt__you-text {
+      flex: 1;
     }
   }
 
   .prompt__control:focus-visible,
-  .prompt__follow:focus-visible {
+  .prompt__act:focus-visible,
+  .prompt__continue:focus-visible,
+  .prompt__close:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -531,42 +746,31 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     margin: 0;
     padding: 0;
     display: grid;
-    gap: .7rem;
+    gap: .75rem;
   }
 
-  .prompt__log + .prompt__log {
-    margin-top: 1.4rem;
-    padding-top: 1.1rem;
-    border-top: 1px dashed var(--line-strong);
-  }
-
-  /* With JavaScript, one session at a time, in a screen of fixed height that starts at the top
-     and, once full, scrolls as a terminal does: the newest line at the bottom. */
+  /* With JavaScript, one session, in a screen of fixed height that starts at the top and, once full, scrolls as a
+     terminal does: the newest line at the bottom. */
   .js .prompt__screen {
-    height: 25rem;
+    height: 26rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
+  }
+
+  /* Focused by the replay when the visitor goes on to another session, for the keyboard to start from there. */
+  .prompt__screen:focus {
+    outline: none;
   }
 
   .js .prompt__screen.is-scrolled {
     mask-image: linear-gradient(180deg, transparent 0, #000 1.6rem);
   }
 
-  .js .prompt__log:not(.is-current) {
-    display: none;
-  }
-
-  .js .prompt__log + .prompt__log {
-    border-top: 0;
-    padding-top: 0;
-  }
-
   /* A chat: the person on the right, the agents on the left, notes in the middle. */
   .prompt__line {
     display: flex;
-    align-items: flex-end;
-    gap: .5rem;
+    min-width: 0;
   }
 
   .prompt__line p {
@@ -583,7 +787,11 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     gap: .2rem;
     max-width: min(34rem, 82%);
     padding: .55rem .8rem .6rem;
+    border: 1px solid rgba(45, 212, 191, .45);
     border-radius: 16px;
+    border-bottom-right-radius: 4px;
+    background: rgba(45, 212, 191, .14);
+    color: var(--ink);
   }
 
   .prompt__who {
@@ -592,19 +800,8 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     color: var(--muted);
   }
 
-  .prompt__who span {
-    font-weight: 400;
-  }
-
   .prompt__line--you {
     justify-content: flex-end;
-  }
-
-  .prompt__line--you .prompt__bubble {
-    border: 1px solid rgba(45, 212, 191, .45);
-    border-bottom-right-radius: 4px;
-    background: rgba(45, 212, 191, .14);
-    color: var(--ink);
   }
 
   .prompt__line--you .prompt__who {
@@ -612,120 +809,325 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     text-align: right;
   }
 
-  .prompt__line--agent .prompt__bubble,
-  .prompt__line--gate .prompt__bubble {
-    border: 1px solid var(--line-strong);
-    border-bottom-left-radius: 4px;
-    background: rgba(255, 255, 255, .04);
-    color: var(--ink-soft);
+  /* An agent: its icon, its name and its part over what it says, as an AI assistant shows a reply, without a bubble. */
+  .prompt__msg {
+    display: grid;
+    gap: .3rem;
+    max-width: min(38rem, 100%);
   }
 
-  .prompt__line--agent .prompt__who,
-  .prompt__line--gate .prompt__who {
+  .prompt__msg > .prompt__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .45rem;
+    color: var(--ink);
+    font-size: .8rem;
+  }
+
+  .prompt__msg > :not(.prompt__who) {
+    margin-left: 1.75rem;
+  }
+
+  .prompt__role {
+    padding: .02rem .45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 500;
+  }
+
+  /* What a message carries: at a review, the expert agents as its subagents; at the gate, the artifact in a card. A
+     message that carries one is as wide as the chat allows. */
+  .prompt__line--review .prompt__msg,
+  .prompt__line--gate .prompt__msg {
+    width: min(38rem, 100%);
+  }
+
+  /* The expert agents of a review, as the orchestrator's subagents (Clément Cazaud, 4 December 2026: "present their line
+     as if they were subagents, the same form of output as the parent's, not in a frame; present it well, harmoniously,
+     ergonomically"): each a message in the form of the orchestrator's, one under the other, under what it says, where
+     its words start; a hairline down the column of its icon holds them together. What each returns: no finding,
+     quiet, or the one it found, called so in the colour of a finding. In one card until then. */
+  .prompt__subagents {
+    position: relative;
+    display: grid;
+    gap: .65rem;
+    margin: .3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prompt__subagents::before {
+    content: '';
+    position: absolute;
+    top: .15rem;
+    bottom: .15rem;
+    left: calc(.65rem - 1.75rem - .5px);
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  .prompt__clear {
+    color: var(--muted);
+  }
+
+  .prompt__found {
+    color: var(--planned);
+    font-weight: 600;
+  }
+
+  .prompt__card {
+    margin-top: .35rem;
+    padding: .6rem .75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .prompt__verdicts {
+    display: grid;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prompt__verdict {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: .5rem;
+    row-gap: .1rem;
+    font-size: .8rem;
+  }
+
+  .prompt__verdict .prompt__bot {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: .35rem;
+  }
+
+  .prompt__verdict .prompt__bot::before {
+    width: .85rem;
+    height: .85rem;
+  }
+
+  .prompt__expert {
+    min-width: 0;
     color: var(--ink);
   }
 
-  .prompt__line--gate .prompt__bubble {
-    border-color: var(--gov-line);
+  .prompt__finding {
+    grid-column: 2 / -1;
+    color: var(--ink-soft);
+    font-size: .78rem;
   }
 
-  .prompt__avatar {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
-    background: var(--accent-soft);
-    font: 600 .75rem/1 var(--font-mono);
-    color: var(--accent-ink);
-  }
-
-  .prompt__choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem;
-    margin-top: .35rem !important;
-  }
-
-  .prompt__choice {
-    padding: .2rem .7rem;
+  .prompt__tag {
+    padding: .02rem .5rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
-    font-size: .8rem;
     color: var(--muted);
+    font-size: .68rem;
+    white-space: nowrap;
   }
 
-  .prompt__choice.is-picked {
-    color: var(--bg);
-    background: var(--accent-ink);
-    border-color: var(--accent-ink);
+  .prompt__tag--finding {
+    border-color: var(--planned-line);
+    color: var(--planned);
   }
 
-  /* What the harness checked, what was recorded: short notes in the middle. */
-  .prompt__line--harness,
-  .prompt__line--ok,
-  .prompt__line--no {
-    justify-content: center;
-  }
-
-  .prompt__note {
-    max-width: 90%;
-    padding: .2rem .7rem;
-    border-radius: 999px;
-    font-size: .76rem;
-    text-align: center;
-    color: var(--muted);
-  }
-
-  .prompt__line--harness .prompt__note {
-    border: 1px solid var(--gov-line);
-    color: var(--gov);
-  }
-
-  .prompt__line--ok .prompt__note span {
+  .prompt__tag--answered {
+    border-color: rgba(106, 171, 158, .45);
     color: var(--status-delivered);
   }
 
-  .prompt__line--no .prompt__note {
-    color: #fca5a5;
-  }
-
-  /* A hand-off between two people: what arrives, and what leaves, in the middle. */
-  .prompt__line--from,
-  .prompt__line--to {
-    justify-content: center;
-  }
-
-  .prompt__handoff-card {
-    max-width: 90%;
-    padding: .5rem .8rem .55rem;
-    border: 1px solid var(--gov-line);
-    border-radius: 12px;
-    background: var(--gov-soft);
-    font-size: .82rem;
-    text-align: center;
-  }
-
-  .prompt__handoff {
+  /* The gate: the person's decision, on the artifact the orchestrator returns; the parts of people and of the harness,
+     in the colour of governance. While the gate waits for the visitor, its card stands out, nothing moving. */
+  .prompt__line--gate .prompt__role,
+  .prompt__line--harness .prompt__role {
+    border-color: var(--gov-line);
     color: var(--gov);
-    font-size: .75rem;
-    font-weight: 600;
   }
 
-  .prompt__follow {
-    display: inline-block;
-    margin-top: .3rem;
+  .prompt__line--gate.is-waiting .prompt__card {
+    border-color: var(--gov);
+    outline: 3px solid var(--gov-soft);
+  }
+
+  .prompt__card--artifact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: .7rem;
+    align-items: center;
+  }
+
+  .prompt__doc {
+    display: grid;
+    place-items: center;
+    grid-row: span 3;
+    width: 2.1rem;
+    height: 2.4rem;
+    border-radius: 7px;
+    background: var(--accent-soft);
+  }
+
+  .prompt__doc::before {
+    content: '';
+    width: 1.3rem;
+    height: 1.3rem;
+    background: var(--accent);
+    -webkit-mask: var(--prompt-glyph-doc) center / contain no-repeat;
+    mask: var(--prompt-glyph-doc) center / contain no-repeat;
+  }
+
+  .prompt__card-kind {
+    color: var(--muted);
+    font-size: .7rem;
+  }
+
+  .prompt__card-kind::first-letter {
+    text-transform: uppercase;
+  }
+
+  .prompt__card-name {
     color: var(--ink);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--gov-line);
-    text-underline-offset: .2em;
+    font-weight: 650;
   }
 
-  .prompt__follow:hover {
-    text-decoration-color: var(--gov);
+  .prompt__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin: .3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prompt__facts li {
+    padding: .02rem .5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    color: var(--ink-soft);
+    font-size: .7rem;
+  }
+
+  /* The person's choices: review the artifact; give feedback, or accept. Real buttons, the replay's to enable. */
+  .prompt__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    margin-top: .65rem !important;
+  }
+
+  .prompt__act,
+  .prompt__continue {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.1rem;
+    padding: .3rem .95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .prompt__act,
+    .prompt__continue {
+      min-height: 44px;
+    }
+  }
+
+  .prompt__act--review {
+    margin-right: auto;
+    padding-left: .6rem;
+    border-color: transparent;
+    color: var(--accent-ink);
+  }
+
+  .prompt__act--review::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: var(--prompt-glyph-doc) center / contain no-repeat;
+    mask: var(--prompt-glyph-doc) center / contain no-repeat;
+  }
+
+  .prompt__act--review:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+
+  .prompt__act--feedback {
+    border-color: var(--gov-line);
+    color: var(--gov);
+  }
+
+  .prompt__act--feedback:hover:not(:disabled) {
+    background: var(--gov-soft);
+  }
+
+  .prompt__act--accept,
+  .prompt__continue {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #04201d;
+  }
+
+  .prompt__act--accept:hover:not(:disabled),
+  .prompt__continue:hover {
+    filter: brightness(1.08);
+  }
+
+  .prompt__act:disabled {
+    cursor: default;
+    opacity: .4;
+  }
+
+  /* The choice made stays, plain; the others fade. */
+  .prompt__act.is-picked:disabled {
+    opacity: 1;
+  }
+
+  .prompt__act--feedback.is-picked {
+    background: var(--gov-soft);
+  }
+
+  .prompt__continue::after {
+    content: '';
+    width: .95rem;
+    height: .95rem;
+    background: currentColor;
+    -webkit-mask: var(--prompt-glyph-arrow) center / contain no-repeat;
+    mask: var(--prompt-glyph-arrow) center / contain no-repeat;
+  }
+
+  /* Without the script the transcript is read, not played: no review, no way on. */
+  html:not(.js) .prompt__act--review,
+  html:not(.js) .prompt__continue,
+  html:not(.js) .prompt__line--next {
+    display: none;
+  }
+
+  /* A hand-off between two people, what arrives and what leaves, said in the colour of governance; the way on of a
+     session that hands off to nobody, under the last message. */
+  .prompt__line--from .prompt__who,
+  .prompt__line--to .prompt__who {
+    color: var(--gov);
+  }
+
+  .prompt__line--next .prompt__acts {
+    margin: 0 0 0 1.75rem !important;
   }
 
   .prompt__input {
@@ -791,6 +1193,166 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     color: #04201d;
   }
 
+  /* ---- the artifact under review: a panel over the chat, simplified (4 December 2026) ----------------------------- */
+  .prompt__frame.is-reviewing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: rgba(3, 6, 12, .55);
+  }
+
+  .prompt__panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 4;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(26rem, 100%);
+    border-left: 1px solid var(--line-strong);
+    background: var(--surface);
+    box-shadow: -18px 0 40px rgba(0, 0, 0, .35);
+  }
+
+  .prompt__panel[hidden] {
+    display: none;
+  }
+
+  .prompt__panel-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .75rem;
+    padding: .9rem 1rem .8rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prompt__panel-head .prompt__doc {
+    grid-row: auto;
+  }
+
+  .prompt__panel-head p {
+    margin: 0;
+  }
+
+  .prompt__panel-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+
+  .prompt__panel-title:focus {
+    outline: none;
+  }
+
+  .prompt__panel-state {
+    color: var(--gov);
+    font-size: .72rem;
+    font-weight: 600;
+  }
+
+  .prompt__close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .prompt__close::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: var(--prompt-glyph-close) center / contain no-repeat;
+    mask: var(--prompt-glyph-close) center / contain no-repeat;
+  }
+
+  .prompt__close:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, .06);
+  }
+
+  .prompt__panel-body {
+    display: grid;
+    align-content: start;
+    gap: .85rem;
+    padding: .9rem 1rem 1rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .prompt__panel-body p {
+    margin: 0;
+  }
+
+  .prompt__fields {
+    display: grid;
+    gap: .65rem;
+    margin: 0;
+  }
+
+  .prompt__fields dt {
+    color: var(--muted);
+    font: 500 .7rem/1.3 var(--font-mono);
+  }
+
+  .prompt__fields dd {
+    margin: .15rem 0 0;
+    color: var(--ink-soft);
+    font-size: .83rem;
+    line-height: 1.45;
+  }
+
+  .prompt__fields ul {
+    display: grid;
+    gap: .2rem;
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .prompt__fields .is-added {
+    color: var(--ink);
+  }
+
+  .prompt__new {
+    display: inline-block;
+    margin-right: .2rem;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #04201d;
+    font-size: .62rem;
+    font-weight: 700;
+    vertical-align: .08em;
+  }
+
+  .prompt__panel-sub {
+    margin: .2rem 0 0;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 600;
+  }
+
+  .prompt__panel-note {
+    color: var(--muted);
+    font-size: .76rem;
+  }
+
+  .prompt__panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: .7rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+
   /* A domain no ready-made organization covers yet: no replay, the way to the guide instead. */
   .prompt__none {
     display: none;
@@ -818,7 +1380,8 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
 
   .prompt[data-ready='none'] .prompt__screen,
   .prompt[data-ready='none'] .prompt__sessions,
-  .prompt[data-ready='none'] .prompt__you {
+  .prompt[data-ready='none'] .prompt__you,
+  .prompt[data-ready='none'] .prompt__steps {
     opacity: .35;
   }
 
@@ -827,17 +1390,29 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
   }
 
   /* ---- replay ------------------------------------------------------------------ */
-  @media (prefers-reduced-motion: no-preference) {
-    .prompt.is-live [data-line]:not(.is-on) {
-      display: none;
-    }
+  /* With the script, a line shows when the replay reaches it, and the experts of a review one after the other; what
+     follows the gate, only once the visitor has chosen. Without it, the whole session reads. */
+  .prompt.is-live [data-line]:not(.is-on),
+  .prompt.is-live .prompt__screen [data-row]:not(.is-on) {
+    display: none;
+  }
 
-    .prompt.is-live [data-line].is-on {
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt.is-live [data-line].is-on,
+    .prompt.is-live .prompt__screen [data-row].is-on {
       animation: prompt-in .28s ease-out;
     }
 
     .prompt.is-live:not(.is-paused) .prompt__caret {
       animation: prompt-blink 1.1s steps(1) infinite;
+    }
+
+    .prompt[data-state='running'] .prompt__run-label::before {
+      animation: prompt-pulse 1.6s ease-in-out infinite;
+    }
+
+    .prompt__panel:not([hidden]) {
+      animation: prompt-panel .22s ease-out;
     }
   }
 
@@ -850,13 +1425,44 @@ const openingWorkflow = workflowName(scenes[openingProfile][0].workflow);
     50% { opacity: 0; }
   }
 
+  @keyframes prompt-pulse {
+    50% { opacity: .35; }
+  }
+
+  @keyframes prompt-panel {
+    from { opacity: 0; transform: translateX(1.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+
   @media (max-width: 40rem) {
     .js .prompt__screen {
       height: 24rem;
     }
 
     .prompt__window {
-      font-size: .76rem;
+      font-size: .78rem;
+    }
+
+    .prompt__msg > :not(.prompt__who),
+    .prompt__line--next .prompt__acts {
+      margin-left: 0 !important;
+    }
+
+    /* The subagents of a review stay where the words of an agent start on a wider screen, beside the hairline that holds
+       them together. */
+    .prompt__line--review .prompt__msg > .prompt__subagents {
+      margin-left: 1.75rem !important;
+    }
+
+    /* The choices on a phone: the review on a line of its own, then the decisions side by side, the width shared. */
+    .prompt__act--review {
+      flex-basis: 100%;
+    }
+
+    .prompt__act--feedback,
+    .prompt__act--accept {
+      flex: 1 1 0;
+      justify-content: center;
     }
   }
 </style>

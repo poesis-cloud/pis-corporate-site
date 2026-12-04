@@ -21,7 +21,11 @@
  *   menu_open            the Services panel, or the folded menu on a phone, opened
  *   faq_open             a question of an FAQ opened
  *   deck_select          a card picked in a deck: a concern, a way of the community
- *   use_case_select      a workflow picked in the demo of the use cases
+ *   use_case_select      a profile or a workflow picked in the demo of the use cases
+ *   use_case_review      the artifact at a gate of the demo, reviewed (src/scripts/agent-prompt.ts)
+ *   use_case_decision    the visitor's decision at a gate of the demo: cta_id accept or feedback
+ *   use_case_continue    the way on taken at the end of a session of the demo: cta_id hand-off, next-workflow or
+ *                        next-profile, use_case the workflow it leads to
  *   domain_select        a domain chosen, for the use cases or the paths
  *   theme_change         the theme switched
  *   form_submit, form_error, business_contact_*   the steps of a form (src/scripts/contact-form.ts)
@@ -97,7 +101,7 @@ document.addEventListener('click', (event) => {
     send('deck_select', { deck: deckCard.closest('[data-community]') ? 'community' : 'concerns', card: textOf(deckCard), location: locationOf(deckCard) });
     return;
   }
-  const workflow = target.closest('.prompt__workflow');
+  const workflow = target.closest('.prompt__workflow, .prompt__profile');
   if (workflow) {
     send('use_case_select', { use_case: textOf(workflow), location: locationOf(workflow) });
     return;

@@ -205,7 +205,7 @@ and obligations — the state the four functions define, realize, evaluate, and 
   runtime that realizes supervision and operations.
 - The **[OTel Collector](otel-collector/README.md)** receives the traces and logs the SIE
   services emit — the shared telemetry pipeline of a deployment rather than a function of the loop.
-- **[MCP](mcp/README.md)**, planned, is intended to serve the governed definitions to AI
+- **[MCP](mcp/README.md)** serves the governed definitions to AI
   agents through the Model Context Protocol.
 - The **[Blackboard Manager](../sis/blackboard-manager/README.md)**, part of
   [SIS](../sis/README.md) rather than SIE, sources definitions collaboratively from

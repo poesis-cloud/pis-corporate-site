@@ -12,6 +12,6 @@ The **Definition Operator** is the GSM Definition runtime: it evaluates and exec
 
 ## In this section
 
-- **[Features](features.md)** — the capability catalogue with milestones
+- **[Features](features.md)** — the capability catalogue
 - Norms evaluation API — *in construction*
 - Mechanisms execution API — *in construction*

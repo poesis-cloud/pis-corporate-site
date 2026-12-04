@@ -7,8 +7,6 @@ nav_order: 2
 
 `saf run observe` reads what the runs of your team did, explains what the harness refused, lists what a step that did not pass wrote, and recovers a run that stopped. The journals are shared in full, and it derives no report from them.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf run observe <command> [options]
 ```

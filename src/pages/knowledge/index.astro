@@ -21,7 +21,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import DeliveryStatus from '../../components/DeliveryStatus.astro';
-import { deliveryLabels, platformSolutions, type DeliveryState } from '../../data/poesis-platform.ts';
+import { deliveryLabels, platformSolutions, showsTargetAsDone, type DeliveryState } from '../../data/poesis-platform.ts';
 import { defaultKnowledge } from '../../data/knowledge.ts';
 import {
   knowledgeCatalogTitle, knowledgeFamilies, knowledgeResources, knowledgeTypeIcons, knowledgeTypeLabels, knowledgeTypes, type KnowledgeResource, type KnowledgeType,
@@ -41,13 +41,13 @@ const anchorOf = (resource: KnowledgeResource) => `kc-${resource.id.replace(/[^a
 const termsOf = (resource: KnowledgeResource) => [knowledgeTypeLabels[resource.type].one, ...resource.tags, ...resource.solutions.map((slug) => solutionName.get(slug)?.fullName ?? '')].filter(Boolean).join(' ');
 
 const title = knowledgeCatalogTitle;
-const description = 'The Knowledge Catalog of Poesis: the platform, its solutions, products and roadmaps, their affordances, capabilities, features and qualities, the use cases, actors, pain points and values, the case studies and comparisons. Search it, and narrow it by type, solution and status.';
+const description = 'The Knowledge Catalog of Poesis: the platform, its solutions and products, their affordances, capabilities, features and qualities, the use cases, actors, pain points and values, the case studies and comparisons. Search it, and narrow it by type, solution and status.';
 ---
 <BaseLayout title={title} description={description} pageType="Knowledge">
   <div class="kc" data-kc data-kc-total={resources.length}>
     <header class="kc-head">
       <h1>{title}</h1>
-      <p class="kc-lead">Every resource of the Poesis platform, from its solutions to the use cases they serve. Search it, or narrow it by type, solution and status.</p>
+      <p class="kc-lead">Every resource of the Poesis platform, from its solutions to the use cases they serve. Search it, or narrow it by type and solution.</p>
     </header>
 
     <aside class="kc-query" aria-label="Query of the catalog">
@@ -67,7 +67,7 @@ const description = 'The Knowledge Catalog of Poesis: the platform, its solution
         </fieldset>
         <button type="button" class="kc-filters-toggle" aria-expanded="false" aria-controls="kc-facets" data-kc-toggle>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-          <span>Type, status</span>
+          <span>{showsTargetAsDone ? 'Type' : 'Type, status'}</span>
         </button>
         <div class="kc-facets" id="kc-facets" data-kc-facets>
           <fieldset class="kc-facet">
@@ -89,7 +89,8 @@ const description = 'The Knowledge Catalog of Poesis: the platform, its solution
               </div>
             ))}
           </fieldset>
-          <fieldset class="kc-facet">
+          {/* No filter by status while the site shows the target as done (src/data/poesis-platform.ts). */}
+          {!showsTargetAsDone && <fieldset class="kc-facet">
             <legend>Status</legend>
             <ul class="kc-choices kc-choices--statuses">
               <li><input type="radio" name="status" id="kc-status-any" value="" checked /><label for="kc-status-any">Any</label></li>
@@ -97,7 +98,7 @@ const description = 'The Knowledge Catalog of Poesis: the platform, its solution
                 <li><input type="radio" name="status" id={`kc-status-${status}`} value={status} /><label for={`kc-status-${status}`}>{deliveryLabels[status]}</label></li>
               ))}
             </ul>
-          </fieldset>
+          </fieldset>}
           <button type="reset" class="kc-reset" data-kc-reset hidden>Clear the query</button>
         </div>
       </form>

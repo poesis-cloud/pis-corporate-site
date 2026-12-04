@@ -90,7 +90,11 @@ export const externalLinkAttributes = { target: '_blank', rel: 'noopener norefer
  *   menu_open            the Services panel, or the folded menu, opened
  *   faq_open             a question of an FAQ opened
  *   deck_select          a card picked in a deck (a concern, a way of the community)
- *   use_case_select      a workflow picked in the demo of the use cases
+ *   use_case_select      a profile or a workflow picked in the demo of the use cases
+ *   use_case_review      the artifact at a gate of the demo, reviewed
+ *   use_case_decision    the decision at a gate of the demo (cta_id: accept, feedback)
+ *   use_case_continue    the way on at the end of a session of the demo (cta_id: hand-off, next-workflow,
+ *                        next-profile)
  *   domain_select        a domain chosen
  *   theme_change         the theme switched
  *   form_submit          a form sent, by its endpoint or as an email draft
@@ -119,6 +123,9 @@ export type VisitEvent =
   | 'faq_open'
   | 'deck_select'
   | 'use_case_select'
+  | 'use_case_review'
+  | 'use_case_decision'
+  | 'use_case_continue'
   | 'domain_select'
   | 'theme_change'
   | 'form_submit'

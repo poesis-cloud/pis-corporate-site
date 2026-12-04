@@ -18,7 +18,7 @@ The recurring problem is not specific to NIS2, DORA, GDPR, or any other framewor
 
 Poesis provides a common grammar for that work. It does not reduce frameworks to one universal checklist. Each model keeps its own taxonomy and meaning, while [GSM](https://docs.poesis.cloud/gsm/) connects its concepts to the same definitional governance loop — the loop set out in [Definition versus description](/insights/definition-versus-description/), where governing intent yields evaluable criteria, criteria constrain operative definitions, realization produces evidence, and evidence adapts the definitions.
 
-This article presents a **reference model**, not a customer deployment. Published content in `gsm-ontology` currently includes concrete regulatory Directives and Norms for NIS2 and GDPR, alongside TOGAF, the ISO 25000 quality models, SCAP security-identification vocabularies, HTTP semantics, and OIP sourcing definitions. DORA and several other models are planned or reserved rather than fully sourced. The integrated compliance experience remains in development.
+This article presents a **reference model**, not a customer deployment. The `gsm-ontology` content includes concrete regulatory Directives and Norms for NIS2, GDPR and DORA, alongside TOGAF, the ISO 25000 quality models, SCAP security-identification vocabularies, HTTP semantics, and OIP sourcing definitions.
 
 ## The framework changes; the governance problem does not
 
@@ -40,7 +40,7 @@ The `gsm-ontology` catalog contains more than regulations because compliance doe
 
 | Model role | Current catalog examples | Contribution to continuous compliance |
 | --- | --- | --- |
-| Regulatory governance | NIS2, GDPR; DORA planned | Legal scope, obligations, deadlines, accountability, and regulatory Norms |
+| Regulatory governance | NIS2, GDPR, DORA | Legal scope, obligations, deadlines, accountability, and regulatory Norms |
 | Architecture governance | TOGAF | Organizations, capabilities, processes, services, architecture requirements, principles, and standards |
 | Quality vocabulary | ISO/IEC 25010, 25011, 25012 | Evaluable product, service, and data-quality dimensions |
 | Security identification | SCAP CPE and CCE | Stable identification of technology platforms and configuration settings |
@@ -69,7 +69,7 @@ Framework concepts are organized by the source model's own taxonomy and retain p
 
 This is where framework-specific interpretation belongs. NIS2 entity classification must not be replaced by GDPR controller/processor roles, and neither should be approximated by a generic `regulatedEntity` field.
 
-Sourcing is also the step where language models are most useful and least trustworthy. They are well suited to proposing candidate definitions from regulatory text; they are not suited to deciding what becomes authoritative. The SIS Blackboard Manager, in development, is designed to accept such proposals only with a confidence envelope and a provenance envelope attached, for deterministic reduction and governance review to accept or reject — the contribution pattern described in [Better context beats bigger models](/insights/why-poesis-matters-for-language-models/).
+Sourcing is also the step where language models are most useful and least trustworthy. They are well suited to proposing candidate definitions from regulatory text; they are not suited to deciding what becomes authoritative. The SIS Blackboard Manager accepts such proposals only with a confidence envelope and a provenance envelope attached, for deterministic reduction and governance review to accept or reject — the contribution pattern described in [Better context beats bigger models](/insights/why-poesis-matters-for-language-models/).
 
 ### 2. Determine applicability
 
@@ -119,7 +119,7 @@ This is the difference between continuous compliance and continuous monitoring. 
 
 Consider an organization onboarding a supplier that will operate a critical service and process personal data.
 
-NIS2 may govern supply-chain cybersecurity and incident handling. GDPR governs the processing relationship, transfer conditions, and breach obligations. Future DORA definitions may add financial-sector requirements for ICT third-party risk. TOGAF can locate the supplier relationship within the operating and service architecture. ISO quality models can define service, product, and data qualities to evaluate. SCAP can identify relevant technology and configuration evidence.
+NIS2 may govern supply-chain cybersecurity and incident handling. GDPR governs the processing relationship, transfer conditions, and breach obligations. DORA definitions add financial-sector requirements for ICT third-party risk. TOGAF can locate the supplier relationship within the operating and service architecture. ISO quality models can define service, product, and data qualities to evaluate. SCAP can identify relevant technology and configuration evidence.
 
 A spreadsheet can list all of these controls. A governed model can express their different authority, scope, subjects, versions, and evidence while showing where they converge on the same supplier relationship.
 
@@ -129,7 +129,7 @@ If the supplier changes a subprocess, hosting region, technology platform, or su
 
 The model demonstrates a coherent way to compose regulatory, architecture, quality, security-identification, and interaction vocabularies without erasing their differences. It supports framework-independent questions about applicability, coverage, conformance, evidence, and change impact.
 
-It does not prove that an organization complies with any regulation. That requires organization-specific definitions, evidence, accountable disposition, and assurance appropriate to the relevant authority. Nor does the current catalog have equal maturity across every model: NIS2 and GDPR contain sourced governance instances; DORA remains planned; several protocol families are placeholders.
+It does not prove that an organization complies with any regulation. That requires organization-specific definitions, evidence, accountable disposition, and assurance appropriate to the relevant authority.
 
 That boundary is useful. The reusable model belongs here. Framework-specific interpretation, obligation mappings, evidence patterns, and sector scenarios deserve separate case studies.
 

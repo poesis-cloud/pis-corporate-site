@@ -6,7 +6,7 @@ import PlatformValues from '../../components/PlatformValues.astro';
 import CatalogCard from '../../components/CatalogCard.astro';
 import { poesisUsage, useCaseStatus, usageAffordances } from '../../data/usage.ts';
 import { affordanceCard, painCard, qualityCard, useCaseCard } from '../../data/catalog-card.ts';
-import { plannedClass } from '../../data/poesis-platform.ts';
+import { plannedClass, showsTargetAsDone } from '../../data/poesis-platform.ts';
 import { qualityCategories, qualitiesPublishedBy } from '../../data/qualities.ts';
 import { actorTypes } from '../../data/usage-actors.ts';
 
@@ -21,9 +21,10 @@ import { actorTypes } from '../../data/usage-actors.ts';
  * day the service records were deleted and the map of solutions and products left the page: the Knowledge Catalog
  * (/knowledge/) lists the solutions and products, as every other resource.
  */
-const currentUseCases = poesisUsage.useCases.filter((useCase) => useCaseStatus(useCase) === 'delivered');
-/** The pain points the platform already addresses, at least in part; the catalog holds the others. */
-const currentPainCards = poesisUsage.pains.map(painCard).filter((card) => card.status !== 'planned');
+/** The use cases and the pain points of the platform: all of them while the site shows the target as done
+ * (src/data/poesis-platform.ts); otherwise the delivered use cases, and the pain points addressed at least in part. */
+const currentUseCases = poesisUsage.useCases.filter((useCase) => showsTargetAsDone || useCaseStatus(useCase) === 'delivered');
+const currentPainCards = poesisUsage.pains.map(painCard).filter((card) => showsTargetAsDone || card.status !== 'planned');
 /** Only the qualities the platform itself bears; solution and product qualities live on their own pages. */
 const platformQualityCards = qualityCategories
   .flatMap((category) => qualitiesPublishedBy(category.slug, 'platform'))
@@ -36,7 +37,7 @@ const usageActorGroups = [
 ---
 <BaseLayout
   title="The Organizational Intelligence Platform"
-  description="The Organizational Intelligence Platform as Poesis defines it: the pain points it addresses, its affordances, its usage and its qualities, each with its delivery status."
+  description="The Organizational Intelligence Platform as Poesis defines it: the pain points it addresses, its affordances, its usage and its qualities."
   pageType="Platform"
 >
   <section class="hero home-hero hero--split">
@@ -56,7 +57,7 @@ const usageActorGroups = [
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The pain points</p>
-        <h2>The pain points it addresses, at least in part.</h2>
+        <h2>The pain points it addresses.</h2>
       </div>
       <ul class="think-consequence-list catalog-grid">
         {currentPainCards.map((card) => <CatalogCard card={card} />)}
@@ -76,7 +77,7 @@ const usageActorGroups = [
       <ul class="think-therapy__grid catalog-grid">
         {usageAffordances.map((entry) => <CatalogCard card={affordanceCard(entry)} variant="platform" />)}
       </ul>
-      <p class="think-therapy__legend"><DeliveryStatus state="delivered" /> for the stated scope; <DeliveryStatus state="partial" /> where only part of it is; <DeliveryStatus state="planned" /> for Poesis commitments still being implemented.</p>
+      {!showsTargetAsDone && <p class="think-therapy__legend"><DeliveryStatus state="delivered" /> for the stated scope; <DeliveryStatus state="partial" /> where only part of it is; <DeliveryStatus state="planned" /> for Poesis commitments still being implemented.</p>}
     </div>
   </section>
 
@@ -107,7 +108,7 @@ const usageActorGroups = [
       <ul class="think-consequence-list catalog-grid usage-case-list home-usage-cases">
         {currentUseCases.map((useCase) => <CatalogCard card={useCaseCard(useCase)} as="h4" />)}
       </ul>
-      <p class="home-usage-empty" id="usage-empty" hidden>No delivered use case names this actor type yet. <a href="/knowledge/?type=usage">Browse all use cases &rarr;</a></p>
+      <p class="home-usage-empty" id="usage-empty" hidden>No use case names this actor type. <a href="/knowledge/?type=usage">Browse all use cases &rarr;</a></p>
 
       <h3 class="home-usage-subhead">What it is worth</h3>
       <PlatformValues />

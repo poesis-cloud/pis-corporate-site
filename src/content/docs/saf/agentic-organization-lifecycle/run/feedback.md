@@ -7,8 +7,6 @@ nav_order: 3
 
 At the feedback step, what the runs show goes back to Build. The organization's own workflows record the pain points, propose a change and measure it; the organization manager generates the change, validates and tests it in the hands of the agents, and the pipeline of your team publishes it. `saf run feedback contribute` sends a change that is useful beyond your team back to the publisher of the organization.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf run feedback contribute <change> [options]
 ```

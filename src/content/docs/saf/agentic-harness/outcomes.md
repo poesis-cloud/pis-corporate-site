@@ -66,6 +66,6 @@ A completed call appends one entry to the log of the orchestrator or worker sess
 
 ## How the answers reach the agent
 
-In both hosts, the orchestrator's `resolve-step` and `resolve-step-model` reports arrive as a hook **denial** whose reason starts with `SAFe agentic harness RESULT (<function>)`; that is the successful answer, whatever its status. A reason starting with `SAFe agentic harness REJECTED` means the hook refused the request itself (wrong command form, a bench agent asking, an ungoverned conversation) and names the accepted line.
+In GitHub Copilot and Claude Code, the orchestrator's `resolve-step` and `resolve-step-model` reports arrive as a hook **denial** whose reason starts with `SAFe agentic harness RESULT (<function>)`; that is the successful answer, whatever its status. A reason starting with `SAFe agentic harness REJECTED` means the hook refused the request itself (wrong command form, a bench agent asking, an ungoverned conversation) and names the accepted line.
 
 A hook that cannot start at all (moved checkout, malformed `.env`, unbound model, unreadable payload) exits 2. The host treats that as blocking: the tool call is denied, and the diagnostic is on the hook's stderr.

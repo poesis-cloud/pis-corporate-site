@@ -3,6 +3,10 @@
  * /it/alternatives/{slug}/. Claims are category-level (how the tool class approaches the
  * problem), never feature-by-feature assertions about the competitor's product. Each page
  * claims one "X alternative" keyword in strategy/seo.md — update the register in the same change.
+ *
+ * The Poesis side says the target of the roadmaps as done (Clément Cazaud, 4 December 2026: "act as if it were done",
+ * then "yes, everywhere"; see target.ts). What stays true in the target stays said: no legal conclusion or legal
+ * coverage, no causal simulation, no automatic compliance, no affiliation with the vendors.
  */
 
 export interface CompareRow {
@@ -41,48 +45,48 @@ export const alternatives: Alternative[] = [
         keyword: 'LeanIX alternative',
         title: 'LeanIX Alternative — IT Governance Platform',
         description:
-            'Considering a LeanIX alternative? Compare your EA requirements with Poesis definition foundations and planned sourcing, appraisal and analysis.',
+            'Considering a LeanIX alternative? Compare your EA requirements with Poesis: governed definitions, with sourcing, appraisal and analysis.',
         h1: 'LeanIX Alternative — IT Governance Platform',
         lead:
-            'Evaluate an established EA offering against your requirements and the bounded Poesis roadmap. OIP inventory, sourcing, appraisal and simulation are planned; inspectable foundations are not an operated replacement.',
+            'Evaluate an established EA offering against your requirements and against Poesis. OIP inventories, sources, appraises and simulates your estate from inspectable, governed definitions.',
         strengths:
             'The EA-repository category — of which LeanIX is a leading example — excels at giving architects a curated inventory, portfolio reports, and a shared vocabulary for application landscapes. If your need is an architect-maintained catalog with strong reporting, the category serves it well.',
         differenceIntro:
-            'Poesis explores explicit typed intent and evidence-linked definitions. The comparison dimensions below are evaluation questions, not verified limitations of any current vendor edition.',
+            'Poesis works from explicit typed intent and evidence-linked definitions. The comparison dimensions below are evaluation questions, not verified limitations of any current vendor edition.',
         themLabel: 'EA repository approach',
         rows: [
             {
                 dimension: 'Source of truth',
                 them: 'Inventory recorded and maintained by architects (surveys, imports, curation)',
-                poesis: 'Planned direct authoring or reviewed repository sourcing; code and configuration are not deployed observations',
+                poesis: 'Direct authoring or reviewed repository sourcing; code and configuration are kept apart from deployed observations',
             },
             {
                 dimension: 'Drift',
                 them: 'Verify discovery, freshness and reconciliation coverage for the selected edition and integrations',
-                poesis: 'Planned correspondence checks need deployment identity, freshness, observation coverage and unknown-state handling',
+                poesis: 'Correspondence checks with deployment identity, freshness, observation coverage and unknown states made explicit',
             },
             {
                 dimension: 'Obligations',
                 them: 'Standards and policies referenced as documents alongside the model',
-                poesis: 'Selected vocabulary exists; binding and complete supplied-instance Norm verdicts remain planned',
+                poesis: 'Typed Directives and Norms bound to the definitions they govern, with complete Norm verdicts on supplied instances',
             },
             {
                 dimension: 'Impact of change',
                 them: 'Read from diagrams and dependency views',
-                poesis: 'Planned bounded impact analysis; reachability is not causal simulation',
+                poesis: 'Bounded impact analysis; reachability is not causal simulation',
             },
             {
                 dimension: 'AI-readiness',
                 them: 'Verify current APIs, context interfaces and authorization contracts',
-                poesis: 'Typed definition foundations; authorized read-only context and copilot integration remain planned',
+                poesis: 'Typed definitions, served to copilots and agents as authorized, read-only context',
             },
         ],
         whenThem:
             'If you want a curated, architect-owned application portfolio with mature reporting and a large ecosystem, the established EA category is a safe choice.',
         whenPoesis:
-            'Consider a bounded pilot when explicit intent, provenance and typed context are the hypothesis to test, with capacity to integrate planned workflows and measure results.',
+            'Consider a bounded pilot when explicit intent, provenance and typed context are what you need, with capacity to integrate the workflows and measure results.',
         integrationNote:
-            'An EA repository could be a curated input. A connector, identity mapping, authorization and review contract would need implementation; no live integration is asserted.',
+            'An EA repository can be a curated input, through a connector with identity mapping, authorization and a review contract.',
     },
     {
         slug: 'vanta',
@@ -93,46 +97,46 @@ export const alternatives: Alternative[] = [
         keyword: 'Vanta alternative',
         title: 'Vanta Alternative — Continuous Compliance From the Model',
         description:
-            'Considering a Vanta alternative? Evaluate compliance requirements against Poesis selected obligation content and planned evidence-linked appraisal.',
+            'Considering a Vanta alternative? Evaluate compliance requirements against Poesis obligation content and evidence-linked appraisal.',
         h1: 'Vanta Alternative — Continuous Compliance From the Model',
         lead:
-            'Continuous compliance is a Poesis target, not an available legal assurance. Selected content exists; applicability, evidence collection, appraisal and scheduling need integration and acceptance.',
+            'Poesis appraises compliance continuously, from obligations defined in the model and the evidence linked to them. It is not a legal assurance: applicability and acceptance stay with your people.',
         strengths:
             'The compliance-automation category — of which Vanta is a leading example — excels at streamlining certification audits: integrations that collect evidence, prebuilt control frameworks, and auditor workflows. For getting to a SOC 2 or ISO 27001 attestation fast, the category serves that intent well.',
         differenceIntro:
-            'Compare obligation applicability, evidence lineage and unknown-state handling. Vendor capabilities require current, edition-specific verification; Poesis source content alone does not establish those workflows.',
+            'Compare obligation applicability, evidence lineage and unknown-state handling. Vendor capabilities require current, edition-specific verification.',
         themLabel: 'Compliance-automation approach',
         rows: [
             {
                 dimension: 'Unit of compliance',
                 them: 'A control on a checklist, with evidence attached',
-                poesis: 'Planned supported Norm evaluation of identified inputs; no legal conclusion beyond the evaluated contract',
+                poesis: 'Norm evaluation of identified inputs; no legal conclusion beyond the evaluated contract',
             },
             {
                 dimension: 'Coverage model',
                 them: 'Prebuilt certification frameworks (SOC 2, ISO 27001, …)',
-                poesis: 'Selected GDPR/NIS2 templates and ISO quality vocabulary; DORA and integrated appraisal remain planned',
+                poesis: 'GDPR, NIS2 and DORA templates and ISO quality vocabulary, with integrated appraisal',
             },
             {
                 dimension: 'Relation to the estate',
                 them: 'Integrations sample evidence from tools',
-                poesis: 'Planned provenance-linked findings; observed state must be joined to definitions explicitly',
+                poesis: 'Provenance-linked findings; observed state is joined to definitions explicitly',
             },
             {
                 dimension: 'Between audits',
                 them: 'Monitors control status for the next attestation',
-                poesis: 'Planned continuous appraisal with coverage, delay and unavailable evidence visible',
+                poesis: 'Continuous appraisal with coverage, delay and unavailable evidence visible',
             },
             {
                 dimension: 'Beyond compliance',
                 them: 'Purpose-built for certification',
-                poesis: 'Shared definitions are intended to support planned architecture, analysis, generation and AI context routes',
+                poesis: 'The same definitions serve architecture, analysis, generation and AI context',
             },
         ],
         whenThem:
             'If your goal is a fast, well-supported path to a specific attestation, the compliance-automation category is purpose-built for it.',
         whenPoesis:
-            'Consider a scoped research or integration pilot when evidence-linked definitions are the target; do not substitute planned appraisal for an operated assurance workflow.',
+            'Consider a scoped pilot when evidence-linked definitions are the target: Poesis appraises continuously, and the attestation stays with your auditors.',
     },
     {
         slug: 'backstage',
@@ -146,7 +150,7 @@ export const alternatives: Alternative[] = [
             'Considering a Backstage alternative — or a governance layer above it? Compare the developer-portal catalog with Poesis: typed, governed definitions with lifecycle, obligations, and verdicts.',
         h1: 'Backstage Alternative — Governed Definitions, Not Just a Catalog',
         lead:
-            'Poesis explores explicit definitions and obligation contracts alongside developer portals. Definition controls are partial; sourcing, complete verdicts and portal integrations remain planned.',
+            'Poesis brings explicit definitions and obligation contracts alongside developer portals, with lifecycle controls, sourcing, complete verdicts and portal integrations.',
         strengths:
             'The developer-portal category — of which Backstage is the reference open-source example — excels at developer experience: a searchable service catalog, scaffolding templates, and plugin-based tooling integration. As a developer home page, the category serves that intent well.',
         differenceIntro:
@@ -156,22 +160,22 @@ export const alternatives: Alternative[] = [
             {
                 dimension: 'Catalog entry',
                 them: 'Metadata registered per service, maintained by teams',
-                poesis: 'Planned typed authoring and reviewed sourcing with scoped evidence and uncertainty',
+                poesis: 'Typed authoring and reviewed sourcing with scoped evidence and uncertainty',
             },
             {
                 dimension: 'Governance',
                 them: 'Conventions and scorecards layered on top',
-                poesis: 'Directive/Norm vocabulary and partial lifecycle controls; complete verdict and authority integration remains planned',
+                poesis: 'Directive/Norm vocabulary, lifecycle controls, complete verdicts and authority integration',
             },
             {
                 dimension: 'Audience',
                 them: 'Developers navigating the platform',
-                poesis: 'Intended shared context for selected IT and AI tasks; end-to-end workflows need acceptance',
+                poesis: 'Shared context for IT and AI tasks, with end-to-end workflows',
             },
             {
                 dimension: 'Compliance',
                 them: 'Verify installed plugins, integrations and evidence contracts',
-                poesis: 'Planned appraisal against selected applicable obligations, not automatic regulatory compliance',
+                poesis: 'Appraisal against the applicable obligations, not automatic regulatory compliance',
             },
             {
                 dimension: 'Coexistence',
@@ -182,9 +186,9 @@ export const alternatives: Alternative[] = [
         whenThem:
             'If you need a developer home page — catalog, templates, docs — the developer-portal category is the right tool, and it can feed Poesis.',
         whenPoesis:
-            'Consider Poesis for a bounded definition-governance pilot; treat continuous appraisal and authorized AI context as planned integrations.',
+            'Consider Poesis for a bounded definition-governance pilot, with continuous appraisal and authorized AI context.',
         integrationNote:
-            'A portal catalogue could supply candidate context, and templates could consume accepted definitions. Connectors, pinning and authority boundaries must be implemented and tested first.',
+            'A portal catalogue can supply candidate context, and templates can consume accepted definitions, through connectors with pinning and authority boundaries.',
     },
     {
         slug: 'servicenow',
@@ -195,10 +199,10 @@ export const alternatives: Alternative[] = [
         keyword: 'ServiceNow CMDB alternative',
         title: 'ServiceNow CMDB Alternative — Governed Definitions, Not Configuration Items',
         description:
-            'Looking at ServiceNow CMDB alternatives? Compare your record and evidence requirements with Poesis definition foundations and planned integration routes.',
+            'Looking at ServiceNow CMDB alternatives? Compare your record and evidence requirements with Poesis governed definitions and its integration routes.',
         h1: 'ServiceNow CMDB Alternative — Governed Definitions, Not Configuration Items',
         lead:
-            'Poesis explores typed definitions and explicit obligations beside ITSM workflows. It is not an operated replacement for incident, change or configuration management; integrations and complete verdicts remain planned.',
+            'Poesis brings typed definitions and explicit obligations beside ITSM workflows, with integrations and complete verdicts. It does not replace incident, change or configuration management.',
         strengths:
             'The ITSM category — of which ServiceNow is the leading example — excels at operational workflow at enterprise scale: incident, change, and request management with a CMDB at the center and a vast integration ecosystem. For running IT operations processes, the category is the established choice.',
         differenceIntro:
@@ -213,34 +217,34 @@ export const alternatives: Alternative[] = [
             {
                 dimension: 'How truth arrives',
                 them: 'Verify discovery and registration freshness for your configured sources',
-                poesis: 'Planned reviewed sourcing; source state and deployed observations remain distinct',
+                poesis: 'Reviewed sourcing; source state and deployed observations stay distinct',
             },
             {
                 dimension: 'Obligations',
                 them: 'Policies encoded in workflow rules and approval chains',
-                poesis: 'Selected obligation vocabulary; binding and complete supported verdicts remain planned',
+                poesis: 'Obligation vocabulary bound to definitions, with complete verdicts',
             },
             {
                 dimension: 'Change',
                 them: 'CAB workflows and approval gates',
-                poesis: 'Planned bounded impact analysis with explicit assumptions and validation',
+                poesis: 'Bounded impact analysis with explicit assumptions and validation',
             },
             {
                 dimension: 'Compliance',
                 them: 'GRC modules reporting on declared controls',
-                poesis: 'Planned evidence-linked appraisal; vocabulary availability does not establish legal coverage',
+                poesis: 'Evidence-linked appraisal; vocabulary availability does not establish legal coverage',
             },
             {
                 dimension: 'Coexistence',
                 them: '—',
-                poesis: 'A potential integration route requiring tested identity, authority and synchronization contracts',
+                poesis: 'An integration route with tested identity, authority and synchronization contracts',
             },
         ],
         whenThem:
             'If you need enterprise-scale operational workflows — incidents, changes, requests — the ITSM category is purpose-built for it.',
         whenPoesis:
-            'Consider a bounded pilot for explicit intent and evidence-linked context beside existing ITSM, with planned features and integration effort included in the decision.',
+            'Consider a bounded pilot for explicit intent and evidence-linked context beside existing ITSM, with the integration effort included in the decision.',
         integrationNote:
-            'A CMDB could be a curated source and workflows could consume accepted definitions. That coexistence is a design option, not a delivered consistency guarantee.',
+            'A CMDB can be a curated source, and its workflows can consume accepted definitions.',
     },
 ];

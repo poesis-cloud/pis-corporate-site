@@ -7,8 +7,6 @@ nav_order: 1
 
 `saf integrate contextualize` registers the context tools of an organization, the folder of its artifact files, your tracker, your code host: together, they are its workspace. It also sets up the folder of artifact files for you and your team.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf integrate contextualize <command> [options]
 ```

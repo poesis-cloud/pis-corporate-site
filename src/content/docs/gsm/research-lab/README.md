@@ -14,8 +14,6 @@ outcomes. It does not inherit semantic constraints merely because they appear
 in normative artifacts. Hypotheses remain non-normative unless and until
 accepted through the GSM Change Proposal process.
 
-Current version: **v1.0.0-beta.1**.
-
 ## In this section
 
-- **[Features](features.md)** — the capability catalogue with milestones
+- **[Features](features.md)** — the capability catalogue

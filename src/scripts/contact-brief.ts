@@ -39,8 +39,10 @@ export const contactFields: { key: FieldKey; label: string; required: boolean; m
 
 /**
  * The date a visitor proposes for the discovery call, on the form of the Discovery (the night of 2 December 2026: "a
- * form to request an appointment, where the prospect selects a date, the proposal attached as an ICS"): a day and a
- * time of their own time zone, and whether a demo of SAF comes first. Poesis confirms it or proposes another.
+ * form to request an appointment, where the prospect selects a date"): a day and a time of their own time zone, and
+ * whether a demo of SAF comes first. Poesis confirms it or proposes another. No calendar file (Clément Cazaud,
+ * 4 December 2026: "forget the ICS feature"): the date is only a first proposal, and Poesis answers with a meeting
+ * invitation, which goes into the visitor's calendar.
  */
 export interface Slot {
   /** The start of the call, an instant. */
@@ -50,9 +52,6 @@ export interface Slot {
   /** A demo of SAF first, the option of the Discovery. */
   demo: boolean;
 }
-
-/** How long the proposed call holds in a calendar. To confirm with the CRO; nothing on the page states it. */
-export const SLOT_MINUTES = 30;
 
 /** The times a visitor may choose, every half hour of a working day, in their own time zone. */
 export const slotTimes: string[] = Array.from({ length: 18 }, (_, index) => `${String(9 + Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`);
@@ -70,40 +69,6 @@ export function slotLines(slot: Slot | undefined, demo: boolean): string[] {
   if (slot) lines.push(`Proposed date for the discovery call: ${describeSlot(slot)}`);
   if (demo) lines.push('First: a demo of SAF, then the call');
   return lines;
-}
-
-/** A date of a calendar file, in UTC: 20261208T090000Z. */
-const icsDate = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-/** Text in a calendar file: its commas, semicolons, backslashes and line breaks escaped (RFC 5545). */
-const icsText = (text: string) => text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
-/** A line of a calendar file, folded at 75 octets as RFC 5545 asks. */
-const fold = (line: string) => { const parts: string[] = []; let rest = line; while (rest.length > 74) { parts.push(rest.slice(0, 74)); rest = ` ${rest.slice(74)}`; } parts.push(rest); return parts.join('\r\n'); };
-
-/**
- * The proposed date as a calendar file (.ics), for the visitor's calendar and their email: a tentative event, Poesis
- * its organizer, until Poesis confirms it.
- */
-export function slotIcs(slot: Slot, meta: { email: string; now: Date; uid: string }): string {
-  const end = new Date(slot.start.getTime() + SLOT_MINUTES * 60_000);
-  const description = ['Proposed date, to be confirmed by Poesis.', ...(slot.demo ? ['A demo of SAF first, then the call.'] : []), 'Discovery: https://poesis.cloud/agentic-transformation/discovery/'].join('\n');
-  return [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Poesis//Discovery call//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${meta.uid}@poesis.cloud`,
-    `DTSTAMP:${icsDate(meta.now)}`,
-    `DTSTART:${icsDate(slot.start)}`,
-    `DTEND:${icsDate(end)}`,
-    `SUMMARY:${icsText('Discovery call with Poesis (proposed)')}`,
-    `DESCRIPTION:${icsText(description)}`,
-    'STATUS:TENTATIVE',
-    `ORGANIZER;CN=Poesis:mailto:${meta.email}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].map(fold).join('\r\n') + '\r\n';
 }
 
 /** A field as a reader sees it: the label of a choice, not its code. */

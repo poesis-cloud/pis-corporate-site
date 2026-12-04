@@ -49,6 +49,8 @@
   --surface-2: #0b1120;
   --card-bg: rgba(7, 10, 18, .72);
   --card-bg-hover: rgba(45, 212, 191, .07);
+  /* The ground of a value, the outcomes of the grounding (site.css): the teal of the site, faint. */
+  --value-wash: rgba(45, 212, 191, .05);
   --card-border: var(--line-strong);
   --card-border-hover: var(--accent);
   /* The grid of the site, discreet: seen when looked for, never before the page. */
@@ -64,6 +66,12 @@
     linear-gradient(var(--tick), var(--tick)) bottom left / 1px 11px no-repeat border-box,
     linear-gradient(var(--tick), var(--tick)) bottom right / 11px 1px no-repeat border-box,
     linear-gradient(var(--tick), var(--tick)) bottom right / 1px 11px no-repeat border-box;
+}
+
+/* On a light ground, the ground of a value written here, as the glow is, so that the build does not grey it
+   (scripts/light-theme.mjs). */
+:root[data-design="instrument"][data-theme="light"] {
+  --value-wash: rgba(45, 212, 191, .08);
 }
 
 /* Square, everywhere: a corner is a corner. Portraits keep their round. */
@@ -290,13 +298,22 @@
   background: var(--window-frame);
 }
 
-/* The card of the agent runtime, written down the rail (site.css): its band, a line on each side of it across the rail,
-   as the band of a card has above and under it. */
-:root[data-design="instrument"] .components--runtime .runtime__host > .component__label {
-  padding: var(--panel-pad) .45rem;
+/* The card of the agent runtime, one row under the plugin (site.css): each band a line on each side of it, as the band
+   of a card has one above and under it. */
+:root[data-design="instrument"] .components--runtime .runtime__part > .component__label {
+  padding: 0 .75rem;
   border-block: 0;
-  border-top: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-right: 1px solid var(--line-strong);
+}
+
+/* Its parts on the columns of the cards above (Clément Cazaud, 4 December 2026: "align the columns of the runtime
+   harmoniously with the 3 cards above"): none of the room a card keeps between its icon and its name, which moved them
+   off the starts of the cards and left a strip unlit between the hook and the tools ("the column of the hook is not
+   full of the colour of its item to the end"). Each part reaches the next, no gap between them (that night, arrows
+   drawn to close them); the gaps between the cards crossed it for an hour. */
+:root[data-design="instrument"] .components--runtime .component.runtime__host {
+  gap: 0;
 }
 
 /* A feature: a row behind a chevron. */
@@ -382,8 +399,10 @@
   text-indent: -.65rem;
 }
 
-/* The grounding (site.css): its indicators as the rows of a box, from edge to edge, one hairline between two; the figure
-   lit as the titles are. */
+/* The grounding (site.css): its indicators as the rows of a box, from edge to edge, one hairline between two. The value
+   (Clément Cazaud, 5 December 2026: "expose it more than others"): on a ground of the colour of the site, as a lit row
+   is, its figures lit as the titles are, its quality beside its pace, a hairline between them. The context: its rows
+   closer, its figures unlit. */
 :root[data-design="instrument"] .grounding .grounding__figure {
   padding: .75rem var(--panel-pad);
   border-top: 1px solid var(--line);
@@ -393,8 +412,28 @@
   border-top: 0;
 }
 
-:root[data-design="instrument"] .grounding .grounding__value {
+:root[data-design="instrument"] .grounding .grounding__context .grounding__figure {
+  padding-block: .6rem;
+}
+
+:root[data-design="instrument"] .grounding .grounding__outcomes {
+  background: var(--ticks), linear-gradient(var(--value-wash), var(--value-wash)), var(--card-bg);
+}
+
+:root[data-design="instrument"] .grounding .grounding__outcomes .grounding__figure:last-child {
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+
+:root[data-design="instrument"] .grounding .grounding__outcomes .grounding__value {
   text-shadow: 0 0 14px var(--glow-faint);
+}
+
+@media (max-width: 899px) {
+  :root[data-design="instrument"] .grounding .grounding__outcomes .grounding__figure:last-child {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
 }
 
 /* The plain lines a page without scripts shows in place of the drawing (src/scripts/solution-flow.ts draws the flows as
@@ -411,14 +450,13 @@
   opacity: 1;
 }
 
-/* The commands cross the gap between the plugin and the agent runtime, from the rail to the plugin: a hairline. */
-:root[data-design="instrument"] .components--runtime .runtime__line {
-  height: 1px;
-  --along: 270deg;
-}
-
-:root[data-design="instrument"] .components--runtime .components__line {
+/* The commands go up from the agent runtime to the harness, and the I/O between it and the workspace: hairlines that
+   stand, shading from the runtime up. */
+:root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line) {
   width: 1px;
+  height: auto;
+  transform: translateX(-50%);
+  --along: 0deg;
 }
 
 /* The dots: the colour of the link, seen through a mask of dots. */
@@ -452,11 +490,6 @@
   filter: drop-shadow(0 0 3px var(--glow));
 }
 
-:root[data-design="instrument"] .components--runtime .runtime__line i {
-  width: 10px;
-  height: 3px;
-}
-
 :root[data-design="instrument"] .components--runtime .runtime__link.is-sending .runtime__line::after {
   animation: flow-route .85s ease-out;
 }
@@ -485,8 +518,7 @@
   --route: var(--accent);
 }
 
-/* Across: the constituents of the organization declared to the harness, close dots with a tip at the harness, and, on
-   a wide screen, the reads and writes of the workspace. */
+/* Across: the constituents of the organization declared to the harness, close dots with a tip at the harness. */
 :root[data-design="instrument"] .components--runtime .runtime__config-line {
   height: 2px;
   --along: 90deg;
@@ -506,41 +538,17 @@
   filter: none;
 }
 
-@media (min-width: 900px) {
-  :root[data-design="instrument"] .components--runtime .components__line {
-    width: auto;
-    height: 1px;
-    transform: translateY(-50%);
-    --along: 90deg;
-  }
-
-  :root[data-design="instrument"] .components--runtime .components__line i {
-    width: 10px;
-    height: 3px;
-  }
-}
-
 @media (max-width: 899px) {
-  /* The card of the agent runtime written as a card is, where it lies under the plugin: its band as theirs. */
-  :root[data-design="instrument"] .components--runtime .runtime__host > .component__label {
-    padding: .5rem var(--panel-pad) .45rem;
+  /* The parts of the agent runtime, its rows on a narrow screen (site.css): a line above each, its band a line at its
+     right only. */
+  :root[data-design="instrument"] .components--runtime .runtime__part {
+    border-top: 1px solid var(--line-strong);
   }
 
-  :root[data-design="instrument"] .components--runtime .components__line {
-    transform: translateX(-50%);
-  }
 
-  /* Under the plugin, the agent runtime sends its commands up: the line stands, its capsule too. */
-  :root[data-design="instrument"] .components--runtime .runtime__line {
-    width: 1px;
-    height: auto;
-    transform: translateX(-50%);
-    --along: 0deg;
-  }
-
-  :root[data-design="instrument"] .components--runtime .runtime__line i {
-    width: 3px;
-    height: 10px;
+  :root[data-design="instrument"] .components--runtime .runtime__part > .component__label {
+    padding: 0 var(--panel-pad);
+    border-left: 0;
   }
 }
 

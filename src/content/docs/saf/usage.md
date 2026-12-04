@@ -7,7 +7,7 @@ nav_order: 2
 
 Running is the use of an agentic organization, whichever way it was built: installed as it is, adapted, generated from your documentation, or built by Poesis. Every organization on SAF runs the same way, whatever its trade, because the harness that runs it knows no methodology; and it evolves as it is used.
 
-This page shows how a run executes, as the alpha preview runs it: how a workflow runs, from your first request to the user gate, how to continue a workflow instance, and how to recover one that an interruption left busy. It assumes you installed an organization, as the [quickstart](agentic-transformation/pilot.md#install-it) does; how runs are observed and fed back into the organization is in [Run](agentic-organization-lifecycle/run/README.md).
+This page shows how a run executes: how a workflow runs, from your first request to the user gate, how to continue a workflow instance, and how to recover one that an interruption left busy. It assumes you installed an organization, as the [quickstart](agentic-transformation/pilot.md#install-it) does; how runs are observed and fed back into the organization is in [Run](agentic-organization-lifecycle/run/README.md).
 
 ---
 
@@ -63,7 +63,7 @@ What happens next:
 
 1. **Assent.** The orchestrator names the workflow and asks for your assent. It starts nothing before you agree.
 2. **Resolution.** The orchestrator asks the harness `resolve-step` for the workflow. The harness opens a new workflow instance (or continues the latest open one, see [below](#continue-a-workflow-instance)) and returns the next eligible step, verbatim from the workflow configuration: its actor, skills, instructions, artifact kind and conditions. The orchestrator then asks `resolve-step-model` for the model.
-3. **Dispatch, one worker session per step.** The orchestrator dispatches the step to its actor, on the resolved model (`task` in the Copilot app / CLI, a subagent in VS Code). The harness checks the step's preconditions first and denies the dispatch when one fails. The worker session opens with the step's instructions and skills injected. It is the step instance: one worker session, one agent, one artifact instance.
+3. **Dispatch, one worker session per step.** The orchestrator dispatches the step to its actor, on the resolved model (`task` in the Copilot app / CLI, a subagent in VS Code, the `Agent` tool, in the foreground, in Claude Code). The harness checks the step's preconditions first and denies the dispatch when one fails. The worker session opens with the step's instructions and skills injected. It is the step instance: one worker session, one agent, one artifact instance.
 4. **Governed writes.** Every write of the worker session is authorized, validated and committed onto its step ref (see [Write governance](agentic-harness/write-governance.md)). An invalid write is reverted, and the actor is told why.
 5. **Step outcome.** When the dispatch returns, the harness checks that the step instance delivered exactly one artifact instance of its declared kind and that its postconditions hold. On pass, it promotes the step instance into the workspace branch. On fail, it withholds it; the orchestrator asks `resolve-step` again, the same step comes back, and the new step instance continues the failed one's work. You don't see step retries.
 6. **The user gate.** When every step has a passing step instance, `resolve-step` answers `no-next-step`. The orchestrator returns the workflow's main artifact (here the `feature`) with the verdict of each expert and the findings the owner rejected or deferred, and waits. You accept, raise concerns, or reject. To **accept**, start a new session and say so: the item's `*-transition` workflow (here `feature-transition`) records the move and re-renders the Kanban, or, for an artifact with no state, a gate-decision workflow records your decision. To raise concerns or **reject**, start a new session and state them: the same workflow runs again as a new workflow instance, with your concerns as its subject. A gate decision that accepts an artifact is refused unless an expert challenged it.
@@ -105,7 +105,7 @@ The orchestrator never adds `--session-id`, environment assignments, chaining or
 
 ## One workflow instance per orchestrator turn
 
-On both hosts, an orchestrator session is **one turn**: it opens when you send a prompt to an orchestrator and ends when the orchestrator returns to you. A worker session opens at each dispatch and ends when the actor returns.
+On GitHub Copilot and Claude Code, an orchestrator session is **one turn**: it opens when you send a prompt to an orchestrator and ends when the orchestrator returns to you. A worker session opens at each dispatch and ends when the actor returns.
 
 - An orchestrator session drives at most one workflow instance. Asking it for another workflow is refused with `session-instance-bound`, even after `no-next-step`.
 - It resolves one step at a time. A second `resolve-step` while a step is in flight is refused with `step-in-flight`.
@@ -153,22 +153,22 @@ Push the workspace branch to share the accepted artifacts; the harness refs and 
 
 ## How the organization evolves
 
-The organization evolves as it is used: what its runs show, its people revise in its own files (agents, workflows, rules and templates), reviewed like code. Capturing pain points from runs, and workflows that change and upgrade the organization from that evidence, are planned: follow them on the [public roadmap](https://github.com/poesis-cloud/saf-agentic-organization/issues).
+The organization evolves as it is used: its workflows capture the pain points of its runs, with their evidence, and change and upgrade its own files (agents, workflows, rules and templates) from that evidence, each change reviewed like code.
 
 ## Every organization runs this way
 
-- **The ready-made organization**, for scaled agile delivery, is available in alpha preview: see its [roster and workflows](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/catalog.md).
+- **The ready-made organization**, for scaled agile delivery, runs this way: see its [roster and workflows](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/catalog.md).
 - **Your own organization**, declared on the harness from your documentation or adapted from a ready-made one, runs exactly the same way: see [what an organization is made of](agentic-organization-lifecycle/build/README.md#what-an-organization-is-made-of).
 - **An organization built by Poesis**, with your people: Poesis maps how one scope really works, generates the seed of its agentic organization, and runs a first workflow with your people (its [design](agentic-transformation/design.md), then its [pilot](agentic-transformation/pilot.md)).
-- **More ready-made organizations** are planned. They will join the [SAF marketplace](https://github.com/poesis-cloud/saf-marketplace) as plugins, next to the first one, and run the same way.
+- **More ready-made organizations** join the [SAF marketplace](https://github.com/poesis-cloud/saf-marketplace) as plugins, next to the first one, and run the same way.
 
 ## Getting help
 
 Community support carries no response-time commitment: it is not a support contract.
 
 - **Ask and report.** Questions, bugs and proposals go to the issue tracker of the repository concerned ([harness](https://github.com/poesis-cloud/saf-agentic-harness/issues), [organization](https://github.com/poesis-cloud/saf-agentic-organization/issues), [marketplace](https://github.com/poesis-cloud/saf-marketplace/issues)), or to [GitHub Discussions](https://github.com/orgs/poesis-cloud/discussions), where anyone can read them and answer.
-- **Read the documentation.** The [quickstart](agentic-transformation/pilot.md#install-it), this page, the [usage model](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/usage-model.md) and the [known limitations](agentic-harness/limitations.md).
-- **Follow what comes next.** Each repository keeps its roadmap in the open: every planned feature is a public issue you can follow, discuss or take on.
+- **Read the documentation.** The [quickstart](agentic-transformation/pilot.md#install-it), this page, the [usage model](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/usage-model.md) and the [limits of the harness](agentic-harness/limitations.md).
+- **Follow its development.** Each repository works in the open: every feature is a public issue you can follow, discuss or take on.
 - **Contribute.** Fork, change and open a pull request, each commit signed off under the Developer Certificate of Origin ([Contributing](contributing.md)).
 
 For a commitment, on a scope, access, timing and terms written down before any work starts, [a pilot by Poesis](https://poesis.cloud/agentic-transformation/pilot/).

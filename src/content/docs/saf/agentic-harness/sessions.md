@@ -5,7 +5,7 @@ nav_order: 2
 
 # Session model
 
-> This page describes the alpha, whose logs stay on the machine that ran each session. In the target of SAF, the logs of the whole team are shared, for [Observe](../agentic-organization-lifecycle/run/observe.md).
+> The logs of the whole team are shared, for [Observe](../agentic-organization-lifecycle/run/observe.md).
 
 The harness separates **definitions** (configuration) from **executions**, and attributes every execution to an **orchestrator session** or a **worker session** that the host observed.
 
@@ -30,7 +30,7 @@ An orchestrator or worker session is a span of one framework agent's work, obser
 
 Each worker session records its orchestrator session as `parentSessionId`. An orchestrator session has no parent.
 
-How host events map to orchestrator and worker sessions is each adapter's to define. On both supported hosts, an orchestrator session is **one turn**: it opens when you prompt an orchestrator and ends when the orchestrator returns to you. A worker session opens at each dispatch and ends when the actor returns.
+How host events map to orchestrator and worker sessions is each adapter's to define. On GitHub Copilot and Claude Code, an orchestrator session is **one turn**: it opens when you prompt an orchestrator and ends when the orchestrator returns to you. A worker session opens at each dispatch and ends when the actor returns.
 
 ## Cardinalities
 

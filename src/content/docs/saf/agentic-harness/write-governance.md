@@ -5,7 +5,7 @@ nav_order: 4
 
 # Write governance
 
-> This page describes the alpha, whose workspace is one Git repository. In the target of SAF, the workspace is the context tools you register at [Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md): the agents write into them, and the harness checks each write before it is made.
+> This page describes write governance where the workspace is files under Git. The workspace also holds the other context tools you register at [Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md): the agents write into them, and the harness checks each write before it is made.
 
 The workspace is a Git repository, and **workspace state is its committed state**: the checked-out branch (`HEAD`), which the harness calls the workspace branch. Agents write in the working tree; the harness decides what becomes workspace state. Every artifact write happens inside a governed step instance, lands first on that step instance's own **step ref**, and enters workspace state only when the step instance passes and is **promoted**. These are the **step transactions** of the harness.
 
@@ -41,7 +41,6 @@ A denied tool call never runs, and the adapters also deny a write tool call whos
 | Cause | Why |
 |---|---|
 | missing privilege | no role of the actor grants the action on the kind |
-| `delete` | deleting governed artifacts is unsupported in v1, whatever the roles grant; so is an `apply_patch` move, which implies a delete |
 | unresolvable resource | the path is outside the artifact layout, or not workspace-relative (absolute, drive, UNC, `..`) |
 | logs path | the logs are harness-authored; no role can grant them |
 | no step in flight | the write comes from an orchestrator session, from a worker session without its own step ref, or after its step instance concluded |
@@ -98,7 +97,7 @@ The report carries `artifactDelivery` and `promotion` (`{outcome: promoted | wit
 | Harness reads | committed state only: the workspace branch, or the step state for function 10 |
 | Agent reads | free; an agent may see another step instance's unpromoted bytes in the working tree |
 
-Preconditions are checked at dispatch and not re-checked at promotion. Concurrent workflow instances are not a goal of this release, but step instances on different artifact instances can coexist safely on one clone: their writes never share a path, and their promotions serialize on the compare-and-swap.
+Preconditions are checked at dispatch and not re-checked at promotion. Concurrent workflow instances are not a goal, but step instances on different artifact instances can coexist safely on one clone: their writes never share a path, and their promotions serialize on the compare-and-swap.
 
 ## When the hooks do not fire
 
@@ -108,6 +107,6 @@ A host whose hook fails open (a timeout, a hook that fails to spawn) can let a w
 - **Function 9 commits a path's working-tree bytes.** A change made outside the file-edit tools, for example through the shell, to a path the step instance holds is swept into that path's next validated commit.
 - **Commits made by hand on the workspace branch bypass promotion entirely.** The harness checks only the writes it mediates. A hand commit that changes a locked path makes the next promotion fail with `step-rebase-conflict`.
 
-What still holds: function 9 never commits invalid bytes, and only a step instance that passes delivery and its postconditions is promoted. After a hook failure, inspect the workspace before you continue: `git status` for working-tree changes, `git for-each-ref refs/harness/` for step refs and held locks, and `git log` on the step ref for what it committed. A guarantee on the shared branch needs a required CI check that validates every committed artifact; the harness does not ship one in this release.
+What still holds: function 9 never commits invalid bytes, and only a step instance that passes delivery and its postconditions is promoted. After a hook failure, inspect the workspace before you continue: `git status` for working-tree changes, `git for-each-ref refs/harness/` for step refs and held locks, and `git log` on the step ref for what it committed. A guarantee on the shared branch needs a required CI check that validates every committed artifact; the harness does not ship one.
 
 An abandoned workflow instance keeps its artifact locks until it resumes, or until a person deletes the lock ref and restores the path in the working tree. There are no timeouts. The internal sweep of the store (a capability for tooling such as a CI check, not a function) reports every step ref, every held lock with its holder, and every working-tree change without a lock.

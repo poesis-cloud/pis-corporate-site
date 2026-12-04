@@ -6,9 +6,9 @@ nav_section: Products
 
 # SAF Agentic Organization
 
-The **SAF Agentic Organization** is a ready-made agentic organization, built with SAF and published as a seed: a team installs it, integrates it and makes it its own. It is **Full SAFe®** as an agentic organization, run by the [SAF Agentic Harness](../agentic-harness/README.md), with the four layers (Portfolio, Large Solution, ART, Team), 38 agents, 61 workflows and 34 artifact kinds. It is not one agent that "does Scrum". It is a *distributed* system: SAFe governance is split across specialized agents, **every main artifact is challenged by experts with real IT jobs before a human decides on it**, and the work state is externalized to artifacts in the workspace, the Git repository of the alpha. We call this model **distributed agentic**, to contrast it with *centralized* agentic, where a single monolithic agent tries to hold the whole lifecycle in one context window.
+The **SAF Agentic Organization** is a ready-made agentic organization, built with SAF and published as a seed: a team installs it, integrates it and makes it its own. It is **Full SAFe®** as an agentic organization, run by the [SAF Agentic Harness](../agentic-harness/README.md), with the four layers (Portfolio, Large Solution, ART, Team), 38 agents, 61 workflows and 34 artifact kinds. It is not one agent that "does Scrum". It is a *distributed* system: SAFe governance is split across specialized agents, **every main artifact is challenged by experts with real IT jobs before a human decides on it**, and the work state is externalized to artifacts in the workspace, its context tools: files under Git, trackers, code hosts and wikis. We call this model **distributed agentic**, to contrast it with *centralized* agentic, where a single monolithic agent tries to hold the whole lifecycle in one context window.
 
-This page describes the organization's `main` branch. In the alpha, version 1.0.0-alpha.4, it ships as a Copilot plugin of its own, `poesis-saf-agentic-organization`, on the preview channel of the Poesis marketplace, which the [quickstart](../agentic-transformation/pilot.md#install-it) installs; in the target of SAF, one plugin carries the organization, the harness and the [organization manager](../agentic-organization-manager/README.md). Its repository is [`poesis-cloud/saf-agentic-organization`](https://github.com/poesis-cloud/saf-agentic-organization); the roster, the workflow catalog and the artifact kinds are listed in its [catalog](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/catalog.md), and how each SAFe role, event and artifact maps onto it in its [SAFe conformance](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/safe-conformance.md).
+This page describes the organization's `main` branch. It ships as a plugin of its own for your AI assistant, `poesis-saf-agentic-organization`, on the preview channel of the Poesis marketplace, which the [quickstart](../agentic-transformation/pilot.md#install-it) installs; the plugin also carries the [organization manager](../agentic-organization-manager/README.md). Its repository is [`poesis-cloud/saf-agentic-organization`](https://github.com/poesis-cloud/saf-agentic-organization); the roster, the workflow catalog and the artifact kinds are listed in its [catalog](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/catalog.md), and how each SAFe role, event and artifact maps onto it in its [SAFe conformance](https://github.com/poesis-cloud/saf-agentic-organization/blob/main/docs/safe-conformance.md).
 
 ---
 
@@ -231,7 +231,7 @@ SAFe enablers extend the architectural runway or improve the value stream. They 
 
 ## Model routing
 
-In the target of SAF no catalog comes with the organization: whoever integrates it rates their own models ([Cognify](../agentic-organization-lifecycle/integrate/cognify.md)). In the alpha, each step declares capability weights (deep reasoning, coding, tool use, long context, writing quality, instruction following, schema adherence, …). The harness scores the organization's model catalog (`conf/model-profiles.conf.yaml`) against them and returns a canonical model profile; each host adapter maps it to a host model. Both adapters refuse, at every hook load, a catalog slug they do not bind.
+Whoever integrates the organization rates their own models ([Cognify](../agentic-organization-lifecycle/integrate/cognify.md)). Each step declares capability weights (deep reasoning, coding, tool use, long context, writing quality, instruction following, schema adherence, …). The harness picks the model of each step from your ratings on those capabilities; each host adapter maps it to the name the model has in its AI assistant, and refuses, at every hook load, a model it does not bind.
 
 ## Repository layout
 
@@ -246,10 +246,10 @@ The repository root is host-agnostic source; the installable artifact is a bundl
 | `conf/` | `access-control-list` (least privilege: one role per agent), `model-profiles`, `workspace` (where each artifact lives) |
 | `artifacts/` | artifact JSON Schemas, by layer |
 | `templates/` | artifact templates, by layer |
-| `builds/` | the organization model and its generator (`model/`) and the Copilot plugin renderer (`plugin/`) |
+| `builds/` | the organization model and its generator (`model/`), the Copilot plugin renderer (`plugin/`) and the Claude Code plugin renderer (`claude-plugin/`) |
 | `docs/` | usage model, catalog, step artifacts, SAFe conformance |
 
-The artifact schemas, templates, workflows, briefs, catalogs, access control list and workspace layout are generated from the model in `builds/model/` (`make generate`); agents, skills and shared instructions are hand-written. In the target of SAF the [organization manager](../agentic-organization-manager/README.md) generates every kind of file ([Generate](../agentic-organization-lifecycle/build/generate.md)), and the organization keeps no generator, renderer or installer of its own.
+The artifact schemas, templates, workflows, briefs, catalogs, access control list and workspace layout are generated from the model in `builds/model/` (`make generate`); agents, skills and shared instructions are hand-written. The [organization manager](../agentic-organization-manager/README.md) generates every kind of file of an organization ([Generate](../agentic-organization-lifecycle/build/generate.md)).
 
 ---
 
@@ -263,7 +263,7 @@ It provides no command of its own: you reach it through its four orchestrators.
 
 ## In this section
 
-- **[Features](features.md)**: what is delivered, in progress and planned.
+- **[Features](features.md)**: what it holds, feature by feature.
 
 ## In the SAF solution
 

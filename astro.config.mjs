@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 import lightTheme from './scripts/light-theme.mjs';
 import { knowledgeContext } from './src/data/knowledge.ts';
 import { publishedCaseStudies } from './src/data/case-studies.ts';
-import { forwardedPrefixes, knowledgeTypeSegments } from './src/data/addresses.ts';
+import { forwardedPrefixes, knowledgeTypeSegments, milestonesPath } from './src/data/addresses.ts';
+import { showsTargetAsDone } from './src/data/target.ts';
 import { docsRedirects } from './src/data/docs-redirects.ts';
 import { remarkDocs } from './scripts/docs-markdown.mjs';
 import { remarkInsightFigures } from './scripts/insight-figures.mjs';
@@ -23,6 +24,9 @@ const inSitemap = (page) => {
   if (pathname.startsWith('/knowledge/case-studies/') && publishedCaseStudies.length === 0) return false;
   // The former page of the pilot forwards to its page under the agentic transformation (2 December 2026).
   if (pathname === '/pilot/') return false;
+  // The register of the milestones forwards to the Knowledge Catalog while the site says the target of the roadmaps as
+  // done (src/data/target.ts).
+  if (showsTargetAsDone && pathname === milestonesPath) return false;
   // The former addresses, and the address of each type of resource, forward (src/data/addresses.ts).
   if (forwardedPrefixes.some((prefix) => pathname === `${prefix}/` || pathname.startsWith(`${prefix}/`))) return false;
   if (Object.keys(knowledgeTypeSegments).some((segment) => pathname === `/knowledge/${segment}/`)) return false;

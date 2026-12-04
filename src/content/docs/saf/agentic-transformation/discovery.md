@@ -44,7 +44,7 @@ Name as well what stays with people: the decisions, and the steps you do not han
 ## Weigh its value and its feasibility
 
 - **Its value:** what it would change for the people of the scope and for your objectives, in your own terms: a step that waits less, a deliverable of better quality, work that no longer piles up.
-- **Its feasibility:** what it needs. People available to take part and to decide at its gates; deliverables a person can judge; the tools where its work lives, its repositories, trackers and shared documents; an AI assistant SAF supports, GitHub Copilot during the alpha. In situation A, a ready-made organization that covers your domain; in situation B, documentation that holds the scope.
+- **Its feasibility:** what it needs. People available to take part and to decide at its gates; deliverables a person can judge; the tools where its work lives, its repositories, trackers and shared documents; an AI assistant SAF supports, GitHub Copilot, Claude Code or another, each through its adapter. In situation A, a ready-made organization that covers your domain; in situation B, documentation that holds the scope.
 
 ## Write the success criteria
 

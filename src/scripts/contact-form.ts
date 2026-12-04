@@ -8,7 +8,7 @@
  *                      mail app, and the button says so
  * Without JavaScript the form's own `mailto:` action applies.
  */
-import { briefMailto, buildPayload, contactFields, interpretResponse, slotIcs, slotLines, type ContactValues, type FieldKey, type Outcome, type Slot } from './contact-brief.ts';
+import { briefMailto, buildPayload, contactFields, interpretResponse, slotLines, type ContactValues, type FieldKey, type Outcome, type Slot } from './contact-brief.ts';
 import { locationOf, send as sendEvent, type Params } from './analytics.ts';
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -65,8 +65,7 @@ function prefill(form: HTMLFormElement): void {
 
 /**
  * The date the visitor proposes for the discovery call, on the form of the Discovery (the night of 2 December 2026): read
- * in their own time zone, checked (a weekday, from tomorrow on, a time with a date), written into the request, and given
- * back as a calendar file once the request is made.
+ * in their own time zone, checked (a weekday, from tomorrow on, a time with a date) and written into the request.
  */
 function slotOf(form: HTMLFormElement) {
   const fieldset = form.querySelector<HTMLFieldSetElement>('[data-slot]');
@@ -113,7 +112,6 @@ function slotOf(form: HTMLFormElement) {
 function mount(form: HTMLFormElement): void {
   prefill(form);
   const slotting = slotOf(form);
-  const ics = (form.parentElement ?? form).querySelector<HTMLElement>('[data-slot-ics]');
   const scope = form.parentElement ?? form;
   const status = scope.querySelector<HTMLElement>('[data-contact-status]');
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -246,23 +244,12 @@ function mount(form: HTMLFormElement): void {
     if (lines.length) request.goal = `${lines.join('\n')}\n\n${request.goal}`;
     return request;
   };
-  /** The proposed date as a calendar file, offered once the request is made. */
-  const offerCalendar = (): void => {
-    const slot = slotting?.slot();
-    const link = ics?.querySelector<HTMLAnchorElement>('a');
-    if (!slot || !ics || !link) return;
-    if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
-    const file = slotIcs(slot, { email, now: new Date(), uid: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}` });
-    link.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar;charset=utf-8' }));
-    ics.hidden = false;
-  };
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (submit.disabled || !validate()) return;
     const request = requestOf();
     track('form_submit', placement, context({ transport: endpoint ? 'endpoint' : 'email' }));
-    offerCalendar();
     if (endpoint) { void send(request); return; }
     const { href, shortened } = briefMailto(email, request);
     track('business_contact_intent', placement, context({ transport: 'email' }));

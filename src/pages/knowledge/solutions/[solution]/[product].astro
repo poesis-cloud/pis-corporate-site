@@ -15,7 +15,7 @@ import QualityList from '../../../../components/QualityList.astro';
 import { useCasesForProduct, productValues, usageFeatures } from '../../../../data/usage.ts';
 import { featureCard, roadmapCard, valueCard } from '../../../../data/catalog-card.ts';
 import { productQualities } from '../../../../data/qualities.ts';
-import { platformSolutions, productTimeline, plannedClass, productStatus } from '../../../../data/poesis-platform.ts';
+import { platformSolutions, productTimeline, plannedClass, productStatus, showsTargetAsDone } from '../../../../data/poesis-platform.ts';
 
 export function getStaticPaths() {
   return platformSolutions.flatMap((solution) =>
@@ -91,7 +91,8 @@ const productFeatureCards = usageFeatures
     </div>
   </section>
 
-  <section class="section section--soft">
+  {/* No roadmap while the site shows the target as done (src/data/poesis-platform.ts). */}
+  {!showsTargetAsDone && <section class="section section--soft">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The roadmap</p>
@@ -104,7 +105,7 @@ const productFeatureCards = usageFeatures
         </CatalogCard>
       </ul>
     </div>
-  </section>
+  </section>}
   {qualities.length > 0 && (
     <section id="qualities" class="section">
       <div class="container">

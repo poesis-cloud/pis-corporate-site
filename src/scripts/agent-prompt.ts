@@ -1,103 +1,139 @@
 /**
- * agent-prompt.ts — replays the sessions of AgentPrompt.astro line by line.
+ * agent-prompt.ts — plays the sessions of AgentPrompt.astro, at the visitor's pace (Clément Cazaud, 4 December 2026:
+ * "it goes too fast, the visitor can't follow; going from one workflow to the next must be their command").
  *
- * The opening profile's sessions are in the page; the sessions of any other profile are written
- * with the same writer when it is chosen. With reduced motion a session is shown whole and nothing
- * moves. The replay plays only while the prompt is in view, and pauses on request.
+ * A session plays line by line while the window is in view: the person's messages typed in the input, then sent;
+ * the agents' replies after the time to read the line before; the experts of a review one after the other. It stops
+ * at the gate and waits for the visitor: Review opens the artifact, simplified, in a panel; Feedback sends the
+ * feedback written for the scene, and the workflow runs again with it as its subject, up to a second gate; Accept
+ * records the decision. At the end of a session it waits again: the visitor goes on, to the person handed to or to the
+ * next workflow, with the button that ends the session, or picks any person or workflow in the sidebar. Nothing
+ * moves on by itself. Over the chat, who the visitor is, the workflow running and its state, and the steps of the
+ * workflow, the current one lit.
  *
- * Until the visitor chooses, the replay follows the work: once a session is over, it goes to the
- * session its hand-off leads to; else to the profile's next workflow; else back to the first
- * profile. Once the visitor has chosen a profile, a workflow or a hand-off, the replay plays that
- * profile's workflows one after the other, then stops; each hand-off offers the next person's
- * session.
+ * With reduced motion, nothing moves: the lines up to the next stop are shown at once. The skip control does the same
+ * on request. The pause control holds the replay; a message being typed is sent whole.
  *
- * The sidebar of the window lists the people by layer, with their workflows (Clément Cazaud,
- * 1 December 2026): the person at work is lit, the workflow playing marked, and the line over the
- * chat says "You are the ...". When the replay follows a hand-off, the light moves to the next person
- * with a flash, and the line changes, lit too, so that the reader sees who "You" is now. On a phone,
- * that line opens the sidebar.
+ * The sidebar of the window lists the people by layer, with their workflows (Clément Cazaud, 1 December 2026): the
+ * person at work is lit, the workflow playing marked. When the visitor follows a hand-off, the light moves to the next
+ * person with a flash, and their name over the chat changes, lit too. On a phone, that line opens the sidebar.
  *
- * The person's messages are typed in the input at the bottom, then land whole in the conversation,
- * as a sent message (Clément Cazaud, 27 November 2026); nothing is typed inside the conversation.
+ * The domain chosen, here or in "Find your path", lists the organizations that cover it and opens on a profile that
+ * works in it. With none to cover it, the replay stops; chosen here, the domain takes the visitor to "Find your path",
+ * as "Your own organization" does.
  *
- * The domain chosen, here or in "Find your path", lists the organizations that cover it and opens
- * on a profile that works in it. With none to cover it, the replay stops; chosen here, the domain
- * takes the visitor to "Find your path", as "Your own organization" does.
+ * What the visitor does is measured (src/scripts/analytics.ts): the artifact reviewed, the decision at the gate, the
+ * way on taken.
  */
-import { domainOpening, followOf, profileOf, profiles, scenes, workflowName, type ProfileKey } from '../data/agent-sessions.ts';
-import { sessionHtml } from './agent-transcript.ts';
+import { domainOpening, profileOf, scenes, workflowName, type ProfileKey } from '../data/agent-sessions.ts';
+import { locationOf, send as measure } from './analytics.ts';
+import { panelHtml, sessionHtml, sidebarHtml, stepsHtml } from './agent-transcript.ts';
 import { goToFinder, isFollowed } from './domain-choice.ts';
 
 /** The wait before a line, by kind, plus the time to read the line before it. */
-const pauses: { [kind: string]: number } = { you: 900, agent: 1400, harness: 800, ok: 1200, no: 1400, gate: 1600, from: 600, to: 1400 };
-const readingPerCharacter = 15;
-const typingStep = 30;
-const afterSession = 5000;
+const pauses: { [kind: string]: number } = { from: 500, you: 800, agent: 1000, review: 900, harness: 1000, gate: 1000, to: 1000, next: 800 };
+const readingPerCharacter = 32;
+const typingStep = 32;
+/** From one expert of a review to the next, and after the last. */
+const rowStep = 650;
+const afterRows = 1000;
+/** Right after the visitor's choice, the next line comes at once. */
+const afterChoice = 250;
+
+type Decision = 'feedback' | 'accept';
 
 function setUp(root: HTMLElement) {
   const id = root.id;
-  const side = root.querySelector<HTMLElement>('[data-prompt-side]');
-  const sessions = root.querySelector<HTMLElement>('[data-prompt-sessions]');
-  const you = root.querySelector<HTMLButtonElement>('[data-prompt-you]');
-  const who = root.querySelector<HTMLElement>('[data-prompt-who]');
-  const what = root.querySelector<HTMLElement>('[data-prompt-what]');
-  const screen = root.querySelector<HTMLElement>('[data-screen]');
-  const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]');
-  const replay = root.querySelector<HTMLButtonElement>('[data-replay]');
-  const domain = root.querySelector<HTMLSelectElement>('[data-prompt-domain]');
-  const organization = root.querySelector<HTMLSelectElement>('[data-prompt-organization]');
-  const input = root.querySelector<HTMLElement>('[data-prompt-input]');
-  const draft = root.querySelector<HTMLElement>('[data-prompt-draft]');
-  /** The input empties, as once a message is sent. */
-  const clear = () => { if (draft) draft.textContent = ''; input?.classList.remove('is-drafting'); };
-  /** The line being typed in the input, if any. */
-  let drafting: HTMLElement | null = null;
-  if (!side || !sessions || !you || !who || !what || !screen) return;
+  const find = <T extends Element>(selector: string) => root.querySelector<T>(selector);
+  const side = find<HTMLElement>('[data-prompt-side]');
+  const sessions = find<HTMLElement>('[data-prompt-sessions]');
+  const you = find<HTMLButtonElement>('[data-prompt-you]');
+  const who = find<HTMLElement>('[data-prompt-who]');
+  const what = find<HTMLElement>('[data-prompt-what]');
+  const label = find<HTMLElement>('[data-prompt-state]');
+  const steps = find<HTMLElement>('[data-prompt-steps]');
+  const screen = find<HTMLElement>('[data-screen]');
+  const frame = find<HTMLElement>('[data-prompt-frame]');
+  const panel = find<HTMLElement>('[data-prompt-panel]');
+  const status = find<HTMLElement>('[data-prompt-status]');
+  const toggle = find<HTMLButtonElement>('[data-toggle]');
+  const replay = find<HTMLButtonElement>('[data-replay]');
+  const skip = find<HTMLButtonElement>('[data-skip]');
+  const domain = find<HTMLSelectElement>('[data-prompt-domain]');
+  const organization = find<HTMLSelectElement>('[data-prompt-organization]');
+  const input = find<HTMLElement>('[data-prompt-input]');
+  const draft = find<HTMLElement>('[data-prompt-draft]');
+  if (!side || !sessions || !you || !who || !what || !label || !steps || !screen || !frame || !panel) return;
   const wide = matchMedia('(min-width: 760px)');
-
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let profile = (root.dataset.profile ?? profiles[0].key) as ProfileKey;
+
+  let profile = (root.dataset.profile ?? 'product-manager') as ProfileKey;
   let scene = 0;
+  /** The next line to show, the last one shown, and the timer of what comes next. */
   let next = 0;
+  let last: HTMLElement | null = null;
   let timer = 0;
   let paused = false;
   let visible = false;
-  /** The visitor chose: the replay stays on the profile chosen. */
-  let chosen = false;
+  /** Up to the next stop at once: on request, or always with reduced motion. */
+  let skipping = false;
+  /** What the replay waits for: the visitor's decision at a gate, or their way on at the end. */
+  let waiting: 'gate' | 'end' | null = null;
+  let gate: HTMLElement | null = null;
+  /** The visitor gave feedback: the workflow runs again. */
+  let branch = false;
+  /** The visitor just chose: what follows comes at once. */
+  let chose = false;
+  /** The person's message being typed, and the button that opened the panel. */
+  let typing: HTMLElement | null = null;
+  let opener: HTMLElement | null = null;
   let coverage: { [domain: string]: [string, string][] } = {};
   try { coverage = JSON.parse(organization?.dataset.coverage ?? '{}'); } catch { /* the organizations stay as written */ }
   const own = organization?.querySelector<HTMLOptionElement>('option[value="own"]') ?? null;
   const covered = () => root.dataset.ready !== 'none';
+  const quick = () => skipping || still.matches;
+  const useCase = () => workflowName(scenes[profile][scene].workflow);
+  const track = (name: string, params: { [key: string]: string }) => measure(name, { ...params, location: locationOf(root) });
 
-  const people = [...sessions.querySelectorAll<HTMLElement>('[data-person]')];
-  const workflows = [...sessions.querySelectorAll<HTMLButtonElement>('.prompt__workflow')];
-  const currentWorkflow = () => workflows.find((button) => button.getAttribute('aria-current') === 'true');
-  const log = () => screen.querySelector<HTMLElement>(`[data-log][data-scene="${scene}"]`);
-  const lines = () => [...(log()?.querySelectorAll<HTMLElement>('[data-line]') ?? [])];
+  const lines = () => [...screen.querySelectorAll<HTMLElement>('[data-log] [data-line]')];
   const toBottom = () => {
     screen.scrollTop = screen.scrollHeight;
     screen.classList.toggle('is-scrolled', screen.scrollTop > 0);
   };
-  const wait = (index: number, kind: string) => {
-    if (index === 0) return 500;
-    const before = lines()[index - 1].querySelector('.prompt__body')?.textContent?.length ?? 0;
-    // A line the person typed was read while it was typed.
-    const reading = lines()[index - 1].dataset.kind === 'you' ? 0 : before * readingPerCharacter;
-    return (pauses[kind] ?? 1000) + reading;
-  };
   const stop = () => { window.clearTimeout(timer); timer = 0; };
+  const later = (run: () => void, wait: number) => { timer = window.setTimeout(() => { timer = 0; run(); }, wait); };
+  /** The input empties, as once a message is sent. */
+  const clear = () => { if (draft) draft.textContent = ''; input?.classList.remove('is-drafting'); };
 
   /** Keeps an entry of the sidebar in its view, scrolling the sidebar alone, never the page. */
   const keep = (element: HTMLElement) => {
-    const frame = side.getBoundingClientRect();
-    const box = element.getBoundingClientRect();
-    if (box.top < frame.top) side.scrollTop -= frame.top - box.top + 8;
-    else if (box.bottom > frame.bottom) side.scrollTop += box.bottom - frame.bottom + 8;
+    const box = side.getBoundingClientRect();
+    const entry = element.getBoundingClientRect();
+    if (entry.top < box.top) side.scrollTop -= box.top - entry.top + 8;
+    else if (entry.bottom > box.bottom) side.scrollTop += entry.bottom - box.bottom + 8;
+  };
+
+  /** The steps over the chat: those done, and the current one. */
+  const step = (at: number) => {
+    for (const item of steps.querySelectorAll<HTMLElement>('[data-step]')) {
+      const index = Number(item.dataset.step);
+      item.classList.toggle('is-done', index < at);
+      if (index === at) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    }
+  };
+
+  /** The state of the workflow, over the chat: running, waiting for the visitor, done; said to a screen reader. */
+  const state = (value: 'running' | 'waiting' | 'done', say = '') => {
+    root.dataset.state = value;
+    label.textContent = value === 'waiting' ? 'Waiting for your decision' : value === 'done' ? 'Workflow done' : 'Running workflow';
+    if (status) status.textContent = say;
+    if (skip) skip.hidden = value !== 'running';
   };
 
   /** The sidebar and the line over the chat say who is at work, and on what; `arriving`, lit, after a hand-off. */
   const mark = (arriving: boolean) => {
-    for (const person of people) {
+    for (const person of sessions.querySelectorAll<HTMLElement>('[data-person]')) {
       const on = person.dataset.person === profile;
       person.toggleAttribute('data-current', on);
       person.classList.remove('is-arriving');
@@ -108,26 +144,24 @@ function setUp(root: HTMLElement) {
         keep(person);
       }
     }
-    for (const button of workflows) {
+    for (const button of sessions.querySelectorAll<HTMLButtonElement>('.prompt__workflow')) {
       if (button.dataset.pick === profile && Number(button.dataset.scene) === scene) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     }
     who.textContent = profileOf(profile).name;
-    what.textContent = workflowName(scenes[profile][scene].workflow);
+    what.textContent = useCase();
+    steps.innerHTML = stepsHtml(profile, scene);
     you.classList.remove('is-changing');
     if (arriving) { void you.offsetWidth; you.classList.add('is-changing'); }
   };
 
-  /** Shows a profile's session: writes the profile's sessions when the profile changes. */
+  /** Shows a session: writes it, unless it is the one in the page. */
   const show = (key: ProfileKey, index: number, arriving = false) => {
     const changed = key !== profile;
-    if (changed) {
-      profile = key;
-      root.dataset.profile = key;
-      screen.innerHTML = scenes[key].map((_, at) => sessionHtml(id, key, at, at === index)).join('');
-    }
+    if (!screen.querySelector(`[data-log="${key}"][data-scene="${index}"]`)) screen.innerHTML = sessionHtml(id, key, index);
+    profile = key;
     scene = index;
-    screen.querySelectorAll<HTMLElement>('[data-log]').forEach((entry) => entry.classList.toggle('is-current', Number(entry.dataset.scene) === index));
+    root.dataset.profile = key;
     mark(changed && arriving);
   };
 
@@ -140,91 +174,194 @@ function setUp(root: HTMLElement) {
   wide.addEventListener('change', fit);
   fit();
 
+  /** The session from its start: nothing shown, no choice made. */
   function reset() {
     stop();
+    close(false, false);
     next = 0;
-    drafting = null;
+    last = null;
+    waiting = null;
+    gate = null;
+    branch = false;
+    chose = false;
+    skipping = false;
+    typing = null;
     clear();
-    for (const line of lines()) line.classList.remove('is-on');
-    screen.scrollTop = 0;
+    for (const item of screen!.querySelectorAll<HTMLElement>('[data-line], [data-row]')) item.classList.remove('is-on', 'is-waiting');
+    for (const button of screen!.querySelectorAll<HTMLButtonElement>('[data-act]')) { button.disabled = true; button.classList.remove('is-picked'); }
+    state('running');
+    step(0);
+    screen!.scrollTop = 0;
     toBottom();
+  }
+
+  /** The wait before a line: its pause, and the time to read the line before it. */
+  function wait(line: HTMLElement) {
+    if (chose) { chose = false; return afterChoice; }
+    if (!last) return 600;
+    const kind = last.dataset.kind;
+    // A line the person typed was read while it was typed; the experts of a review, as they came.
+    const reading = kind === 'you' || kind === 'review' ? 0 : (last.querySelector('.prompt__body')?.textContent?.length ?? 0) * readingPerCharacter;
+    return (pauses[line.dataset.kind ?? 'agent'] ?? 1000) + reading;
+  }
+
+  /** A line shows: the steps follow it. */
+  function reveal(line: HTMLElement) {
+    line.classList.add('is-on');
+    last = line;
+    step(Number(line.dataset.step));
+    toBottom();
+  }
+
+  /** Plays on from the next line, up to the next stop. */
+  function play() {
+    if (paused || !visible || !covered() || waiting || timer || !panel!.hidden) return;
+    const all = lines();
+    // What the visitor's feedback runs is skipped unless they gave it.
+    while (next < all.length && all[next].dataset.part === 'feedback' && !branch) next += 1;
+    if (next >= all.length) return finish();
+    const line = all[next];
+    later(() => enter(line), quick() ? 0 : wait(line));
+  }
+
+  function advance() {
+    next += 1;
+    play();
+  }
+
+  function enter(line: HTMLElement) {
+    const kind = line.dataset.kind;
+    if (kind === 'you') return type(line);
+    reveal(line);
+    if (kind === 'review') return review(line);
+    if (kind === 'gate') return hold(line);
+    advance();
   }
 
   /** Sends the line typed: the input empties, and the message lands whole in the conversation. */
-  function send(line: HTMLElement) {
-    drafting = null;
+  function sent(line: HTMLElement) {
+    typing = null;
     clear();
-    line.classList.add('is-on');
-    toBottom();
+    reveal(line);
   }
 
   /** Types the person's message in the input, then sends it. */
-  function type(line: HTMLElement, done: () => void) {
+  function type(line: HTMLElement) {
     const words = line.querySelector<HTMLElement>('.prompt__typed')?.textContent ?? '';
-    if (!draft || !words) { send(line); return done(); }
-    drafting = line;
+    if (quick() || !draft || !words) { sent(line); return advance(); }
+    typing = line;
     input?.classList.add('is-drafting');
     draft.textContent = '';
     let at = 0;
     const tick = () => {
       at += 1;
       draft.textContent = words.slice(0, at);
-      if (at < words.length) timer = window.setTimeout(tick, typingStep);
-      else timer = window.setTimeout(() => { send(line); done(); }, 350);
+      if (at < words.length) later(tick, typingStep);
+      else later(() => { sent(line); advance(); }, 350);
     };
-    timer = window.setTimeout(tick, typingStep);
+    later(tick, typingStep);
   }
 
-  /** Once a session is over: the next one, as said at the top of this file. */
-  function after() {
-    const count = scenes[profile].length;
-    const nextOfProfile = scene + 1 < count ? { profile, scene: scene + 1 } : null;
-    const target = chosen ? nextOfProfile : followOf(profile, scenes[profile][scene]) ?? nextOfProfile ?? { profile: profiles[0].key, scene: 0 };
-    if (!target) return;
-    timer = window.setTimeout(() => { show(target.profile, target.scene, !chosen); reset(); step(); }, afterSession);
-  }
-
-  function step() {
-    if (paused || !visible || !covered()) return;
-    const all = lines();
-    if (next >= all.length) return after();
-    const line = all[next];
-    timer = window.setTimeout(() => {
-      const advance = () => { next += 1; step(); };
-      if (line.dataset.kind === 'you') return type(line, advance);
-      line.classList.add('is-on');
+  /** The experts of a review, one after the other, each with its verdict. */
+  function review(line: HTMLElement) {
+    const rows = [...line.querySelectorAll<HTMLElement>('[data-row]')].filter((row) => !row.classList.contains('is-on'));
+    if (quick()) { for (const row of rows) row.classList.add('is-on'); toBottom(); return advance(); }
+    const each = () => {
+      const row = rows.shift();
+      if (!row) return later(advance, afterRows);
+      row.classList.add('is-on');
       toBottom();
-      advance();
-    }, wait(next, line.dataset.kind ?? 'agent'));
+      later(each, rowStep);
+    };
+    later(each, 400);
+  }
+
+  /** The gate: the replay waits for the visitor's decision. */
+  function hold(line: HTMLElement) {
+    waiting = 'gate';
+    gate = line;
+    skipping = false;
+    line.classList.add('is-waiting');
+    for (const button of line.querySelectorAll<HTMLButtonElement>('[data-act]')) { button.disabled = false; button.classList.remove('is-picked'); }
+    state('waiting', `${line.querySelector('.prompt__card-name')?.textContent ?? 'The artifact'} is at your gate: your decision.`);
+  }
+
+  /** The end of a session: the replay waits for the visitor to go on. */
+  function finish() {
+    waiting = 'end';
+    skipping = false;
+    step(99);
+    const on = screen!.querySelector<HTMLElement>('[data-continue]');
+    state('done', `Workflow done. ${on?.textContent ?? ''}`.trim());
+  }
+
+  /** The visitor's decision at the gate: feedback runs the workflow again; accepting records it. */
+  function decide(act: Decision) {
+    if (waiting !== 'gate' || !gate) return;
+    const held = gate;
+    close(false, false);
+    for (const button of held.querySelectorAll<HTMLButtonElement>('[data-act]')) {
+      button.disabled = button.dataset.act !== 'review';
+      button.classList.toggle('is-picked', button.dataset.act === act);
+    }
+    held.classList.remove('is-waiting');
+    waiting = null;
+    gate = null;
+    track('use_case_decision', { use_case: useCase(), cta_id: act });
+    const all = lines();
+    if (act === 'feedback') branch = true;
+    next = all.findIndex((line) => line.dataset.part === (act === 'feedback' ? 'feedback' : 'decision'));
+    if (next < 0) next = all.length;
+    state('running');
+    chose = true;
+    stop();
+    play();
+  }
+
+  /** The artifact at a gate, in the panel over the chat; the replay holds while it is open. */
+  function open(button: HTMLElement) {
+    const line = button.closest<HTMLElement>('[data-line]');
+    if (!line) return;
+    stop();
+    // A message being typed is typed again, whole, once the panel closes.
+    if (typing) { clear(); typing = null; }
+    const round = line.dataset.round === '2' ? 2 : 1;
+    panel!.innerHTML = panelHtml(id, profile, scene, round, waiting === 'gate' && gate === line);
+    panel!.hidden = false;
+    frame!.classList.add('is-reviewing');
+    opener = button;
+    panel!.querySelector<HTMLElement>('.prompt__panel-title')?.focus({ preventScroll: true });
+    track('use_case_review', { use_case: useCase() });
+  }
+
+  function close(restore = true, resume = true) {
+    if (panel!.hidden) return;
+    panel!.hidden = true;
+    panel!.innerHTML = '';
+    frame!.classList.remove('is-reviewing');
+    if (restore) opener?.focus({ preventScroll: true });
+    opener = null;
+    if (resume) play();
   }
 
   function setPaused(value: boolean) {
     paused = value;
     root.classList.toggle('is-paused', value);
     toggle?.setAttribute('aria-label', value ? 'Play the replay' : 'Pause the replay');
+    toggle?.setAttribute('title', value ? 'Play the replay' : 'Pause the replay');
     stop();
     // A message being typed is sent at once, so that a pause never leaves half a sentence.
-    if (drafting) { send(drafting); next += 1; }
-    if (!value) step();
+    if (typing) { sent(typing); next += 1; }
+    if (!value) play();
   }
 
-  function live(on: boolean) {
-    root.classList.toggle('is-live', on);
-    if (toggle) toggle.hidden = !on;
-    if (replay) replay.hidden = !on;
+  /** The visitor chooses a session: in the sidebar, or the way on at the end of one. */
+  function pick(key: ProfileKey, index: number, arriving = false) {
     stop();
-    if (on) { reset(); step(); } else toBottom();
-  }
-
-  /** The visitor chooses a profile and one of its sessions. */
-  function pick(key: ProfileKey, index: number) {
-    chosen = true;
-    stop();
-    show(key, index);
-    if (!root.classList.contains('is-live')) { screen.scrollTop = 0; return; }
-    if (paused) setPaused(false);
+    show(key, index, arriving);
     reset();
-    step();
+    if (paused) setPaused(false);
+    else play();
   }
 
   /** A domain chosen, here (by the visitor) or in "Find your path" (followed). */
@@ -244,7 +381,7 @@ function setUp(root: HTMLElement) {
     // A domain of its own opens where its work starts, unless the profile shown already works in it.
     const opening = domainOpening[key];
     if (opening && !profileOf(profile).domains.includes(key)) return pick(opening, 0);
-    if (!was && root.classList.contains('is-live')) { reset(); step(); }
+    if (!was) { reset(); play(); }
   }
 
   domain?.addEventListener('change', (event) => place(domain.value, !isFollowed(event)));
@@ -253,42 +390,84 @@ function setUp(root: HTMLElement) {
     organization.selectedIndex = 0;
     goToFinder();
   });
+
   // A person or one of their workflows, picked in the sidebar.
   sessions.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-pick]') : null;
     if (!button) return;
     const key = button.dataset.pick as ProfileKey;
-    if (!profileOf(key)) return;
+    if (!scenes[key]) return;
     pick(key, Number(button.dataset.scene) || 0);
     if (!wide.matches) fold(false);
   });
   you.addEventListener('click', () => fold(!root.classList.contains('is-menu')));
 
-  // A hand-off leads to the next person's session: the window comes into view, the light on that person.
+  // In the chat: the choices at the gate, and the way on at the end of a session.
   screen.addEventListener('click', (event) => {
-    const follow = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-follow]') : null;
-    if (!follow) return;
-    const key = follow.dataset.follow as ProfileKey;
-    if (!profileOf(key)) return;
-    event.preventDefault();
-    pick(key, Number(follow.dataset.followScene) || 0);
+    const target = event.target instanceof Element ? event.target : null;
+    const act = target?.closest<HTMLButtonElement>('[data-act]');
+    if (act && !act.disabled) {
+      if (act.dataset.act === 'review') open(act);
+      else decide(act.dataset.act as Decision);
+      return;
+    }
+    const on = target?.closest<HTMLButtonElement>('[data-continue]');
+    if (!on) return;
+    const key = on.dataset.continue as ProfileKey;
+    const index = Number(on.dataset.continueScene) || 0;
+    if (!scenes[key]?.[index]) return;
+    track('use_case_continue', { use_case: workflowName(scenes[key][index].workflow), cta_id: on.dataset.why ?? 'next' });
+    pick(key, index, on.dataset.why === 'hand-off');
     root.querySelector('.prompt__window')?.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
-    currentWorkflow()?.focus({ preventScroll: true });
+    screen.setAttribute('tabindex', '-1');
+    screen.focus({ preventScroll: true });
+  });
+
+  // The panel: closed by its button, by Escape or outside it; the decision can be taken from it.
+  panel.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('[data-close]')) return close();
+    const act = target?.closest<HTMLButtonElement>('[data-act]');
+    if (!act || !gate) return;
+    const held = gate;
+    decide(act.dataset.act as Decision);
+    held.querySelector<HTMLButtonElement>('.is-picked')?.focus({ preventScroll: true });
+  });
+  frame.addEventListener('click', (event) => { if (event.target === frame) close(); });
+  root.addEventListener('keydown', (event) => {
+    if (panel.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    // The focus stays in the panel while it is open.
+    const buttons = [...panel.querySelectorAll<HTMLElement>('button')];
+    const [first, end] = [buttons[0], buttons[buttons.length - 1]];
+    if (!first) return;
+    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { event.preventDefault(); end.focus(); }
+    else if (!event.shiftKey && (document.activeElement === end || !panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
   });
 
   toggle?.addEventListener('click', () => setPaused(!paused));
-  replay?.addEventListener('click', () => { if (paused) setPaused(false); reset(); step(); });
+  replay?.addEventListener('click', () => { reset(); if (paused) setPaused(false); else play(); });
+  skip?.addEventListener('click', () => {
+    skipping = true;
+    stop();
+    if (typing) { sent(typing); next += 1; }
+    if (paused) setPaused(false);
+    else play();
+  });
 
   new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
-    if (!root.classList.contains('is-live')) return;
-    if (visible && !timer) step();
-    if (!visible) stop();
+    if (visible) play();
+    else if (!typing) stop();
   }, { threshold: .35 }).observe(root);
 
-  still.addEventListener('change', () => live(!still.matches));
+  // The replay takes over the page's transcript: the sidebar, the controls, and the session from its start.
+  sessions.innerHTML = sidebarHtml(profile, 0);
+  for (const control of [toggle, replay, skip]) if (control) control.hidden = false;
+  root.classList.add('is-live');
   show(profile, 0);
-  live(!still.matches);
+  reset();
 }
 
 document.querySelectorAll<HTMLElement>('[data-prompt]').forEach(setUp);

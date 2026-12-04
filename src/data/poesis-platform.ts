@@ -2,6 +2,8 @@ import { platformOverviewPath } from './knowledge.ts';
 import { productPath, solutionPath } from './addresses.ts';
 
 export const CLAUSE_URL = '/knowledge/milestones/';
+import { showsTargetAsDone } from './target.ts';
+export { showsTargetAsDone };
 import catalog from './catalog/poesis-platform.json' with { type: 'json' };
 export type DeliveryState = 'planned' | 'partial' | 'delivered';
 export type Requirement = { ref: string } | { all: Requirement[] } | { any: Requirement[] };
@@ -14,7 +16,7 @@ export function commitmentStatus(states: DeliveryState[]): DeliveryState {
   return states.every((state) => state === 'delivered') ? 'delivered' : 'partial';
 }
 /** Only items with nothing implemented yet are de-emphasised; partial coverage is not. */
-export function plannedClass(state: DeliveryState | undefined): string | undefined { return state === 'planned' ? 'is-planned' : undefined; }
+export function plannedClass(state: DeliveryState | undefined): string | undefined { return !showsTargetAsDone && state === 'planned' ? 'is-planned' : undefined; }
 export const relationQualifiers = {
   platformValueAffordances: () => 'Realized by affordances',
   affordanceCapabilities: (_count: number) => 'Contributing capabilities',
@@ -65,7 +67,7 @@ function product(owner: string, slug: string, name: string, currentVersion: stri
       : [];
   return {
     slug, name, currentVersion, excerpt: tagline, tagline, description, features, qualities,
-    valuesHeadline: 'Value delivered by the product', featuresHeadline: 'Implemented and planned features',
+    valuesHeadline: 'Value delivered by the product', featuresHeadline: showsTargetAsDone ? 'Features' : 'Implemented and planned features',
     docs: [{ href: `/docs/${owner}/${slug === 'specifications' ? '' : `${slug}/`}`, label: `${slug === 'specifications' ? 'GSM' : name} documentation` }, ...relatedDocs],
     repos: repos.map((repo) => ({ href: `https://github.com/poesis-cloud/${repo}`, label: repo }))
   };

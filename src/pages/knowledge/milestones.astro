@@ -10,9 +10,15 @@
  * (CLAUSE_URL, src/data/poesis-platform.ts).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Forward from '../../components/Forward.astro';
 import { Content, frontmatter } from '../../content/knowledge/milestones.md';
+import { knowledgeCatalogPath } from '../../data/knowledge-catalog.ts';
+import { showsTargetAsDone } from '../../data/poesis-platform.ts';
 import '../../styles/docs.css';
 ---
+{/* While the site shows the target as done, there is no register of milestones: its address leads to the Knowledge
+    Catalog (src/data/poesis-platform.ts). */}
+{showsTargetAsDone ? <Forward target={knowledgeCatalogPath} /> : (
 <BaseLayout title={frontmatter.title} description="What a version and a milestone mean in what Poesis says of its products, and the recorded and planned milestones of each product." pageType="Reference">
   <section class="section">
     <div class="container">
@@ -22,3 +28,4 @@ import '../../styles/docs.css';
     </div>
   </section>
 </BaseLayout>
+)}

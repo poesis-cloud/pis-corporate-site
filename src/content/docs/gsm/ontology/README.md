@@ -14,6 +14,6 @@ Sourced framework families include enterprise-architecture models (TOGAF), quali
 
 ## In this section
 
-- **[Features](features.md)** — the capability catalogue with milestones
+- **[Features](features.md)** — the capability catalogue
 - Ontology catalogue — *in construction*
 - Sourcing method and provenance rules — *in construction*

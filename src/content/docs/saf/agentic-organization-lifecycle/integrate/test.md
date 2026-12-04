@@ -7,8 +7,6 @@ nav_order: 3
 
 `saf integrate test` tries an organization in your environment, with your tools and your models, before your team runs it.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf integrate test [options]
 ```

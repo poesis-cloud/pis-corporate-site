@@ -5,9 +5,13 @@
  * to one card of a view (its anchor) to the place of that resource, a view narrowed to the relations of a resource
  * (?source=, and for the use cases ?actor= and ?pain=) to the catalog narrowed to them, and the view itself to the
  * catalog narrowed to its type. Without scripts, a refresh leads to the catalog narrowed to the type.
+ *
+ * While the site says the target of the roadmaps as done (target.ts), it shows no roadmap: the view of the roadmaps leads
+ * to the products, and each of its cards to the page of its product.
  */
 import { actorCard, affordanceCard, capabilityCard, featureCard, painCard, productCard, qualityCard, roadmapCard, solutionCard, useCaseCard, valueCard, type CatalogCard } from '../../data/catalog-card.ts';
 import { platformSolutions } from '../../data/poesis-platform.ts';
+import { showsTargetAsDone } from '../../data/target.ts';
 import { poesisUsage, usageAffordances, usageCapabilities, usageFeatures, usageValues, useCases } from '../../data/usage.ts';
 import { categoryAnchor, qualities, qualityCategories } from '../../data/qualities.ts';
 
@@ -36,11 +40,11 @@ export function getStaticPaths() {
     { view: 'products', type: 'product', anchors: anchorsOf(products.map(productCard)) },
     {
       view: 'roadmaps',
-      type: 'roadmap',
+      type: showsTargetAsDone ? 'product' : 'roadmap',
       anchors: {
-        // A roadmap is on the page of its product.
-        ...anchorsOf(products.map(({ solution, product }) => roadmapCard(solution, product))),
-        ...Object.fromEntries(platformSolutions.map((solution) => [`roadmaps-${solution.slug}`, `/knowledge/?type=roadmap&solution=${solution.slug}`])),
+        // A roadmap is on the page of its product; with the target said as done, the page of its product has none.
+        ...anchorsOf(products.map(({ solution, product }) => roadmapCard(solution, product)).map((card) => (showsTargetAsDone ? { ...card, href: card.href!.split('#')[0] } : card))),
+        ...Object.fromEntries(platformSolutions.map((solution) => [`roadmaps-${solution.slug}`, `/knowledge/?type=${showsTargetAsDone ? 'product' : 'roadmap'}&solution=${solution.slug}`])),
       },
     },
   ];

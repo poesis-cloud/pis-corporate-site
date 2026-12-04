@@ -1,5 +1,5 @@
 ---
-import { commitmentStatus, deliveryLabels, type DeliveryState } from '../data/poesis-platform.ts';
+import { commitmentStatus, deliveryLabels, showsTargetAsDone, type DeliveryState } from '../data/poesis-platform.ts';
 import { statusIconHref } from '../data/status-icons.ts';
 
 interface Props {
@@ -14,7 +14,8 @@ const label = deliveryLabels[state];
 const modifiers = { planned: 'planned', partial: 'progress', delivered: 'implemented' };
 const modifier = modifiers[state];
 ---
-{Astro.props.state !== undefined && <span class={`delivery-status is-${modifier}`} data-delivery-status={state} title={label} aria-label={label}>
+{/* No mark while the site shows the target as done (src/data/poesis-platform.ts). */}
+{Astro.props.state !== undefined && !showsTargetAsDone && <span class={`delivery-status is-${modifier}`} data-delivery-status={state} title={label} aria-label={label}>
   {/* A symbol of /icons.svg, which the header of every page already loads (src/data/status-icons.ts). */}
   <svg class="btn-icon" width="14" height="14" aria-hidden="true"><use href={statusIconHref(state)} /></svg>
   {!compact && <span>{label}</span>}

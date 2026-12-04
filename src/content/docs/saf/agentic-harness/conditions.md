@@ -5,7 +5,7 @@ nav_order: 5
 
 # Condition language
 
-> This page describes the alpha, whose conditions read the committed state of one Git repository. In the target of SAF, the harness reads the context tools of the workspace to evaluate them ([Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md)).
+> Where the workspace is files under Git, conditions read its committed state, as this page describes. The harness reads the other context tools of the workspace to evaluate them too ([Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md)).
 
 A step declares **conditions** in its workflow configuration. **Preconditions** gate the step's dispatch (function 5); **postconditions** decide, with delivery, whether its step instance passes and is promoted (function 10). Conditions read persisted state only: committed artifacts and the logs, never what an agent remembers.
 
@@ -70,7 +70,7 @@ Everything else is plain CEL: `filter`, `exists`, `exists_one`, `all`, `map`, `s
 ## Which state is evaluated
 
 - **`workspace`** holds the artifact instances of the state the condition checks: the workspace branch for a precondition, the step state being promoted for a postcondition.
-- **`workflows` and `steps`** come from this machine's logs only, which are local. The current `workflow` and its step instances are always complete; for another workflow instance, rely on artifact content, which syncs through Git.
+- **`workflows` and `steps`** come from the logs. The current `workflow` and its step instances are always complete; for another workflow instance, rely on artifact content, which syncs through Git.
 
 The names follow the planes: `workspace` is the artifact plane, `workflows` and `steps` expose the log plane.
 

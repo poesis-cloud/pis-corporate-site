@@ -9,7 +9,7 @@ The **Generative System Model (GSM)** is the vendor-neutral systemic standard at
 
 GSM is the vendor-neutral standard for *defining systems*, as OpenTelemetry is the vendor-neutral standard for *observing* them. Its generative governance grammar makes system definitions governed, typed, versioned, and machine-evaluable instead of trapping them in prose or proprietary tools.
 
-GSM is at **v1.0** — normative content frozen while publication preparation continues — source-available under **BUSL-1.1** and developed as a candidate for contribution as an open standard. BUSL-1.1 is a source-available license, not an Open Source license.
+GSM is at **v1.0** — normative content frozen — source-available under **BUSL-1.1** and developed as a candidate for contribution as an open standard. BUSL-1.1 is a source-available license, not an Open Source license.
 
 ## What GSM fixes
 
@@ -20,15 +20,14 @@ GSM is at **v1.0** — normative content frozen while publication preparation co
 ## Products
 
 - **Specifications** — the core spec: eight primitives, the DNA generative
-  governance grammar, Archetyping, and the systemic lifecycle, prepared as a
-  standards-track document set (intended home: OASIS Open). *Publication
-  pending — the specification document set is being finalized for release.*
+  governance grammar, Archetyping, and the systemic lifecycle, as a
+  standards-track document set (intended home: OASIS Open).
 - **[Research Lab](research-lab/README.md)** — non-normative
   hypotheses, cases, and open decisions that may inform future GSM Change
-  Proposals. Current **v1.0.0-beta.1**.
-  - [Features](research-lab/features.md) — the capability catalogue with milestones
+  Proposals.
+  - [Features](research-lab/features.md) — the capability catalogue
 - **[Ontology](ontology/README.md)** — domain, standard, and legal vocabularies sourced into GSM, ready to enforce. *Documentation in construction.*
-  - [Features](ontology/features.md) — the capability catalogue with milestones
+  - [Features](ontology/features.md) — the capability catalogue
 
 Research published here is part of the technical documentation but is not part
 of the normative Specification. GSM also has an academic-publication track (a

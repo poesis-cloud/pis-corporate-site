@@ -10,6 +10,14 @@
  * example wording around it; every human profile of the organization is offered, and choosing one
  * plays their workflows, not only one.
  *
+ * At the gate the visitor decides (Clément Cazaud, 4 December 2026: "make the gate really interactive"): they review
+ * the main artifact, simplified ("real ones can be heavy"), accept it, or give feedback, never a bare reject ("you
+ * can't just reject, you give feedback to the orchestrator"). Feedback runs the workflow again with it as its subject,
+ * as SAF does (docs/saf/usage.md, "The user gate"): the owner's agent revises, the experts challenge again, and the
+ * artifact comes back to the gate. Each session shows how the workflow is articulated: the owner's agent drafts, each
+ * expert agent of the workflow challenges with its verdict, the owner's agent answers, the harness checks, the person
+ * decides. From one workflow to the next, the visitor leads.
+ *
  * A human profile here is an owner: the role whose agent drafts a main artifact, or records the
  * person's decision on it (saf-agentic-organization docs/usage-model.md: "The owner is a SAFe
  * role"). The experts, who only challenge, are not profiles. The value-management-officer only
@@ -17,8 +25,9 @@
  *
  * What a step is, who challenges, what is checked and where the decision is recorded come from the
  * workflows themselves (saf-workflows.ts, generated from the organization). Written here, as an
- * example: what the person asks, the slugs, what was drafted, the question at the gate and the
- * hand-offs. Each state recorded is a legal move of its artifact (its schema, read the same day).
+ * example: what the person asks, the slugs, what was drafted, what the experts found and what became
+ * of it, the artifact at the gate, the feedback offered, the question at the gate and the hand-offs.
+ * Each state recorded is a legal move of its artifact (its schema, read the same day).
  */
 import { safWorkflows } from './saf-workflows.ts';
 
@@ -91,6 +100,40 @@ export interface Recorded {
   to?: string;
 }
 
+/** What an expert agent of the workflow found in the draft, and what the owner's agent did with it. */
+export interface Finding {
+  /** The expert, one of the workflow's. */
+  by: string;
+  /** What it found. */
+  text: string;
+  /** What the owner's agent did, after "Your agent": a verb in the past; for a finding deferred, why. */
+  answer: string;
+  /** Left to another workflow. */
+  deferred?: boolean;
+}
+
+/** The main artifact at the gate, simplified for the visitor to review: real ones can be heavy (4 December 2026). */
+export interface Artifact {
+  /** What it is, as a sentence names it: "Feature", "architecture decision". */
+  kind: string;
+  /** What it holds at a glance, on its card at the gate. */
+  facts: string[];
+  /** Its fields once the findings are answered: a value, or a list. */
+  fields: [string, string | string[]][];
+}
+
+/** The feedback the visitor gives at the gate, and what the workflow, run again with it as its subject, changes. */
+export interface Feedback {
+  /** What the visitor writes. */
+  text: string;
+  /** What the owner's agent did with it: a verb in the past. */
+  revised: string;
+  /** What it adds: to a list of the artifact, or as a field of its own. */
+  adds: [string, string][];
+  /** The facts on the card once revised, when they change. */
+  facts?: string[];
+}
+
 /** One session of a profile: one workflow, as the person lives it. */
 export interface Scene {
   workflow: string;
@@ -100,14 +143,19 @@ export interface Scene {
   ask: string;
   /** What the orchestrator says before it proposes the workflow. */
   intro?: string;
-  /** A loop: what the owner's agent did at the draft, after its name. */
+  /** A loop: what the owner's agent did at the draft: a verb in the past. */
   drafted?: string;
-  /** A loop: what the owner's agent did at the revision, after its name. */
-  revised?: string;
+  /** A loop: what the experts found. An expert with nothing to say has no finding. */
+  findings?: Finding[];
+  /** A loop: the main artifact at the gate. */
+  artifact?: Artifact;
+  /** A loop: the feedback the visitor may give at the gate. */
+  feedback?: Feedback;
   /** A loop: the question at the person's gate. */
   gate?: string;
-  choices?: string[];
-  /** The person's decision at the gate. */
+  /** The words of accepting and of giving feedback, when the trade has its own: approve, request changes. */
+  choices?: [accept: string, feedback: string];
+  /** The person's message when they accept. */
   decision?: string;
   /** A loop: what records the decision. */
   then?: Recorded[];
@@ -124,6 +172,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'strategic-themes', slug: 'themes-2027',
       ask: 'Set our Strategic Themes for next year. Customers should serve themselves online.',
       drafted: 'drafted the Strategic Themes as Objectives and Key Results, tied to the enterprise strategy',
+      findings: [
+        { by: 'business-owner', text: 'No key result says whether customers are happier.', answer: 'added customer satisfaction as a key result' },
+        { by: 'financial-controller', text: 'The cost savings have no baseline.', answer: 'set this year’s cost of billing as the baseline' },
+      ],
+      artifact: {
+        kind: 'Strategic Themes',
+        facts: ['3 themes', '5 key results'],
+        fields: [
+          ['Themes', ['Customers serve themselves online', 'Billing without manual work', 'One customer identity']],
+          ['Key results', ['Half of invoice questions answered online', 'No invoice keyed by hand', 'One sign-in for all our products', 'Customer satisfaction with billing up', 'Billing costs down from this year’s']],
+          ['Tied to', 'The enterprise strategy: grow without growing support'],
+        ],
+      },
+      feedback: { text: 'Some customers still want paper: keep paper invoices on request as a constraint.', revised: 'added a constraint to the first theme: paper invoices stay available on request', adds: [['Constraints', 'Paper invoices stay available on request']] },
       gate: 'The Strategic Themes are at your gate, with each expert’s verdict. Do you accept them?',
       then: [{ workflow: 'portfolio-gate-decision' }],
       to: { profile: 'epic-owner', text: 'an Epic for the theme “customers serve themselves”, invoices first' },
@@ -132,6 +194,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'strategic-investment-planning', slug: 'budgets-2027',
       ask: 'Set the budgets of our value streams for next year, with their guardrails.',
       drafted: 'drafted the Lean Budgets of each value stream, and their guardrails',
+      findings: [
+        { by: 'finops-engineer', text: 'The cloud spend of the customer portal is in no budget.', answer: 'put the portal’s cloud spend in the budget of Billing and payments' },
+        { by: 'enterprise-architect', text: 'The identity platform has no budget yet.', answer: 'funded it from the runway share' },
+      ],
+      artifact: {
+        kind: 'Lean Budgets',
+        facts: ['2 value streams', '3 guardrails'],
+        fields: [
+          ['Value streams', ['Billing and payments', 'Customer accounts']],
+          ['Guardrails', ['15% of capacity for the architectural runway', 'Epics above the threshold go to Portfolio Leadership', 'Budgets reviewed every PI']],
+          ['Status', 'A working document: committing a budget stays with those who hold that authority'],
+        ],
+      },
+      feedback: { text: 'Keep a reserve for e-invoicing: it becomes mandatory.', revised: 'set aside a reserve for mandatory e-invoicing', adds: [['Guardrails', 'A reserve for mandatory e-invoicing']], facts: ['2 value streams', '4 guardrails'] },
       gate: 'The Lean Budgets are at your gate, with each expert’s verdict. They are a working document: committing a budget stays with those who hold that authority. Do you accept them?',
       then: [{ workflow: 'portfolio-gate-decision' }],
     },
@@ -143,6 +219,22 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       ask: 'Customers should find, download and pay their invoices online, without calling us.',
       intro: 'That is an Epic.',
       drafted: 'drafted the Epic hypothesis: who benefits, the outcome expected, its leading indicators',
+      findings: [
+        { by: 'enterprise-architect', text: 'The Epic needs a customer sign-in that does not exist yet.', answer: 'recorded its dependency on the identity platform' },
+        { by: 'data-analyst', text: 'Days to payment are not measured today.', answer: 'added measuring them from the first release' },
+      ],
+      artifact: {
+        kind: 'Epic',
+        facts: ['3 leading indicators', 'MVP defined'],
+        fields: [
+          ['Hypothesis', 'If customers find, download and pay their invoices online, billing calls fall and invoices are paid sooner.'],
+          ['For', 'Every customer who receives invoices'],
+          ['Leading indicators', ['Share of invoices downloaded online', 'Billing calls per week', 'Days from invoice to payment']],
+          ['MVP', 'View and download invoices; paying online comes next'],
+          ['Depends on', 'The customer identity platform'],
+        ],
+      },
+      feedback: { text: 'Business customers pay by bank transfer: plan for it.', revised: 'added payment by bank transfer for business customers, after the MVP', adds: [['After the MVP', 'Payment by bank transfer, for business customers']] },
       gate: 'The Epic is at your gate, with each expert’s verdict. Is it ready for Portfolio Leadership to review?',
       then: [{ workflow: 'epic-transition', to: 'reviewing' }],
     },
@@ -150,6 +242,22 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'lean-business-case', slug: 'invoice-self-service-case',
       ask: 'Portfolio Leadership moved invoice-self-service to analyzing. Write its Lean Business Case.',
       drafted: 'drafted the Lean Business Case: the MVP, its cost, the value expected, and a go recommendation',
+      findings: [
+        { by: 'data-protection-officer', text: 'How long invoices stay online is not said.', answer: 'kept them as long as accounting law requires, no longer' },
+        { by: 'security-expert', text: 'Invoices online need protection against scraping.', answer: 'added sign-in, rate limits and a penetration test to the cost' },
+      ],
+      artifact: {
+        kind: 'Lean Business Case',
+        facts: ['MVP costed', 'Recommends go'],
+        fields: [
+          ['MVP', 'View and download invoices online, for every customer'],
+          ['Cost', 'Two teams for two PIs, sign-in, rate limits and a penetration test included'],
+          ['Value expected', 'Fewer billing calls, invoices paid sooner'],
+          ['Retention', 'As long as accounting law requires, no longer'],
+          ['Recommendation', 'Go'],
+        ],
+      },
+      feedback: { text: 'Compare with buying the portal of our billing vendor.', revised: 'compared building with buying: building costs less over three years, and keeps the customer data with us', adds: [['Alternative weighed', 'The billing vendor’s portal: dearer over three years, and the customer data leaves us']] },
       gate: 'The Lean Business Case is at your gate, with each expert’s verdict. It recommends go. Do you accept it?',
       then: [{ workflow: 'portfolio-gate-decision' }, { workflow: 'epic-transition', slug: 'invoice-self-service', to: 'ready' }],
       to: { profile: 'product-manager', text: 'invoice-self-service is ready: split it into Features' },
@@ -160,6 +268,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'architecture-vision', slug: 'architecture-vision-2027',
       ask: 'Renew our Architecture Vision, so that the runway can carry customer self-service.',
       drafted: 'drafted the Architecture Vision: the technology strategy, its roadmap and the runway it needs',
+      findings: [
+        { by: 'security-expert', text: 'Secrets are still kept in configuration files.', answer: 'added a secrets vault to the runway' },
+        { by: 'finops-engineer', text: 'Managed services have no cost guardrail.', answer: 'added a monthly cost guardrail for each service' },
+      ],
+      artifact: {
+        kind: 'Architecture Vision',
+        facts: ['3 principles', 'Roadmap over 3 PIs'],
+        fields: [
+          ['Principles', ['APIs first', 'One place for customer data', 'Managed services before our own']],
+          ['Roadmap', ['PI 12: customer sign-in and a secrets vault', 'PI 13: the invoice archive API', 'PI 14: the payment service']],
+          ['Runway', 'The identity platform and the archive API, before the Epics that need them'],
+          ['Cost guardrail', 'A monthly budget for each managed service'],
+        ],
+      },
+      feedback: { text: 'The mainframe stays five more years: say how we live with it.', revised: 'added how the mainframe and the new services coexist: through APIs only', adds: [['Coexistence', 'The mainframe stays, reached through APIs only']] },
       gate: 'The Architecture Vision is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'portfolio-gate-decision' }],
     },
@@ -168,6 +291,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       ask: 'Every self-service product will need customers to sign in: one identity platform for all of them.',
       intro: 'That is an enabler Epic.',
       drafted: 'drafted the enabler Epic hypothesis: the runway it builds, the Epics it enables, its leading indicators',
+      findings: [
+        { by: 'platform-engineer', text: 'Building our own identity service would take a year.', answer: 'proposed a managed identity service instead' },
+        { by: 'data-analyst', text: 'Sign-in failures are not split by product.', answer: 'measured them for each product' },
+      ],
+      artifact: {
+        kind: 'enabler Epic',
+        facts: ['Enables 3 Epics', '2 leading indicators'],
+        fields: [
+          ['Hypothesis', 'One sign-in for every self-service product lets each ship without building its own.'],
+          ['Runway it builds', 'A shared customer identity platform, on a managed service'],
+          ['Epics it enables', ['Invoice self service', 'Online contracts', 'Customer support portal']],
+          ['Leading indicators', ['Products using the shared sign-in', 'Sign-in failures per thousand, for each product']],
+        ],
+      },
+      feedback: { text: 'Business customers have several users on one account.', revised: 'added several users per business account, each with their own sign-in', adds: [['Business accounts', 'Several users on one account, each with their own sign-in']] },
       gate: 'The enabler Epic is at your gate, with each expert’s verdict. Is it ready for Portfolio Leadership to review?',
       then: [{ workflow: 'epic-enabler-transition', to: 'reviewing' }],
     },
@@ -178,6 +316,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       ask: 'invoice-self-service is ready. Write the Capability our trains share: customers reach their invoices online.',
       intro: 'That is a Capability, across your trains.',
       drafted: 'drafted the Capability: benefit hypothesis, acceptance criteria, WSJF, and the Features each ART would take',
+      findings: [
+        { by: 'compliance-officer', text: 'E-invoicing law requires a structured format.', answer: 'added the e-invoicing format to the criteria' },
+        { by: 'systems-engineer', text: 'No train owns the archive interface.', answer: 'gave it to the Platform ART' },
+      ],
+      artifact: {
+        kind: 'Capability',
+        facts: ['4 acceptance criteria', 'WSJF 18', '2 ARTs'],
+        fields: [
+          ['Benefit hypothesis', 'Customers reach every invoice online, from any of our products.'],
+          ['Acceptance criteria', ['A customer sees all their invoices in one place', 'Each invoice downloads as PDF', 'Only its customer sees an invoice', 'Invoices follow the e-invoicing format']],
+          ['Features by ART', ['Billing ART: the invoice list and the PDF export', 'Platform ART: the archive interface']],
+          ['WSJF', '18'],
+        ],
+      },
+      feedback: { text: 'Some customers are blind: invoices must read with a screen reader.', revised: 'added a criterion: invoices read with a screen reader', adds: [['Acceptance criteria', 'Invoices read with a screen reader']], facts: ['5 acceptance criteria', 'WSJF 18', '2 ARTs'] },
       gate: 'The Capability is at your gate, with each expert’s verdict. Is it ready for Pre-Plan?',
       then: [{ workflow: 'capability-transition', to: 'ready' }],
       to: { profile: 'solution-train-engineer', text: 'online-invoice-access is ready: plan it across the trains' },
@@ -186,6 +339,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'solution-vision', slug: 'billing-solution-vision',
       ask: 'Describe where our billing solution is going, across the trains and suppliers that build it.',
       drafted: 'drafted the Solution Vision: the needs of customers and stakeholders, and the solution proposed',
+      findings: [
+        { by: 'ux-designer', text: 'Most customers will come from a phone.', answer: 'made the phone the first screen designed' },
+        { by: 'product-marketing-manager', text: 'The promise to customers is not stated.', answer: 'stated it: your invoices, whenever you need them' },
+      ],
+      artifact: {
+        kind: 'Solution Vision',
+        facts: ['3 customer needs', '2 trains and a supplier'],
+        fields: [
+          ['Promise', 'Your invoices, whenever you need them'],
+          ['Customer needs', ['Find any invoice in seconds, from a phone first', 'Pay online, the way they choose', 'Paper only when they ask']],
+          ['Solution proposed', 'One billing portal, built by two trains and a print-and-mail supplier'],
+          ['Stakeholders', ['Customers', 'Accountants', 'The call centre', 'Finance']],
+        ],
+      },
+      feedback: { text: 'Say what the print-and-mail supplier is responsible for.', revised: 'added what the print-and-mail supplier is responsible for', adds: [['Supplier', 'Prints and mails paper invoices on request, within two working days']] },
       gate: 'The Solution Vision is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'solution-gate-decision' }],
     },
@@ -195,6 +363,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'solution-intent', slug: 'billing-solution-intent',
       ask: 'Record what our billing solution must do and how it is designed, its interfaces and standards included.',
       drafted: 'drafted the Solution Intent: fixed and variable intent, interfaces, NFRs, standards, verification and traceability',
+      findings: [
+        { by: 'site-reliability-engineer', text: 'The portal has no availability target.', answer: 'set one, and how it is measured' },
+        { by: 'data-protection-officer', text: 'Card data must never reach the archive.', answer: 'archived the payment reference only' },
+      ],
+      artifact: {
+        kind: 'Solution Intent',
+        facts: ['Fixed and variable intent', '4 interfaces'],
+        fields: [
+          ['Fixed intent', ['The e-invoicing format', 'Invoices kept as accounting law requires', 'The portal available 99.9% of the month']],
+          ['Variable intent', ['How payment is offered', 'Which archive service']],
+          ['Interfaces', ['Billing to archive', 'Archive to portal, payment reference only', 'Portal to payment', 'Billing to print and mail']],
+          ['Verification', 'Each interface tested by its contract'],
+        ],
+      },
+      feedback: { text: 'Keep the payment interface open to a second provider.', revised: 'made the payment interface independent of the provider', adds: [['Variable intent', 'The payment provider: a second one can be added']] },
       gate: 'The Solution Intent is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'solution-gate-decision' }],
     },
@@ -203,6 +386,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       ask: 'customer-identity-platform is ready. Write the enabler our trains need from it: one sign-in, shared.',
       intro: 'That is an enabler Capability.',
       drafted: 'drafted the enabler Capability: the runway it extends, its acceptance criteria, its WSJF',
+      findings: [
+        { by: 'security-expert', text: 'Paying needs a second factor.', answer: 'required a second factor for payments' },
+        { by: 'platform-engineer', text: 'Each train would wire sign-in its own way.', answer: 'provided one client library for all' },
+      ],
+      artifact: {
+        kind: 'enabler Capability',
+        facts: ['3 acceptance criteria', 'WSJF 20'],
+        fields: [
+          ['Runway it extends', 'The customer identity platform, for every train'],
+          ['Acceptance criteria', ['One sign-in works in every product', 'A second factor for payments', 'Every train signs in through the same client library']],
+          ['WSJF', '20'],
+        ],
+      },
+      feedback: { text: 'Call-centre agents must see what the customer sees.', revised: 'let call-centre agents see a customer’s account with their consent, every access logged', adds: [['Acceptance criteria', 'A call-centre agent sees a customer’s account with their consent, every access logged']], facts: ['4 acceptance criteria', 'WSJF 20'] },
       gate: 'The enabler Capability is at your gate, with each expert’s verdict. Is it ready for Pre-Plan?',
       then: [{ workflow: 'capability-enabler-transition', to: 'ready' }],
     },
@@ -213,6 +410,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'solution-manager', text: 'online-invoice-access is ready: plan it across the trains' },
       ask: 'Bring together the PI plans of our trains for PI 12.',
       drafted: 'drafted the Solution Train PI Objectives, the planning board and the risks',
+      findings: [
+        { by: 'business-owner', text: 'The objectives have no business value assigned.', answer: 'assigned each a value, with the Business Owners' },
+        { by: 'systems-engineer', text: 'Two trains plan a change to the archive.', answer: 'gave the change to one train; the other depends on it' },
+      ],
+      artifact: {
+        kind: 'Solution Train PI Objectives',
+        facts: ['4 objectives', '2 risks'],
+        fields: [
+          ['Objectives', ['Invoices online, for every customer', 'PDF export', 'Shared sign-in in every product', 'Paper invoices on request']],
+          ['Risks', ['The archive interface is late: owned by the Platform ART', 'The supplier’s cadence: synchronized at each PI']],
+          ['Planning board', 'The Features of two ARTs and the supplier, with their dependencies'],
+        ],
+      },
+      feedback: { text: 'Payment by card must be committed in PI 12.', revised: 'committed payment by card in PI 12, and moved invoice search to PI 13', adds: [['Objectives', 'Payment by card'], ['Moved to PI 13', 'Invoice search']], facts: ['5 objectives', '2 risks'] },
       gate: 'The PI Objectives are at your gate, with each expert’s verdict. Do you accept them?',
       then: [{ workflow: 'solution-gate-decision' }],
     },
@@ -220,6 +431,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'solution-train-launch', slug: 'billing-solution-train',
       ask: 'Define our Solution Train: its mission, its trains and suppliers, its roles and its cadence.',
       drafted: 'drafted the Solution Train canvas: mission, ARTs and suppliers, roles, cadence',
+      findings: [
+        { by: 'agile-coach', text: 'The supplier is at neither the Pre-Plan nor the Solution Demo.', answer: 'invited the supplier to both' },
+        { by: 'business-analyst', text: 'Nothing measures the flow across the trains.', answer: 'added flow metrics, reviewed each PI' },
+      ],
+      artifact: {
+        kind: 'Solution Train canvas',
+        facts: ['3 ARTs and a supplier', '10-week PIs'],
+        fields: [
+          ['Mission', 'Customers handle their invoices themselves, online or on paper'],
+          ['Trains and suppliers', ['Billing ART', 'Platform ART', 'Customer ART', 'The print-and-mail supplier, at Pre-Plan and Solution Demo']],
+          ['Roles', ['Solution Train Engineer', 'Solution Manager', 'Solution Architect']],
+          ['Cadence', 'PIs of 10 weeks, planned together; flow metrics reviewed each PI'],
+        ],
+      },
+      feedback: { text: 'Compliance must take part, every PI.', revised: 'added the compliance team as a stakeholder of every PI', adds: [['Stakeholders', 'The compliance team, at every PI']] },
       gate: 'The canvas is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'solution-gate-decision' }],
     },
@@ -229,6 +455,22 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'supplier-engagement', slug: 'print-and-mail-supplier',
       ask: 'Bring our print-and-mail supplier into the train’s cadence, for the customers who still want paper invoices.',
       drafted: 'drafted the supplier agreement: scope, cadence, quality expected and compliance obligations',
+      findings: [
+        { by: 'legal-counsel', text: 'Nothing says how the agreement ends.', answer: 'added an exit clause, with the return of the data' },
+        { by: 'security-expert', text: 'Invoices would travel to the supplier unencrypted.', answer: 'required encrypted transfer' },
+      ],
+      artifact: {
+        kind: 'supplier agreement',
+        facts: ['Scope and cadence', '3 obligations', 'Draft'],
+        fields: [
+          ['Scope', 'Print and mail the invoices of the customers who ask for paper'],
+          ['Cadence', 'Joins the train’s PI Planning and System Demo'],
+          ['Quality expected', 'Mailed within two working days'],
+          ['Obligations', ['Customer data protected, and transferred encrypted', 'Invoices kept as accounting law requires', 'Audit on request']],
+          ['Exit', 'On notice, with the return of the data'],
+        ],
+      },
+      feedback: { text: 'Ask for their carbon reporting, every year.', revised: 'added yearly carbon reporting to the obligations', adds: [['Obligations', 'Carbon reporting, every year']], facts: ['Scope and cadence', '4 obligations', 'Draft'] },
       gate: 'The agreement is at your gate, with each expert’s verdict. The organization signs nothing: the agreement goes to those who sign. Can it leave draft, for negotiation?',
       then: [{ workflow: 'supplier-agreement-transition', to: 'negotiating' }],
     },
@@ -240,7 +482,22 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       ask: 'Customers need to export their invoices as PDF.',
       intro: 'That is a Feature of invoice-self-service, for your release train.',
       drafted: 'drafted the Feature: benefit hypothesis, acceptance criteria, WSJF',
-      revised: 'answered every finding; one is deferred: how PDFs are rendered needs an architecture decision',
+      findings: [
+        { by: 'system-architect', text: 'How PDFs are rendered is not decided.', answer: 'how PDFs are rendered needs an architecture decision', deferred: true },
+        { by: 'quality-engineer', text: 'No case for an invoice with no lines.', answer: 'added the case of an invoice with no lines' },
+        { by: 'security-expert', text: 'Anyone with the link could download an invoice.', answer: 'let only the invoice’s own customer download it' },
+      ],
+      artifact: {
+        kind: 'Feature',
+        facts: ['4 acceptance criteria', 'WSJF 21', '1 finding deferred'],
+        fields: [
+          ['Benefit hypothesis', 'Customers who download their invoices themselves stop calling billing for copies.'],
+          ['Acceptance criteria', ['A customer downloads any of their invoices as PDF', 'The PDF shows what the invoice shows, nothing more', 'Only the invoice’s own customer can download it', 'An invoice with no lines still exports']],
+          ['WSJF', '21'],
+          ['Parent', 'The Epic “Invoice self service”'],
+        ],
+      },
+      feedback: { text: 'Accountants download a whole year at once: add a yearly export.', revised: 'added a yearly export: all the invoices of a year in one archive', adds: [['Acceptance criteria', 'A customer downloads all the invoices of a year in one archive']], facts: ['5 acceptance criteria', 'WSJF 21', '1 finding deferred'] },
       gate: 'The Feature is at your gate, with each expert’s verdict and the finding deferred. Is it ready for PI Planning?',
       then: [{ workflow: 'feature-transition', to: 'ready' }],
       to: { profile: 'system-architect', text: 'invoice-pdf-export is ready, and needs a decision on PDF rendering' },
@@ -249,6 +506,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'product-roadmap', slug: 'billing-roadmap',
       ask: 'Forecast what our train delivers over the next three PIs.',
       drafted: 'drafted the Product Roadmap: the committed PI, and the next two as a forecast',
+      findings: [
+        { by: 'release-manager', text: 'Two releases fall on the same weekend in PI 12.', answer: 'spread them a week apart' },
+        { by: 'business-owner', text: 'E-invoicing becomes mandatory before PI 14.', answer: 'moved e-invoicing up to PI 13' },
+      ],
+      artifact: {
+        kind: 'Product Roadmap',
+        facts: ['PI 12 committed', 'PI 13 and 14 forecast'],
+        fields: [
+          ['PI 12, committed', ['Invoice PDF export', 'Invoice list and search, a week later']],
+          ['PI 13, forecast', ['Payment by card', 'E-invoicing']],
+          ['PI 14, forecast', ['Payment by bank transfer', 'Paper invoices on request']],
+        ],
+      },
+      feedback: { text: 'Show the runway each PI needs, not only Features.', revised: 'added the runway each PI needs: the shared sign-in in PI 12', adds: [['PI 12, committed', 'Shared sign-in, the runway']] },
       gate: 'The roadmap is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'art-gate-decision' }],
     },
@@ -259,6 +530,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'product-manager', text: 'invoice-pdf-export is ready, and needs a decision on PDF rendering' },
       ask: 'Decide how invoices are rendered as PDF, for invoice-pdf-export.',
       drafted: 'drafted the decision: context, options kept open, the decision proposed, its consequences',
+      findings: [
+        { by: 'security-expert', text: 'Stored PDFs hold personal data.', answer: 'encrypted them at rest' },
+        { by: 'data-engineer', text: 'Old invoices would fill the archive’s fast storage.', answer: 'moved invoices older than a year to cheaper storage' },
+      ],
+      artifact: {
+        kind: 'architecture decision',
+        facts: ['3 options weighed', 'Decision proposed'],
+        fields: [
+          ['Context', 'Invoices are exported as PDF; the archive keeps data, not files.'],
+          ['Options', ['Render on each download', 'Render once, and keep the PDF', 'A rendering service from a vendor']],
+          ['Decision', 'Render once when the invoice is issued, and keep the PDF in the archive, encrypted'],
+          ['Consequences', ['Downloads are fast', 'A corrected invoice is a new PDF', 'PDFs older than a year move to cheaper storage']],
+        ],
+      },
+      feedback: { text: 'And the invoices issued before this decision?', revised: 'added a one-time job that renders the invoices issued before', adds: [['Consequences', 'A one-time job renders the invoices issued before']] },
       gate: 'The decision is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'adr-transition', to: 'accepted' }],
       to: { profile: 'release-train-engineer', text: 'invoice-pdf-export can be planned: its rendering is decided' },
@@ -267,6 +553,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'nfr-refinement', slug: 'billing-nfrs',
       ask: 'Bound how fast an invoice renders, and how often rendering may fail.',
       drafted: 'drafted the register of nonfunctional requirements, each one bounded, measurable and verifiable',
+      findings: [
+        { by: 'observability-engineer', text: 'Nothing would tell us when rendering slows down.', answer: 'added a metric and an alert on rendering time' },
+        { by: 'accessibility-specialist', text: 'Tagged PDFs are not checked.', answer: 'added an automated check of every template' },
+      ],
+      artifact: {
+        kind: 'register of NFRs',
+        facts: ['4 NFRs', 'Each measured'],
+        fields: [
+          ['Performance', 'An invoice renders in under 2 seconds, 95 times in 100; an alert past that'],
+          ['Reliability', 'Fewer than 1 rendering in 1,000 fails'],
+          ['Security', 'Every download authorized and logged'],
+          ['Accessibility', 'Every PDF tagged for screen readers, every template checked'],
+        ],
+      },
+      feedback: { text: 'Month end is our peak: bound it too.', revised: 'added a bound for the month-end peak', adds: [['Month-end peak', 'Under 4 seconds, 95 times in 100']], facts: ['5 NFRs', 'Each measured'] },
       gate: 'The NFRs are at your gate, with each expert’s verdict. Do you accept them?',
       then: [{ workflow: 'art-gate-decision' }],
     },
@@ -277,6 +578,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'system-architect', text: 'invoice-pdf-export can be planned: its rendering is decided' },
       ask: 'Plan PI 12 for our train.',
       drafted: 'drafted the team and ART PI Objectives, the planning board and the PI risks',
+      findings: [
+        { by: 'business-owner', text: 'The stretch objective has no business value.', answer: 'assigned it a value, with the Business Owners' },
+        { by: 'software-engineer', text: 'A team is loaded over 80% in the last iteration.', answer: 'moved one Story to PI 13' },
+      ],
+      artifact: {
+        kind: 'PI Objectives',
+        facts: ['3 committed', '1 stretch', '2 risks'],
+        fields: [
+          ['Committed', ['Invoice PDF export', 'Invoice list and search', 'Shared sign-in']],
+          ['Stretch', ['Payment by card']],
+          ['Risks', ['Archive storage late: owned', 'Rendering under load: mitigated']],
+        ],
+      },
+      feedback: { text: 'Keep the last iteration free of Features.', revised: 'kept the last iteration for innovation and planning, free of Features', adds: [['Last iteration', 'Innovation and planning, free of Features']] },
       gate: 'The PI Objectives are at your gate, with each expert’s verdict. Do you accept them?',
       then: [{ workflow: 'art-gate-decision' }],
       to: { profile: 'product-owner', text: 'invoice-pdf-export is planned in PI 12: split it into Stories' },
@@ -285,6 +600,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'inspect-and-adapt', slug: 'pi-12-inspect-and-adapt',
       ask: 'PI 12 is over. Run our Inspect and Adapt.',
       drafted: 'drafted the record of the PI: its result against the objectives, the problems found, the improvement items',
+      findings: [
+        { by: 'data-analyst', text: 'One PI says little: show the trend.', answer: 'added the trend of the last three PIs' },
+        { by: 'agile-coach', text: 'The improvement items have no owners.', answer: 'gave each item an owner' },
+      ],
+      artifact: {
+        kind: 'Inspect and Adapt record',
+        facts: ['4 of 5 objectives met', '3 improvement items'],
+        fields: [
+          ['Result', '4 of 5 PI Objectives met, up from 3 two PIs ago'],
+          ['Problems', ['The archive interface came late', 'Rendering slowed at month end']],
+          ['Improvement items', ['Plan interfaces one PI ahead', 'Load-test before month end', 'One owner for each dependency']],
+        ],
+      },
+      feedback: { text: 'Put the improvement items into PI 13.', revised: 'put the three improvement items into the backlog of PI 13', adds: [['Next', 'The three items, in the backlog of PI 13']] },
       gate: 'The record is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'art-gate-decision' }],
     },
@@ -295,6 +624,22 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'product-owner', text: 'the Stories of invoice-pdf-export are accepted: the Feature is built' },
       ask: 'Plan the release of invoice-pdf-export.',
       drafted: 'drafted the release: what goes to which customers, how, how its outcome is measured, with its readiness evidence',
+      findings: [
+        { by: 'site-reliability-engineer', text: 'There is no way back.', answer: 'made the toggle the rollback: off in one step' },
+        { by: 'technical-writer', text: 'Customers have no help page.', answer: 'added a help page to the release' },
+      ],
+      artifact: {
+        kind: 'release',
+        facts: ['10% first, then all', 'Behind a toggle'],
+        fields: [
+          ['What', 'Invoice PDF export, with its help page'],
+          ['To whom', ['10% of customers first', 'Then every customer']],
+          ['How', 'Behind a toggle, switched on in steps; off in one step to roll back'],
+          ['Outcome measured', 'Billing calls asking for copies'],
+          ['Readiness evidence', ['Tests passed', 'Load test at month-end volume', 'Security review']],
+        ],
+      },
+      feedback: { text: 'Brief the call centre a week before.', revised: 'added a briefing of the call centre a week before', adds: [['Before the release', 'The call centre briefed a week ahead']] },
       gate: 'The release is at your gate, with each expert’s verdict. Is it ready?',
       then: [{ workflow: 'release-transition', to: 'ready' }],
     },
@@ -304,9 +649,23 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'delivery-pipeline', slug: 'billing-delivery-pipeline',
       ask: 'Map our delivery pipeline from idea to release, and find where work waits.',
       drafted: 'drafted the map of the Continuous Delivery Pipeline, its bottlenecks, and the enablers that remove them',
+      findings: [
+        { by: 'security-expert', text: 'No stage scans the dependencies.', answer: 'added a dependency scan' },
+        { by: 'compliance-officer', text: 'Approvals must stay on record.', answer: 'recorded every approval in the pipeline' },
+      ],
+      artifact: {
+        kind: 'map of the delivery pipeline',
+        facts: ['8 stages', '2 bottlenecks', '2 enablers'],
+        fields: [
+          ['Stages', 'From idea to release, in 8 stages, a dependency scan among them'],
+          ['Where work waits', ['Manual testing: 5 days', 'Approval by email: 3 days']],
+          ['Enablers', ['Automate the regression tests', 'Approvals in the pipeline, on record']],
+        ],
+      },
+      feedback: { text: 'Show how long work waits at every stage.', revised: 'added the waiting time of every stage', adds: [['Waiting time', 'Measured at each of the 8 stages']] },
       gate: 'The map is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'art-gate-decision' }],
-      to: { profile: 'system-architect', text: 'feature-enabler-refinement: remove the slowest bottleneck' },
+      to: { profile: 'system-architect', text: 'an enabler Feature, to remove the slowest bottleneck' },
     },
   ],
   'product-owner': [
@@ -315,6 +674,20 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'release-train-engineer', text: 'invoice-pdf-export is planned in PI 12: split it into Stories' },
       ask: 'Write the first story of invoice-pdf-export: export one invoice.',
       drafted: 'drafted the Story: user voice, acceptance criteria, an estimate',
+      findings: [
+        { by: 'ux-designer', text: 'On a phone, the PDF should open in the browser.', answer: 'opened it in the browser on phones' },
+        { by: 'security-expert', text: 'The log must not hold the invoice itself.', answer: 'logged who, which invoice and when, nothing more' },
+      ],
+      artifact: {
+        kind: 'Story',
+        facts: ['4 acceptance criteria', '3 points'],
+        fields: [
+          ['User voice', 'As a customer, I want to download an invoice as PDF, so that I keep it without calling billing.'],
+          ['Acceptance criteria', ['A download button on each invoice', 'The PDF opens in any reader, in the browser on phones', 'Never another customer’s invoice', 'Each download logged: who, which invoice, when']],
+          ['Estimate', '3 points'],
+        ],
+      },
+      feedback: { text: 'Name the file after the invoice number and date.', revised: 'named the file after the invoice number and date', adds: [['Acceptance criteria', 'The file is named after the invoice number and date']], facts: ['5 acceptance criteria', '3 points'] },
       gate: 'The Story is at your gate, with each expert’s verdict. Is it ready for Iteration Planning?',
       then: [{ workflow: 'story-transition', to: 'ready' }],
       to: { profile: 'developer', text: 'export-one-invoice is ready: implement it' },
@@ -332,6 +705,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'iteration-planning', slug: 'iteration-12-1',
       ask: 'Plan our first iteration of PI 12.',
       drafted: 'drafted the iteration plan: the goals, the Stories selected, the capacity behind them',
+      findings: [
+        { by: 'software-engineer', text: 'Search needs the archive interface, not ready yet.', answer: 'moved search to the next iteration' },
+        { by: 'quality-engineer', text: 'No time is planned to test on phones.', answer: 'planned it in the Stories’ estimates' },
+      ],
+      artifact: {
+        kind: 'iteration plan',
+        facts: ['2 goals', '3 Stories', '34 points'],
+        fields: [
+          ['Goals', ['A customer downloads an invoice as PDF', 'The invoice list loads in under a second']],
+          ['Stories', ['Export one invoice', 'List invoices', 'Log every download']],
+          ['Capacity', '34 points, one person away'],
+          ['Next iteration', 'Search invoices by number, once the archive interface is ready'],
+        ],
+      },
+      feedback: { text: 'Keep time for the bugs found last iteration.', revised: 'kept 4 points for the bugs of the last iteration', adds: [['Kept aside', '4 points for the bugs of the last iteration']] },
       gate: 'The iteration plan is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'team-gate-decision' }],
     },
@@ -339,6 +727,21 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       workflow: 'team-formation', slug: 'billing-team',
       ask: 'Write our team charter: mission, members, working agreements and Definition of Done.',
       drafted: 'drafted the team charter: mission, members, working agreements, Definition of Done and Kanban',
+      findings: [
+        { by: 'quality-engineer', text: 'The Definition of Done says nothing of accessibility.', answer: 'added an accessibility check' },
+        { by: 'agile-coach', text: 'Nothing says how the team decides.', answer: 'added how the team decides: by consent' },
+      ],
+      artifact: {
+        kind: 'team charter',
+        facts: ['6 members', 'Definition of Done'],
+        fields: [
+          ['Mission', 'Customers handle their invoices online, without calling us'],
+          ['Members', ['A Product Owner', 'A Scrum Master', 'Four developers']],
+          ['Working agreements', ['Core hours from 10 to 4', 'Every change reviewed by a teammate', 'Decisions by consent']],
+          ['Definition of Done', ['Tested, automatically', 'Reviewed', 'Accessible', 'Documented for support']],
+        ],
+      },
+      feedback: { text: 'Add our Kanban policies.', revised: 'added the policies of the team’s Kanban', adds: [['Kanban', 'At most two Stories in progress for each developer']] },
       gate: 'The charter is at your gate, with each expert’s verdict. Do you accept it?',
       then: [{ workflow: 'team-gate-decision' }],
     },
@@ -349,8 +752,23 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
       from: { profile: 'product-owner', text: 'export-one-invoice is ready: implement it' },
       ask: 'Implement export-one-invoice.',
       drafted: 'implemented the Story test-first on a branch, and recorded the change with its evidence',
+      findings: [
+        { by: 'database-administrator', text: 'The invoice query reads the whole table.', answer: 'added an index on the customer' },
+        { by: 'accessibility-specialist', text: 'The download button has no accessible name.', answer: 'named it after its invoice' },
+      ],
+      artifact: {
+        kind: 'code change',
+        facts: ['Tests pass', 'Pull request open'],
+        fields: [
+          ['Change', 'A download endpoint, and its button on each invoice, named after it'],
+          ['Written', 'Test-first, on a branch'],
+          ['Evidence', ['Unit and integration tests pass', 'The security scan is clean', 'The invoice query uses an index']],
+          ['Pull request', 'Open, waiting for your review and merge'],
+        ],
+      },
+      feedback: { text: 'Stream the PDF instead of loading it whole: invoices can be long.', revised: 'streamed the PDF, and added a test on a long invoice', adds: [['Evidence', 'A test on an invoice of 2,000 lines']] },
       gate: 'The code change is at your gate, with each expert’s review. The organization never merges code: you review and merge the pull request.',
-      choices: ['Approve', 'Request changes'],
+      choices: ['Approve and merge', 'Request changes'],
       decision: 'Approved, and merged.',
       then: [{ workflow: 'code-change-transition', to: 'merged' }],
       to: { profile: 'product-owner', text: 'the change of export-one-invoice is merged: accept the Story' },
@@ -358,26 +776,57 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
   ],
 };
 
-export type SessionLine =
+/**
+ * The steps of a workflow, as the window tracks them (Clément Cazaud, 4 December 2026: "show how the workflows are
+ * articulated, with the agents' reviews"): who acts at each, a person or agents. The harness is no step: it checks every
+ * write of every step, and the chat shows it when it denies one (a step "Check" until the evening of 4 December 2026).
+ */
+export type Actor = 'person' | 'agent';
+export const loopSteps: { name: string; actor: Actor }[] = [
+  { name: 'Ask', actor: 'person' },
+  { name: 'Draft', actor: 'agent' },
+  { name: 'Challenge', actor: 'agent' },
+  { name: 'Revise', actor: 'agent' },
+  { name: 'Decide', actor: 'person' },
+  { name: 'Record', actor: 'agent' },
+];
+export const transitionSteps: { name: string; actor: Actor }[] = [
+  { name: 'Ask', actor: 'person' },
+  { name: 'Record', actor: 'agent' },
+];
+/** A step of a loop, by its name, from 1. */
+const step = (name: string) => loopSteps.findIndex((entry) => entry.name === name) + 1;
+
+/** A line of the session, at its step; `part` sets apart what follows the gate: feedback, or the decision. */
+interface Placed { step: number; part?: 'feedback' | 'decision' }
+/** One expert of the workflow at the review: its finding, if any. */
+export interface ReviewRow { expert: string; finding?: string; deferred?: boolean }
+
+export type SessionLine = Placed & (
   | { kind: 'you'; text: string }
-  | { kind: 'agent'; name: string; text: string }
+  /** An agent speaks: the orchestrator the person talks to, or the owner's agent, "your agent". */
+  | { kind: 'agent'; name: string; role: 'orchestrator' | 'owner'; text: string }
+  /** The orchestrator reports the experts of the workflow challenging the draft, each with its verdict. */
+  | { kind: 'review'; name: string; text: string; rows: ReviewRow[] }
+  /** The harness denies a write, and says why: what it does, shown as it does it, never a note that it checked. */
   | { kind: 'harness'; text: string }
-  | { kind: 'ok'; text: string }
-  | { kind: 'no'; text: string }
-  | { kind: 'gate'; name: string; text: string; choices: string[] }
+  /** The person's gate: the main artifact, and their choices, accepting first; a second run offers no feedback again. */
+  | { kind: 'gate'; name: string; text: string; round: 1 | 2; artifact: { kind: string; name: string; facts: string[] }; choices: string[] }
   /** The work comes from, or goes to, another person of the organization. */
   | { kind: 'from'; profile: ProfileKey; text: string }
-  | { kind: 'to'; profile: ProfileKey; text: string };
+  | { kind: 'to'; profile: ProfileKey; text: string }
+);
 
-const counts = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const counts = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /**
  * The words a prospect reads (Clément Cazaud, 26 November 2026: the chat was far too complex for
  * a prospect). An agent is named by its role, "Release Train Engineer agent", never by its slug;
  * a workflow by a phrase, "Feature refinement"; an item by its name, “Invoice pdf export”. The
- * harness says what it checked in one plain line, without its calls.
+ * harness says what it denies in one plain line, without its calls.
  */
-const acronyms: { [word: string]: string } = { pdf: 'PDF', api: 'API', ui: 'UI', sso: 'SSO', art: 'ART', pi: 'PI', mvp: 'MVP', nfr: 'NFR', adr: 'ADR', okr: 'OKR', wsjf: 'WSJF', ux: 'UX' };
+const acronyms: { [word: string]: string } = { pdf: 'PDF', api: 'API', ui: 'UI', sso: 'SSO', art: 'ART', pi: 'PI', mvp: 'MVP', nfr: 'NFR', adr: 'ADR', okr: 'OKR', wsjf: 'WSJF', ux: 'UX', ai: 'AI', devops: 'DevOps', finops: 'FinOps' };
 const word = (part: string) => acronyms[part] ?? part;
 /** "release-train-engineer" → "Release Train Engineer". */
 export const roleName = (slug: string) => slug.split('-').map((part) => acronyms[part] ?? part[0].toUpperCase() + part.slice(1)).join(' ');
@@ -397,32 +846,73 @@ export const profileOf = (key: ProfileKey) => profiles.find((profile) => profile
 /** The orchestrator a profile talks to: the one of its workflows. */
 export const orchestratorOf = (key: ProfileKey) => safWorkflows[scenes[key][0].workflow].orchestrator;
 
-/** The lines of a scene: what the person says, and the workflow, in plain words. */
+/** The answers of the owner's agent to the findings, once the experts have challenged. */
+function answers(findings: Finding[]) {
+  const answered = findings.filter((finding) => !finding.deferred).map((finding) => finding.answer);
+  const deferred = findings.filter((finding) => finding.deferred).map((finding) => finding.answer);
+  const out = answered.length ? [`${capital(answered.join('; '))}.`] : [];
+  if (deferred.length) out.push(`${deferred.length === 1 ? 'One finding is' : `${capital(counts[deferred.length])} findings are`} deferred: ${deferred.join('; ')}.`);
+  return out.join(' ') || 'No finding to answer.';
+}
+
+/**
+ * The lines of a scene, in the order of the page: what the person says, and the workflow, in plain words. A loop
+ * stops at the gate. The person's feedback comes next, as the part "feedback": the workflow runs again, with it as its
+ * subject, up to a second gate; then their decision, as the part "decision". Without the script, the page reads them
+ * all, one after the other: feedback at the first gate, acceptance at the second.
+ *
+ * No note says what the harness checked (Clément Cazaud, 4 December 2026: "drop this kind of info bubble: the scenario
+ * must demonstrate these features concretely"): in every loop, an expert agent tries to edit the artifact itself, and
+ * the harness denies the write, since no role of an expert grants it (docs/saf/agentic-harness/write-governance.md); the
+ * expert's finding goes to the owner's agent, which answers it. What is recorded, the orchestrator says.
+ */
 export function linesOf(scene: Scene): SessionLine[] {
   const workflow = safWorkflows[scene.workflow];
-  const agent = agentName(workflow.orchestrator);
+  const orchestrator = agentName(workflow.orchestrator);
+  const owner = agentName(workflow.owner);
   const item = itemName(scene.slug);
   const lines: SessionLine[] = [];
-  if (scene.from) lines.push({ kind: 'from', profile: scene.from.profile, text: plain(scene.from.text) });
-  lines.push({ kind: 'you', text: plain(scene.ask) });
+  if (scene.from) lines.push({ kind: 'from', profile: scene.from.profile, text: plain(scene.from.text), step: 1 });
+  lines.push({ kind: 'you', text: plain(scene.ask), step: 1 });
   if (workflow.kind === 'loop') {
-    const proposal = `Shall I start on ${item}?`;
-    lines.push({ kind: 'agent', name: agent, text: scene.intro ? `${plain(scene.intro)} ${proposal}` : proposal });
-    lines.push({ kind: 'you', text: 'Yes.' });
-    const experts = `${counts[workflow.experts.length]} expert agent${workflow.experts.length === 1 ? '' : 's'} challenged it`;
-    lines.push({ kind: 'agent', name: agent, text: `Your agent ${plain(scene.drafted ?? 'drafted it')}. ${experts}, and your agent ${plain(scene.revised ?? 'answered every finding')}.` });
-    lines.push({ kind: 'harness', text: 'Checked by the harness: the right agent, the right schema, every expert heard.' });
-    lines.push({ kind: 'gate', name: agent, text: plain(scene.gate ?? ''), choices: scene.choices ?? ['Accept', 'Concerns', 'Reject'] });
-    lines.push({ kind: 'you', text: plain(scene.decision ?? 'Accept.') });
-    const recorded = (scene.then ?? []).map((record) => (safWorkflows[record.workflow].kind === 'transition' ? `${itemName(record.slug ?? scene.slug)} is now ${record.to}.` : 'your decision is recorded.'));
-    if (recorded.length) lines.push({ kind: 'ok', text: `Recorded: ${recorded.join(' ')}` });
+    const experts = workflow.experts;
+    const many = `${counts[experts.length]} expert agent${experts.length === 1 ? '' : 's'}`;
+    const drafter = workflow.owner === workflow.orchestrator ? 'I draft it' : `your ${owner} drafts it`;
+    const proposal = `Shall I run ${workflowName(scene.workflow)} on ${item}? ${capital(drafter)}, ${many} challenge it, then it comes back to you.`;
+    lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: scene.intro ? `${plain(scene.intro)} ${proposal}` : proposal, step: 1 });
+    lines.push({ kind: 'you', text: 'Yes.', step: 1 });
+    lines.push({ kind: 'agent', name: owner, role: 'owner', text: `${capital(plain(scene.drafted ?? 'drafted it'))}.`, step: step('Draft') });
+    const findings = scene.findings ?? [];
+    const rows = experts.map((expert) => {
+      const finding = findings.find((entry) => entry.by === expert);
+      return finding ? { expert, finding: finding.text, deferred: finding.deferred } : { expert };
+    });
+    lines.push({ kind: 'review', name: orchestrator, text: `${capital(many)} challenge the draft.`, rows, step: step('Challenge') });
+    const artifact = scene.artifact!;
+    const overstep = findings.find((entry) => !entry.deferred) ?? findings[0];
+    if (overstep) lines.push({ kind: 'harness', text: `The ${agentName(overstep.by)} tried to edit the ${artifact.kind} directly: only your ${owner} may. Its finding goes to your agent instead.`, step: step('Challenge') });
+    lines.push({ kind: 'agent', name: owner, role: 'owner', text: answers(findings), step: step('Revise') });
+    const [accept, feedback] = scene.choices ?? ['Accept', 'Feedback'];
+    const card = (facts: string[]) => ({ kind: artifact.kind, name: workflowName(scene.slug), facts });
+    lines.push({ kind: 'gate', name: orchestrator, text: plain(scene.gate ?? ''), round: 1, artifact: card(artifact.facts), choices: [accept, feedback], step: step('Decide') });
+    // The visitor's feedback: the same workflow runs again, with it as its subject (docs/saf/usage.md, "The user gate").
+    const given = scene.feedback!;
+    lines.push({ kind: 'you', text: given.text, step: 1, part: 'feedback' });
+    lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `${workflowName(scene.workflow)} runs again, with your feedback as its subject.`, step: 1, part: 'feedback' });
+    lines.push({ kind: 'agent', name: owner, role: 'owner', text: `${capital(given.revised)}.`, step: step('Draft'), part: 'feedback' });
+    lines.push({ kind: 'review', name: orchestrator, text: `${capital(many)} challenge the revision.`, rows: experts.map((expert) => ({ expert })), step: step('Challenge'), part: 'feedback' });
+    lines.push({ kind: 'gate', name: orchestrator, text: `Revised with your feedback, and challenged again. ${plain(scene.gate ?? '')}`, round: 2, artifact: card(given.facts ?? artifact.facts), choices: [accept], step: step('Decide'), part: 'feedback' });
+    // The decision, and what records it.
+    lines.push({ kind: 'you', text: plain(scene.decision ?? `${accept}.`), step: step('Decide'), part: 'decision' });
+    const recorded = (scene.then ?? []).map((record) => (safWorkflows[record.workflow].kind === 'transition' ? `${itemName(record.slug ?? scene.slug)} is now ${record.to}.` : `your decision on ${itemName(record.slug ?? scene.slug)}.`));
+    if (recorded.length) lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Recorded: ${recorded.join(' ')}`, step: step('Record'), part: 'decision' });
+    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), step: step('Record'), part: 'decision' });
   } else if (workflow.kind === 'transition') {
-    lines.push({ kind: 'agent', name: agent, text: `Shall I record that ${item} is ${scene.state}?` });
-    lines.push({ kind: 'you', text: 'Yes.' });
-    lines.push({ kind: 'harness', text: 'Checked by the harness: a legal move, by the right agent.' });
-    lines.push({ kind: 'ok', text: `Recorded: ${item} is now ${scene.state}.` });
+    lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Shall I record that ${item} is ${scene.state}?`, step: 1 });
+    lines.push({ kind: 'you', text: 'Yes.', step: 1 });
+    lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Recorded: ${item} is now ${scene.state}.`, step: 2 });
+    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), step: 2 });
   }
-  if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text) });
   return lines;
 }
 
@@ -432,4 +922,37 @@ export function followOf(profile: ProfileKey, scene: Scene): { profile: ProfileK
   if (!to) return null;
   const index = scenes[to.profile].findIndex((entry) => entry.from?.profile === profile && entry.from.text === to.text);
   return index < 0 ? null : { profile: to.profile, scene: index };
+}
+
+/** The profiles in the order of the sidebar: by layer, in the order of the flow. */
+export const profileOrder = layers.flatMap((layer) => profiles.filter((profile) => profile.layer === layer.key)).map((profile) => profile.key);
+
+/**
+ * Where the visitor goes on from a session, when they choose to (Clément Cazaud, 4 December 2026: "going from one
+ * workflow to the next must be the user's command"): the session a hand-off leads to, or the first one of the person
+ * handed to; else the profile's next workflow; else the next profile in the sidebar.
+ */
+export function nextOf(profile: ProfileKey, index: number): { profile: ProfileKey; scene: number; why: 'hand-off' | 'next-workflow' | 'next-profile' } {
+  const scene = scenes[profile][index];
+  const follow = followOf(profile, scene);
+  if (follow) return { ...follow, why: 'hand-off' };
+  if (scene.to) return { profile: scene.to.profile, scene: 0, why: 'hand-off' };
+  if (index + 1 < scenes[profile].length) return { profile, scene: index + 1, why: 'next-workflow' };
+  return { profile: profileOrder[(profileOrder.indexOf(profile) + 1) % profileOrder.length], scene: 0, why: 'next-profile' };
+}
+
+/** An entry of a field of the artifact; `added`, what the visitor's feedback added. */
+export interface Entry { text: string; added: boolean }
+
+/** The main artifact of a loop as the visitor reviews it: after a second run, with what their feedback added, marked. */
+export function artifactOf(scene: Scene, round: 1 | 2) {
+  const artifact = scene.artifact!;
+  const fields = artifact.fields.map(([label, value]) => ({ label, list: Array.isArray(value), entries: (Array.isArray(value) ? value : [value]).map((text): Entry => ({ text, added: false })) }));
+  if (round === 2) {
+    for (const [label, text] of scene.feedback!.adds) {
+      const field = fields.find((entry) => entry.label === label);
+      if (field) { field.entries.push({ text, added: true }); field.list = true; } else fields.push({ label, list: false, entries: [{ text, added: true }] });
+    }
+  }
+  return { kind: artifact.kind, name: workflowName(scene.slug), facts: round === 2 ? scene.feedback!.facts ?? artifact.facts : artifact.facts, fields };
 }

@@ -7,8 +7,6 @@ nav_order: 2
 
 `saf integrate cognify` integrates the intelligence models your environment allows, each rated by you on the capabilities the harness exposes: the harness picks the model of each step from your ratings.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf integrate cognify <command> [options]
 ```

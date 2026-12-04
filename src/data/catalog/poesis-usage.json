@@ -6,9 +6,9 @@
       "name": "IT",
       "label": "Poesis for IT",
       "tags": [
-        "First domain — foundations and planned workflows"
+        "First domain — governed IT workflows"
       ],
-      "blurb": "Planned IT definition, evidence review, appraisal and analysis workflows, over existing authentication, specification and engine foundations."
+      "blurb": "IT definition, evidence review, appraisal and analysis workflows, over authentication, specification and engine foundations."
     }
   ],
   "actorTypes": [
@@ -230,7 +230,7 @@
       ],
       "icon": "briefcase",
       "hook": "Evaluate a shared definition model for a bounded IT decision.",
-      "body": "A pilot can compare reconciliation work, decision quality and governance costs. Integrated inventory, appraisal and generation remain planned; whole-estate savings are not assumed."
+      "body": "A pilot can compare reconciliation work, decision quality and governance costs across integrated inventory, appraisal and generation; whole-estate savings are not assumed."
     },
     {
       "slug": "it-architect",
@@ -242,7 +242,7 @@
       ],
       "icon": "compass",
       "hook": "Trace definitions to accepted intent and inspected evidence.",
-      "body": "Explore planned authoring, dependency analysis and artifact generation. Source revisions, deployed observations and simulation assumptions remain distinct evidence boundaries."
+      "body": "Explore authoring, dependency analysis and artifact generation. Source revisions, deployed observations and simulation assumptions remain distinct evidence boundaries."
     },
     {
       "slug": "it-ciso",
@@ -254,7 +254,7 @@
       ],
       "icon": "shield",
       "hook": "Make a stated appraisal scope and its missing evidence visible.",
-      "body": "Selected GDPR/NIS2 templates and quality vocabularies exist; binding, observations and appraisal are planned integrations. Measure coverage and reconstruction effort, not automatic legal compliance."
+      "body": "Selected GDPR/NIS2 templates and quality vocabularies integrate with binding, observations and appraisal. Measure coverage and reconstruction effort, not automatic legal compliance."
     },
     {
       "slug": "it-platform",
@@ -266,7 +266,7 @@
       ],
       "icon": "layers",
       "hook": "Inspect the boundary between definitions and operations.",
-      "body": "API and execution source can support a bounded integration experiment. Observation identity, effect authority, failure receipts and recovery must be accepted for the selected environment."
+      "body": "The API and execution implementation support a bounded integration. Observation identity, effect authority, failure receipts and recovery must be accepted for the selected environment."
     },
     {
       "slug": "it-head-of-ai",
@@ -278,7 +278,7 @@
       ],
       "icon": "spark",
       "hook": "Evaluate AI answers against authorized, attributable context.",
-      "body": "Planned read-only context and copilot routes need citation, abstention and injection tests. Direct authoring is valid without sourcing; typed context alone does not make action safe."
+      "body": "Read-only context and copilot routes need citation, abstention and injection tests. Direct authoring is valid without sourcing; typed context alone does not make action safe."
     },
     {
       "slug": "specification-reader",
@@ -1177,7 +1177,7 @@
     {
       "slug": "approve-agent-mandate",
       "name": "Approve an agent resource and action mandate",
-      "goal": "Review resource/action grants against a bounded assignment and its expiry, then check those grants and the target baseline before mediated work. Mandate review is planned; grant checking alone is not authenticated human approval.",
+      "goal": "Review resource/action grants against a bounded assignment and its expiry, then check those grants and the target baseline before mediated work. Grant checking alone is not authenticated human approval.",
       "actorTypes": [
         "it-head-of-ai",
         "it-exception-approver",
@@ -2046,7 +2046,7 @@
     {
       "slug": "qualify-execution-adapter",
       "name": "Qualify an execution adapter for an integration",
-      "goal": "Check a selected adapter's transport, authority and failure contract against a named integration, distinguishing supported operations from planned adapter coverage.",
+      "goal": "Check a selected adapter's transport, authority and failure contract against a named integration, distinguishing supported operations from those outside the adapter's coverage.",
       "actorTypes": [
         "integration-client",
         "it-platform"
@@ -2208,7 +2208,7 @@
     {
       "slug": "define-delivery-ceremony",
       "name": "Define a delivery ceremony and its handoffs",
-      "goal": "Specify the sequence of roles, context and artifacts for a ceremony, identifying human-decision checkpoints separately from the planned implementation that authenticates them.",
+      "goal": "Specify the sequence of roles, context and artifacts for a ceremony, identifying human-decision checkpoints separately from the implementation that authenticates them.",
       "actorTypes": [
         "it-head-of-ai",
         "delivery-agent"
@@ -2263,7 +2263,7 @@
     {
       "slug": "install-pinned-workspace",
       "name": "Install a pinned agentic workspace",
-      "goal": "Set up a selected harness, organization and host combination while preserving existing work, checking version compatibility separately from the manual setup route.",
+      "goal": "Set up a selected harness, organization and host combination while preserving existing work and checking version compatibility.",
       "actorTypes": [
         "it-platform"
       ],
@@ -2473,7 +2473,7 @@
     {
       "slug": "enforce-definition-lifecycle",
       "name": "Enforce definition lifecycle boundaries",
-      "goal": "Distinguish collection closure from definition approval, validate revision-bound lifecycle changes and inspect dependent eligibility after foundation invalidation. Where the notification route is available, inform authorized consumers without conflating event delivery with approval.",
+      "goal": "Distinguish collection closure from definition approval, validate revision-bound lifecycle changes and inspect dependent eligibility after foundation invalidation. Inform authorized consumers through the notification route without conflating event delivery with approval.",
       "actorTypes": [
         "it-architect",
         "it-ciso",
@@ -2539,7 +2539,7 @@
     {
       "slug": "run-mechanism-in-bounds",
       "name": "Run a Mechanism inside declared bounds",
-      "goal": "Resolve an eligible operation and its supported adapter, apply declared authority and execution limits, then interpret the receipt against that adapter's failure contract before deciding on recovery. Wider adapters and complete execution controls require their own acceptance.",
+      "goal": "Resolve an eligible operation and its supported adapter, apply declared authority and execution limits, then interpret the receipt against that adapter's failure contract before deciding on recovery. Wider adapters require their own acceptance.",
       "actorTypes": [
         "it-platform",
         "integration-client",
@@ -2766,7 +2766,7 @@
     {
       "slug": "gate-advancement-on-human-decision",
       "name": "Gate an advancement on an authenticated human decision",
-      "goal": "Bind an advancement decision to the exact artifact revision and human authority, constrain the resulting work through grants and sequencing, and retain the decision trail. This gate remains planned; existing grants and journals do not authenticate approvers.",
+      "goal": "Bind an advancement decision to the exact artifact revision and human authority, constrain the resulting work through grants and sequencing, and retain the decision trail. Grants and journals alone do not authenticate approvers.",
       "actorTypes": [
         "it-exception-approver",
         "it-head-of-ai",
@@ -3195,7 +3195,7 @@
       "slug": "value:platform/continuous-evaluation",
       "originalTitle": "Earlier nonconformance awareness",
       "title": "Reduce time that nonconformance remains unknown",
-      "body": "Use planned scoped evaluation to surface findings earlier, with observation coverage, freshness and unknown states visible to reviewers."
+      "body": "Use scoped evaluation to surface findings earlier, with observation coverage, freshness and unknown states visible to reviewers."
     },
     {
       "slug": "value:platform/governed-authority",
@@ -3207,7 +3207,7 @@
       "slug": "value:platform/accountable-autonomy",
       "originalTitle": "Accountable delegation",
       "title": "Delegate bounded work with evidence and recourse",
-      "body": "Build toward delegated workflows with explicit obligations, decision boundaries and controlled effects, retaining evidence for intervention and recovery."
+      "body": "Delegate workflows with explicit obligations, decision boundaries and controlled effects, retaining evidence for intervention and recovery."
     },
     {
       "slug": "value:platform/resource-economy",
@@ -3231,7 +3231,7 @@
       "slug": "value:oip/02",
       "originalTitle": "A source of truth AI can act on.",
       "title": "Give AI attributable context.",
-      "body": "Ground planned read-only answers in authorized, versioned definitions, with citations and abstention for review. Build that context through direct authoring or reviewed sourcing."
+      "body": "Ground read-only answers in authorized, versioned definitions, with citations and abstention for review. Build that context through direct authoring or reviewed sourcing."
     },
     {
       "slug": "value:oip/03",
@@ -3249,7 +3249,7 @@
       "slug": "value:oip/web-application/01",
       "originalTitle": "One place every IT profile works.",
       "title": "A shared workspace for IT decisions.",
-      "body": "Author and review a common inventory through planned integrated workflows and scoped permissions, reducing handoffs between separate representations."
+      "body": "Author and review a common inventory through integrated workflows and scoped permissions, reducing handoffs between separate representations."
     },
     {
       "slug": "value:oip/web-application/02",
@@ -3267,13 +3267,13 @@
       "slug": "value:oip/web-application/04",
       "originalTitle": "See the impact before you commit.",
       "title": "Inspect possible effects before deciding.",
-      "body": "Follow dependency and obligation paths to affected definitions. Timing, probability and causal predictions belong to the further simulation scope."
+      "body": "Follow dependency and obligation paths to affected definitions. Timing, probability and causal predictions belong to the simulation scope."
     },
     {
       "slug": "value:oip/web-application/05",
       "originalTitle": "Ask the model, not the wiki.",
       "title": "Check answers against sources.",
-      "body": "Use the planned copilot to find relevant definitions and inspect cited evidence, snapshot age and uncertainty alongside each answer."
+      "body": "Use the copilot to find relevant definitions and inspect cited evidence, snapshot age and uncertainty alongside each answer."
     },
     {
       "slug": "value:sis/code-sourcer/01",
@@ -3297,13 +3297,13 @@
       "slug": "value:sis/code-sourcer/04",
       "originalTitle": "Private by design.",
       "title": "Control sourcing data exposure.",
-      "body": "Bound the planned sourcing workflow with explicit policies for tool/model egress, credentials, telemetry and retention, including any data leaving the local process."
+      "body": "Bound the sourcing workflow with explicit policies for tool/model egress, credentials, telemetry and retention, including any data leaving the local process."
     },
     {
       "slug": "value:sie/01",
       "originalTitle": "A governed AI context.",
       "title": "Make shared context attributable.",
-      "body": "Build toward policy-filtered snapshots that people and AI can inspect. Direct API authoring is independent of sourcing, with MCP planned as an additional interface."
+      "body": "Provide policy-filtered snapshots that people and AI can inspect. Direct API authoring is independent of sourcing, with MCP as an additional interface."
     },
     {
       "slug": "value:sie/02",
@@ -3314,8 +3314,8 @@
     {
       "slug": "value:sie/03",
       "originalTitle": "One closed self-sustaining loop.",
-      "title": "Build toward bounded feedback loops.",
-      "body": "Connect definitions, observations, evaluation, authorized response and re-observation in future domain-specific loops, with explicit boundaries for each integration."
+      "title": "Run bounded feedback loops.",
+      "body": "Connect definitions, observations, evaluation, authorized response and re-observation in domain-specific loops, with explicit boundaries for each integration."
     },
     {
       "slug": "value:sie/04",
@@ -3345,7 +3345,7 @@
       "slug": "value:sie/definition-manager/04",
       "originalTitle": "The model announces its own changes.",
       "title": "React to committed changes.",
-      "body": "Use planned change notifications to replace repeated polling, with replay and recovery for missed events."
+      "body": "Use change notifications to replace repeated polling, with replay and recovery for missed events."
     },
     {
       "slug": "value:sie/operator/01",
@@ -3357,7 +3357,7 @@
       "slug": "value:sie/operator/02",
       "originalTitle": "Sandboxed, reproducible verdicts.",
       "title": "Make pure verdicts reproducible.",
-      "body": "Replay planned pure evaluations against pinned rules, inputs and time, independently of effectful execution."
+      "body": "Replay pure evaluations against pinned rules, inputs and time, independently of effectful execution."
     },
     {
       "slug": "value:sie/operator/03",
@@ -3369,7 +3369,7 @@
       "slug": "value:sie/operator/04",
       "originalTitle": "Always the current governed version.",
       "title": "Identify the snapshot used.",
-      "body": "Trace execution to requested definition IDs. Coherent pinning will distinguish latest, historical and eligible snapshot policies explicitly."
+      "body": "Trace execution to requested definition IDs. Coherent pinning distinguishes latest, historical and eligible snapshot policies explicitly."
     },
     {
       "slug": "value:sis/blackboard-manager/01",
@@ -3392,7 +3392,7 @@
     {
       "slug": "value:gsm/01",
       "originalTitle": "What OpenTelemetry is to RUN, GSM is to THINK.",
-      "title": "Build toward shared definition semantics.",
+      "title": "Share definition semantics.",
       "body": "Give compatible tools a common vocabulary for definitions, analogous to shared observability conventions. Interchange depends on implemented profiles and independent consumer compatibility."
     },
     {
@@ -3405,13 +3405,13 @@
       "slug": "value:gsm/03",
       "originalTitle": "Governance as code, composed with policy as code.",
       "title": "Connect governance and policy tools.",
-      "body": "Use shared definitions and obligations as inputs to planned policy, attestation, observation and delivery integrations, with dedicated adapters for each tool."
+      "body": "Use shared definitions and obligations as inputs to policy, attestation, observation and delivery integrations, with dedicated adapters for each tool."
     },
     {
       "slug": "value:gsm/04",
       "originalTitle": "Trust the standard, not the vendor.",
       "title": "Inspect the model and its sources.",
-      "body": "Evaluate adoption against versioned content, source mappings and visible research questions. Neutral stewardship remains a stated direction, distinct from consortium endorsement."
+      "body": "Evaluate adoption against versioned content, source mappings and visible research questions. Neutral stewardship is a stated direction, distinct from consortium endorsement."
     },
     {
       "slug": "value:gsm/specifications/01",
@@ -3423,18 +3423,18 @@
       "slug": "value:gsm/specifications/02",
       "originalTitle": "Lock-in ends where the standard begins.",
       "title": "Make portability requirements explicit.",
-      "body": "Compare migration routes against declared conformance requirements. Complete transfer still depends on nonconformant DRAFT preservation and independent endpoint compatibility."
+      "body": "Compare migration routes against declared conformance requirements. Complete transfer depends on nonconformant DRAFT preservation and independent endpoint compatibility."
     },
     {
       "slug": "value:gsm/specifications/03",
       "originalTitle": "The governance grammar keeps deepening.",
       "title": "Adapt grammar through evidence.",
-      "body": "Address demonstrated modeling limits through planned, reviewed extensions with explicit compatibility decisions."
+      "body": "Address demonstrated modeling limits through reviewed extensions with explicit compatibility decisions."
     },
     {
       "slug": "value:gsm/specifications/04",
       "originalTitle": "Built for neutral stewardship.",
-      "title": "Build toward neutral stewardship.",
+      "title": "Built for neutral stewardship.",
       "body": "Pursue consortium stewardship through a visible model and reviewed evolution, with ownership, licensing and publication stated separately."
     },
     {
@@ -3465,7 +3465,7 @@
       "slug": "value:gsm/ontology/05",
       "originalTitle": "Maintained as the real world changes.",
       "title": "Review evolving requirements.",
-      "body": "Use planned source monitoring and versioned updates to review changing requirements before choosing governed upgrades."
+      "body": "Use source monitoring and versioned updates to review changing requirements before choosing governed upgrades."
     },
     {
       "slug": "value:gsm/research-lab/01",
@@ -3488,14 +3488,14 @@
     {
       "slug": "value:saf/01",
       "originalTitle": "Definitions that generate systems.",
-      "title": "Build toward traceable delivery.",
+      "title": "Make delivery traceable.",
       "body": "Generate reviewable artifacts through bounded workflows, then carry evidence forward through separate build, deployment and re-observation stages."
     },
     {
       "slug": "value:saf/02",
       "originalTitle": "A method, run by agents, as a harness.",
       "title": "Make agentic work reviewable.",
-      "body": "Combine role contracts, workflow decisions and artifact evidence, with planned authenticated human gates bound to exact revisions."
+      "body": "Combine role contracts, workflow decisions and artifact evidence, with authenticated human gates bound to exact revisions."
     },
     {
       "slug": "value:saf/03",
@@ -3543,7 +3543,7 @@
       "slug": "value:saf/safe-agentic-organization/03",
       "originalTitle": "Agents propose, humans dispose.",
       "title": "Keep decisions attributable.",
-      "body": "Bind advancement to authenticated human decisions on exact revisions and scope through the planned approval workflow."
+      "body": "Bind advancement to authenticated human decisions on exact revisions and scope through the approval workflow."
     },
     {
       "slug": "value:saf/agentic-organization-manager/01",

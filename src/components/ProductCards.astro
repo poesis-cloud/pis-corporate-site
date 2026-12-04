@@ -8,7 +8,7 @@
 import Icon from './Icon.astro';
 import DeliveryStatus from './DeliveryStatus.astro';
 import type { Solution } from '../data/poesis-platform.ts';
-import { featureStatus, plannedClass, productHref, productStatus, relationQualifiers, typeIcons } from '../data/poesis-platform.ts';
+import { featureStatus, plannedClass, productHref, productStatus, relationQualifiers, showsTargetAsDone, typeIcons } from '../data/poesis-platform.ts';
 
 interface Props {
   solution: Solution;
@@ -24,7 +24,8 @@ const { solution } = Astro.props;
       <li class={plannedClass(state)}>
         <span class="think-capability__head">
           <span class="think-capability__icon"><Icon name={typeIcons.product} size={16} /></span>
-          <span class="think-capability__step">Product · recorded v{p.currentVersion}</span>
+          {/* The recorded version dates the product (v0.0: nothing released): none while the target is said as done. */}
+          <span class="think-capability__step">{showsTargetAsDone ? 'Product' : `Product · recorded v${p.currentVersion}`}</span>
           <DeliveryStatus state={state} />
         </span>
         <strong><a class="card-cover" href={productHref(solution, p)}>{p.name}</a></strong>
@@ -36,7 +37,8 @@ const { solution } = Astro.props;
               {p.features.map((f, i) => (
                 <li class={plannedClass(statuses[i].state)}>
                   <span class="think-consequence__step">
-                    Feature · milestone v{statuses[i].version}
+                    {/* The milestone places the feature on the roadmap: none while the target is said as done (target.ts). */}
+                    {showsTargetAsDone ? 'Feature' : `Feature · milestone v${statuses[i].version}`}
                   </span>
                   <DeliveryStatus state={statuses[i].state} />
                   <a href={`${productHref(solution, p)}#${f.slug}`}>{f.name}</a>

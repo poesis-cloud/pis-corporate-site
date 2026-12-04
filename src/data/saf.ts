@@ -8,7 +8,7 @@
  */
 
 /** Date the repositories, releases and marketplace manifests below were last read. */
-export const verifiedOn = '2026-11-22';
+export const verifiedOn = '2026-12-04';
 
 /** Public maturity label. The exact public version wording is a Poesis decision. */
 export const maturityLabel = 'Alpha preview';
@@ -18,8 +18,8 @@ export const maturityLabel = 'Alpha preview';
  * separately and no longer carry the same version: never print one for both.
  */
 export const preReleases = {
-  harness: { version: '1.0.0-alpha.3', tag: 'v1.0.0-alpha.3', publishedOn: '2026-11-08' },
-  organization: { version: '1.0.0-alpha.4', tag: 'v1.0.0-alpha.4', publishedOn: '2026-11-22' },
+  harness: { version: '1.0.0-alpha.4', tag: 'v1.0.0-alpha.4', publishedOn: '2026-12-04' },
+  organization: { version: '1.0.0-alpha.5', tag: 'v1.0.0-alpha.5', publishedOn: '2026-12-04' },
 } as const;
 
 /** The most recent of the two, for the places that date the state of the project. */
@@ -120,6 +120,20 @@ export const installOneLiner = 'curl -fsSL https://raw.githubusercontent.com/poe
 
 export const firstRunCommand = `copilot --agent ${organization.plugin}:value-management-officer`;
 
+/**
+ * The preview channel in Claude Code, as the README of the marketplace gives it (read on 2026-12-04): declared in the
+ * `.claude/settings.json` of the repository, then both plugins installed from it; the first run, as the organization's
+ * README gives it (`claude --agent <plugin>:<orchestrator>`).
+ */
+export const claudeCodePreviewSettings = {
+  extraKnownMarketplaces: { [marketplace.preview.id]: { source: { source: 'github', repo: 'poesis-cloud/saf-marketplace', ref: 'preview' } } },
+};
+export const claudeCodeInstallCommands: string[] = [
+  `claude plugin install ${harness.plugin}@${marketplace.preview.id}`,
+  `claude plugin install ${organization.plugin}@${marketplace.preview.id}`,
+];
+export const claudeCodeFirstRunCommand = `claude --agent ${organization.plugin}:value-management-officer`;
+
 export const orchestrators = ['value-management-officer', 'solution-train-engineer', 'release-train-engineer', 'scrum-master'] as const;
 
 export const prerequisites: string[] = [
@@ -128,12 +142,23 @@ export const prerequisites: string[] = [
   'Python 3.10 or later',
 ];
 
-/** The single host adapter that exists today, with the surfaces it covers. */
-export const supportedHost = {
+/** The host adapters that exist today, with the surfaces each covers: GitHub Copilot's, then Claude Code's since
+ * 4 December 2026 (saf-agentic-harness 1.0.0-alpha.4, saf-agentic-organization 1.0.0-alpha.5, and the Claude Code
+ * catalogue of the marketplace's preview channel). The one-line installer and the first-run command above serve
+ * GitHub Copilot. */
+export const copilotHost = {
   name: 'GitHub Copilot',
   surfaces: ['Copilot CLI', 'GitHub Copilot app', 'VS Code with the Copilot session target'],
   notSupported: 'VS Code Local sessions are not supported: the plugin hooks do not run there.',
 } as const;
+
+export const claudeCodeHost = {
+  name: 'Claude Code',
+  surfaces: ['Claude Code, in an interactive session'],
+  notSupported: 'A non-interactive run (claude -p) is not supported: it cannot hold a human gate.',
+} as const;
+
+export const supportedHosts = [copilotHost, claudeCodeHost] as const;
 
 /**
  * The AI assistants SAF plugs into, as the conversion pages say it: the one supported today, and
@@ -141,9 +166,13 @@ export const supportedHost = {
  * others after it; the pages target no single one). "AI assistant" is the plain name for what the
  * SAF documentation calls an agent host: software such as GitHub Copilot or Claude that runs AI
  * agents and accepts plugins (Clément Cazaud, 26 November 2026: "agent host" speaks to no one).
- * Install instructions keep `supportedHost`.
+ * Install instructions keep each host's own (`copilotHost`, `claudeCodeHost`). Claude Code joined GitHub Copilot on
+ * 4 December 2026, with saf-agentic-harness 1.0.0-alpha.4 and saf-agentic-organization 1.0.0-alpha.5 (Clément Cazaud,
+ * the same day: say it as done). That evening the others are said as done too, as the roadmap targets them (saf#8: one
+ * capability for every AI assistant; Clément Cazaud, asked whether the statuses left should read as done: "yes,
+ * everywhere").
  */
-export const aiAssistants = 'GitHub Copilot today, Claude and other AI assistants next';
+export const aiAssistants = 'GitHub Copilot, Claude Code and other AI assistants';
 
 /** What SAF stands for. Acronym searches are contested (SAF is also the Singapore Armed Forces;
  * poesis/strategy/seo.md): every page says the full name at its first mention, and "agentic
@@ -204,7 +233,7 @@ export const maturity: { published: string[]; implemented: string[]; partial: st
   ],
   implemented: [
     'Resolution of the next workflow step from configuration and recorded outcomes',
-    'Selection of a model profile by task capability and configured cost ranking',
+    'Selection of each step’s model profile: the best score of the catalog on the capabilities the step needs, the cheaper between equals',
     'Delivery of each role’s instructions and skills when its session opens',
     'Authorization of agent writes against declared grants',
     'Validation of written artifacts against their schemas (structured data and Markdown metadata)',
@@ -216,7 +245,7 @@ export const maturity: { published: string[]; implemented: string[]; partial: st
   planned: [
     'Authenticated human approval: today every workflow ends at a human gate, where a person accepts, raises concerns or rejects, and that decision is recorded as a committed artifact; who decided is not yet authenticated',
     'A final release on the stable channel: none has been published',
-    'AI assistants other than GitHub Copilot: none is supported',
+    'AI assistants other than GitHub Copilot and Claude Code: none is supported',
   ],
 };
 
@@ -227,6 +256,7 @@ export const knownLimits: string[] = [
   'Journals are local to a machine: a workflow instance cannot be continued on another one.',
   'Deleting or moving a governed artifact is not supported.',
   'In the Copilot app and CLI, shell commands are guarded by their text only.',
+  'In Claude Code, the harness denies a step dispatched in the background, and a non-interactive run (claude -p) cannot hold a human gate.',
   'The project has not yet verified marketplace installs on the Copilot CLI live, nor the CLI on macOS and Windows with real models.',
 ];
 

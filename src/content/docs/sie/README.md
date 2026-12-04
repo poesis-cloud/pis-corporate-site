@@ -14,8 +14,8 @@ What Kubernetes is to software infrastructures, the Systemic Intelligence Engine
 - **[Definition Manager](definition-manager/README.md)** — the authoritative API, lifecycle enforcer, and store of every governed GSM Definition; the heart of the engine.
 - **[Definition Operator](operator/README.md)** — the GSM Definition runtime, evaluating Norms and executing Mechanisms. *Documentation in construction.*
 - **[OTel Collector](otel-collector/README.md)** — the shared OpenTelemetry collector receiving the traces and logs of the SIE services. *Documentation in construction.*
-- **[MCP](mcp/README.md)** — the planned Model Context Protocol server giving AI agents governed SIE context; early stage. *Documentation in construction.*
+- **[MCP](mcp/README.md)** — the Model Context Protocol server giving AI agents governed SIE context. *Documentation in construction.*
 
-## Roadmap
+## Engine capabilities
 
-Engine-level capabilities planned across the SIE products — analytics over the governed model and environmental presets — are catalogued in the **[SIE Roadmap](roadmap.md)**.
+The capabilities the engine shares across the SIE products — analytics over the governed model and environmental presets — are catalogued in **[Engine capabilities](roadmap.md)**.

@@ -7,8 +7,6 @@ nav_order: 2
 
 `saf build validate` checks an organization against every contract of the harness, and that it holds together: what you fix here never reaches a run.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf build validate [options]
 ```

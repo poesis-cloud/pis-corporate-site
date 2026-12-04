@@ -14,11 +14,13 @@ interface Props {
   features: { name: string; blurb?: string }[];
   /** The heading over what it is made of: Features unless said otherwise. */
   label?: string;
+  /** A class of its own, where a section marks one of its boxes: in the grounding, its value and its context. */
+  class?: string;
 }
 
-const { icon, product, features, label = 'Features' } = Astro.props;
+const { icon, product, features, label = 'Features', class: className } = Astro.props;
 ---
-<article class="component">
+<article class:list={['component', className]}>
   <Icon name={icon as never} size={22} />
   <h3 class="component__product">{product}</h3>
   {/* A box with nothing listed shows no heading. */}

@@ -126,8 +126,6 @@ const context = JSON.stringify({
   </form>
 
   <p class="brief-form__status" data-contact-status role="status" aria-live="polite"></p>
-  {/* The proposed date as a calendar file, offered once the request is made: a link to a mail app cannot attach it. */}
-  {offer === 'discovery' && <p class="brief-form__ics" data-slot-ics hidden><a class="btn btn-ghost" download="poesis-discovery-call.ics">Add the proposed date to your calendar (.ics)</a></p>}
 
   {posts && (
     <>

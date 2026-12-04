@@ -15,7 +15,7 @@ import {
   actorCard, affordanceCard, capabilityCard, featureCard, painCard, productCard, qualityCard, roadmapCard, solutionCard, useCaseCard, valueCard,
   cardTypeIcons, type CatalogCard,
 } from './catalog-card.ts';
-import { platformSolutions, solutionHref, type DeliveryState } from './poesis-platform.ts';
+import { platformSolutions, showsTargetAsDone, solutionHref, type DeliveryState } from './poesis-platform.ts';
 import { poesisUsage, usageAffordances, usageCapabilities, usageFeatures, usageValues, useCases, useCasesForSolution, valuePageSlug } from './usage.ts';
 import { qualities, qualitySubject } from './qualities.ts';
 import { alternatives } from './alternatives.ts';
@@ -33,7 +33,8 @@ export type KnowledgeType =
 
 /** The families of types, in the order of the page: what Poesis is, what it is used for, what it has published. */
 export const knowledgeFamilies: { label: string; types: KnowledgeType[] }[] = [
-  { label: 'Platform', types: ['platform', 'solution', 'product', 'roadmap', 'affordance', 'capability', 'feature', 'quality'] },
+  // No roadmap while the site shows the target as done (src/data/poesis-platform.ts).
+  { label: 'Platform', types: ['platform', 'solution', 'product', ...(showsTargetAsDone ? [] : ['roadmap' as const]), 'affordance', 'capability', 'feature', 'quality'] },
   { label: 'Usage', types: ['usage', 'actor', 'pain', 'value'] },
   { label: 'Publications', types: ['case-study', 'comparison', 'archive'] },
 ];
@@ -116,13 +117,13 @@ export function knowledgeResources(): KnowledgeResource[] {
     href: platformOverviewPath,
     name: 'The Organizational Intelligence Platform',
     hook: 'The foundation of the autonomous enterprise',
-    summary: 'The platform as Poesis defines it: the pain points it addresses, its affordances, its usage and its qualities, each with its delivery status.',
+    summary: 'The platform as Poesis defines it: the pain points it addresses, its affordances, its usage and its qualities.',
     solutions: [],
     tags: [],
   };
   const solutions = platformSolutions.map((solution) => fromCard(solutionCard(solution), [solution.slug]));
   const products = platformSolutions.flatMap((solution) => solution.products.map((product) => fromCard(productCard({ solution, product }), [solution.slug])));
-  const roadmaps = platformSolutions.flatMap((solution) => solution.products.map((product) => fromCard(roadmapCard(solution, product), [solution.slug])));
+  const roadmaps = showsTargetAsDone ? [] : platformSolutions.flatMap((solution) => solution.products.map((product) => fromCard(roadmapCard(solution, product), [solution.slug])));
   const affordances = usageAffordances.map((entry) => fromCard(affordanceCard(entry), entry.affordance.relations.capabilities.flatMap(solutionOfRef)));
   const capabilities = usageCapabilities.map((entry) => fromCard(capabilityCard(entry), [entry.solution.slug]));
   const features = usageFeatures.map((entry) => fromCard(featureCard(entry), [entry.solution.slug]));

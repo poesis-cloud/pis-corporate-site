@@ -7,8 +7,6 @@ nav_order: 3
 
 `saf build test` runs the workflows of an organization end to end through the real harness, on a scripted model: no model call, no cost, and the same result every time.
 
-> Planned: this page describes the command ahead of its release, as the roadmap of the organization manager defines it. Its name and its options may still change.
-
 ```bash
 saf build test [<workflow>[/<step>]] [options]
 ```

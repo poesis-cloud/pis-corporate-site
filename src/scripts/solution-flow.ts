@@ -19,23 +19,25 @@
  * 30 November 2026: "make the flows more beautiful, like in the animation of the hero", then "not
  * dot links, but plain links, fatter when active"): curves computed from where the boxes are,
  * leaving and arriving straight, as its branches do; plain thin lines shading from the sky to the
- * teal; the hooks of the agent runtime reaching the plugin by one link, the name of their commands
- * beside its end; the agent runtime branching out to the tools
- * of the workspace, both ways; what passes, a capsule of light, while its route lights up, fatter.
+ * teal; the hooks of the agent runtime reaching the harness by one link, the name of their commands
+ * beside it; the tools of the agent runtime reaching the workspace by another, both ways; what passes,
+ * a capsule of light, while its route lights up, fatter.
  * The constituents of the organization, declared to the harness, are no flow: close dots, a tip at
  * the harness (Clément Cazaud, 30 November 2026). The prompts and tool calls of the organization's
  * agents were drawn as a link down to the agent runtime until the same day ("remove the link
  * prompts and tool calls"). Without scripts, the plain lines of the styles stand in for them.
  *
- * Since 2 December 2026 the agent runtime is a rail beside the plugin, at its right, on a wide screen
- * (Clément Cazaud: "beside SAF as plugin, at its level, vertical"): its hooks cross the gap to the
- * plugin at the height of the hook that fires, the command written down above the link, the verdict
- * under it; the rail reads and writes the tools of the workspace from one point, a fan to every
- * tool, an arrowhead at each end, their artifacts' I/O ("rather artifact I/O"); the declarations,
- * the commands and the I/O cross the drawing on one line. On a narrow screen it lies under
- * the plugin, across the window ("on mobile, horizontal under SAF as plugin"): the commands go up to
- * the plugin, their name beside the link, and one link goes down to the workspace. Everything finer
- * ("coarse; more refined, finer"): hairlines, small ports, an open tip, a thin capsule.
+ * Since 4 December 2026 the workspace is in the plugin, beside the harness, and the agent runtime is
+ * one row under the plugin, as wide as it (Clément Cazaud: "move saf agentic workspace in saf plugin;
+ * move agent runtime horizontally below saf plugin; keep it single row; to fill its width, add next to
+ * hooks: tools, interacting with the workspace part; hooks interact with the harness"): the commands
+ * go up from its hooks to the foot of the harness, their name at the right of the link, the verdict
+ * at its left; the I/O goes up and down between its tools and the foot of the workspace, an arrowhead
+ * at each end ("rather artifact I/O"), the tool called named beside the hook that fires. On a narrow
+ * screen the boxes of the plugin stand one under the other, the workspace last: the commands pass
+ * behind it. From 2 to 4 December 2026 the agent runtime was a rail beside the plugin, its I/O a fan
+ * to the tools of the workspace, beside the window. Everything finer ("coarse; more refined,
+ * finer"): hairlines, small ports, an open tip, a thin capsule.
  */
 type Verdict = 'no' | 'ok';
 
@@ -55,25 +57,35 @@ const HARNESS = {
 };
 
 /**
- * One step of a session, by the hook that fires and the command of the harness it becomes. `read`: a tool the agent
- * runtime reads at that step, the work item before resolving its workflow and when its conditions are checked, the
- * reference framework before its instructions (reads are free, R15); `land`: the write let through lands in its tool.
- * The documents its conditions bore on until 3 December 2026 left with their tool.
+ * One step of a session, by the hook that fires and the command of the harness it becomes, as the GitHub Copilot adapter
+ * of the harness maps them (saf-agentic-harness, adapters/github-copilot/github_copilot_adapter/core.py, its boundary
+ * map; tools.yaml): a prompt and the start of a subagent open a session; the orchestrator asks for its step through its
+ * shell tool (bash), whose call the hook answers; the dispatch of the subagent (`task`) is checked against the
+ * step's preconditions before, its postconditions after; a write is authorized before, its artifact checked after;
+ * every stop ends a session. `read`: the subagent reads a context tool through its own tool, its work item in the
+ * backlog, then the rule of the reference framework it applies: no command, the harness lets reads through (R15).
+ * `write`: the hook fires before or after the tool call that writes; `land`: the write let through lands in its context
+ * tool. Until 4 December 2026 the reads hung on the commands of the harness, at the prompt, at the preconditions and at
+ * the start of the subagent, the tools of the agent runtime named there although none was called (Clément Cazaud: "do
+ * you find this rendering normal?", getJiraIssue circled beside userPromptSubmitted). The documents its conditions bore
+ * on until 3 December 2026 left with their tool.
  */
-const session: { hook: string; command: string; verdict?: Verdict; land?: boolean; read?: string; features: string[] }[] = [
+const session: { hook: string; command?: string; tool?: string; verdict?: Verdict; read?: string; write?: boolean; land?: boolean; features: string[] }[] = [
   { hook: 'userPromptSubmitted', command: 'start-session', features: [ORG.agents, HARNESS.logging] },
-  { hook: 'userPromptSubmitted', command: 'resolve-workflow-instructions', read: 'backlog', features: [ORG.workflows, ORG.instructions, HARNESS.injection, HARNESS.logging] },
-  { hook: 'preToolUse', command: 'resolve-step', features: [ORG.workflows, ORG.agents, HARNESS.resolution, HARNESS.logging] },
-  { hook: 'preToolUse', command: 'resolve-step-model', features: [ORG.agents, ORG.models, HARNESS.llm, HARNESS.logging] },
-  { hook: 'preToolUse', command: 'check-step-preconditions', read: 'backlog', features: [ORG.workflows, HARNESS.resolution, HARNESS.logging] },
+  { hook: 'userPromptSubmitted', command: 'resolve-workflow-instructions', features: [ORG.workflows, ORG.instructions, HARNESS.injection, HARNESS.logging] },
+  { hook: 'preToolUse', command: 'resolve-step', tool: 'bash', features: [ORG.workflows, ORG.agents, HARNESS.resolution, HARNESS.logging] },
+  { hook: 'preToolUse', command: 'resolve-step-model', tool: 'bash', features: [ORG.agents, ORG.models, HARNESS.llm, HARNESS.logging] },
+  { hook: 'preToolUse', command: 'check-step-preconditions', tool: 'task', features: [ORG.workflows, HARNESS.resolution, HARNESS.logging] },
   { hook: 'subagentStart', command: 'start-session', features: [ORG.agents, HARNESS.logging] },
-  { hook: 'subagentStart', command: 'resolve-step-instructions', read: 'reference-framework', features: [ORG.instructions, ORG.skills, HARNESS.injection, HARNESS.logging] },
-  { hook: 'preToolUse', command: 'check-step-authorization', features: [ORG.acl, ORG.layout, HARNESS.authorization, HARNESS.logging] },
-  { hook: 'postToolUse', command: 'check-step-artifact', verdict: 'no', features: [ORG.artifacts, HARNESS.validation, HARNESS.logging] },
-  { hook: 'preToolUse', command: 'check-step-authorization', features: [ORG.acl, ORG.layout, HARNESS.authorization, HARNESS.logging] },
-  { hook: 'postToolUse', command: 'check-step-artifact', verdict: 'ok', land: true, features: [ORG.artifacts, HARNESS.validation, HARNESS.logging] },
+  { hook: 'subagentStart', command: 'resolve-step-instructions', features: [ORG.instructions, ORG.skills, HARNESS.injection, HARNESS.logging] },
+  { hook: 'preToolUse', read: 'backlog', features: [] },
+  { hook: 'preToolUse', read: 'reference-framework', features: [] },
+  { hook: 'preToolUse', command: 'check-step-authorization', write: true, features: [ORG.acl, ORG.layout, HARNESS.authorization, HARNESS.logging] },
+  { hook: 'postToolUse', command: 'check-step-artifact', verdict: 'no', write: true, features: [ORG.artifacts, HARNESS.validation, HARNESS.logging] },
+  { hook: 'preToolUse', command: 'check-step-authorization', write: true, features: [ORG.acl, ORG.layout, HARNESS.authorization, HARNESS.logging] },
+  { hook: 'postToolUse', command: 'check-step-artifact', verdict: 'ok', write: true, land: true, features: [ORG.artifacts, HARNESS.validation, HARNESS.logging] },
   { hook: 'subagentStop', command: 'end-session', features: [HARNESS.logging] },
-  { hook: 'postToolUse', command: 'check-step-postconditions', verdict: 'ok', features: [ORG.workflows, HARNESS.resolution, HARNESS.logging] },
+  { hook: 'postToolUse', command: 'check-step-postconditions', tool: 'task', verdict: 'ok', features: [ORG.workflows, HARNESS.resolution, HARNESS.logging] },
   { hook: 'agentStop', command: 'end-session', features: [HARNESS.logging] },
 ];
 
@@ -87,6 +99,17 @@ const writes = [
   { tool: 'backlog', resource: 'https://acme.atlassian.net/PAY-152' },
   { tool: 'code', resource: 'file:///src/pay/guest-pay.test.ts' },
 ];
+/** The tools of the agent runtime that read and write each context tool, by the names it calls them (Clément Cazaud,
+ * 4 December 2026: "add next to hooks: tools, interacting with the workspace part"): the files under Git through its own
+ * tools, those of GitHub Copilot, whose hooks the replay fires (saf-agentic-harness, adapters/github-copilot/tools.yaml:
+ * view reads a file, create writes a new one); the backlog in Jira through the tools of Atlassian's MCP server, which
+ * read a work item and create one. The reference framework is only read. Its other tools, the shell and the dispatch of
+ * a subagent, are named by the steps that call them (session). */
+const calls: Record<string, { read: string; write?: string }> = {
+  backlog: { read: 'getJiraIssue', write: 'createJiraIssue' },
+  'reference-framework': { read: 'view' },
+  code: { read: 'view', write: 'create' },
+};
 /** Each tool shows its last artifacts only, as many as the page lists at first: two, so that the workspace is as tall
  * as the plugin beside it (2 December 2026; three until then). */
 const kept = 2;
@@ -123,14 +146,11 @@ const boxOf = (element: Element, origin: DOMRect): Box => {
   return { l, t, r: l + rect.width, b: t + rect.height, w: rect.width, h: rect.height, cx: l + rect.width / 2, cy: t + rect.height / 2 };
 };
 
-/** A curve that leaves and arrives along one axis, as the branches of the hero: up or down, or across. */
+/** A curve that leaves and arrives along one axis, as the branches of the hero: up or down; straight when its ends stand
+ * one above the other. */
 const vertical = (a: Point, b: Point) => {
   const k = (b.y - a.y) * .55;
   return `M${a.x} ${a.y}C${a.x} ${a.y + k} ${b.x} ${b.y - k} ${b.x} ${b.y}`;
-};
-const across = (a: Point, b: Point) => {
-  const k = (b.x - a.x) * .55;
-  return `M${a.x} ${a.y}C${a.x + k} ${a.y} ${b.x - k} ${b.y} ${b.x} ${b.y}`;
 };
 
 function setUp(root: HTMLElement) {
@@ -142,9 +162,11 @@ function setUp(root: HTMLElement) {
   const writesLabel = root.querySelector<HTMLElement>('.components__artifact');
   const hookName = root.querySelector<HTMLElement>('[data-hook-name]');
   const hookLabel = root.querySelector<HTMLElement>('[data-hook-label]');
+  const toolName = root.querySelector<HTMLElement>('[data-tool-name]');
+  const toolLabel = root.querySelector<HTMLElement>('[data-tool-label]');
   const features = [...root.querySelectorAll<HTMLElement>('[data-feature]')];
   const tools = [...root.querySelectorAll<HTMLElement>('[data-tool]')];
-  if (!svg || !layer || !declaredLabel || !label || !verdict || !writesLabel || !hookName || !hookLabel) return;
+  if (!svg || !layer || !declaredLabel || !label || !verdict || !writesLabel || !hookName || !hookLabel || !toolName || !toolLabel) return;
 
   // The names of the flows leave their places in the plain drawing for the layer over the curves.
   layer.append(declaredLabel, label, verdict, writesLabel);
@@ -162,12 +184,11 @@ function setUp(root: HTMLElement) {
     element.style.top = `${Math.round(at === 'middle' ? y - height / 2 : at === 'bottom' ? y - height : y)}px`;
   };
   /** The name of a link comes after it, as one reads (Clément Cazaud, 2 December 2026: "the labels of the links under
-   * them, in other words on their right as one reads from left to right"): on a wide screen the name of the commands is
-   * written down from the link, under it, in the gap between the plugin and the agent runtime, and the verdict stands on
-   * the other side, above it; on a narrow one the name is at the right of the link that goes up to the plugin, the verdict
-   * at its left. (Just below the plugin, beside the join of the links, from 30 November; above the link, for a day.) */
+   * them, in other words on their right as one reads from left to right"): the name of the commands at the right of the
+   * link that goes up from the agent runtime to the harness, in the gap between the plugin and the runtime, the verdict
+   * at its left. (Just below the plugin, beside the join of the links, from 30 November; above the link, for a day;
+   * written down from the link that crossed to the plugin from the rail, from 2 to 4 December 2026.) */
   let commandsAt: Point = { x: 0, y: 0 };
-  let sideways = true;
   /** One line of a name, to set its first line on its link: its start stays where it is whatever its length (Clément
    * Cazaud, 2 December 2026: "let their start stick at a fixed position, beside the link"). */
   const lineOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).lineHeight) || element.offsetHeight;
@@ -176,12 +197,9 @@ function setUp(root: HTMLElement) {
   const after = (element: HTMLElement, point: Point, down: boolean) => (down
     ? place(element, point.x + lineOf(element) / 2, point.y + 8, 'right', 'top')
     : place(element, point.x + 12, point.y - lineOf(element) / 2, 'left', 'top'));
-  const placeVerdict = () => (sideways
-    ? place(verdict, commandsAt.x, commandsAt.y - 8, 'center', 'bottom')
-    : place(verdict, commandsAt.x - 12, commandsAt.y, 'right', 'middle'));
   const placeCommand = () => {
-    after(label, commandsAt, sideways);
-    placeVerdict();
+    after(label, commandsAt, false);
+    place(verdict, commandsAt.x - 12, commandsAt.y, 'right', 'middle');
   };
   // The name ends at the link whatever its length: placed again when it changes size, a command of another length, or
   // the face of the page arriving after the drawing.
@@ -196,18 +214,21 @@ function setUp(root: HTMLElement) {
     const pluginElement = get('.plugin');
     const orgElement = get('.runtime__org .component');
     const harnessElement = get('.runtime__harness .component');
-    const railElement = get('.runtime__host');
-    const hookElement = get('[data-hook-label]');
-    const assistantElement = get('.runtime');
     const toolsElement = get('.tools .component');
-    if (!pluginElement || !orgElement || !harnessElement || !railElement || !hookElement || !assistantElement || !toolsElement || origin.width === 0) return;
+    const hostElement = get('.runtime__host');
+    const commandsElement = get('.runtime__link--commands');
+    const ioElement = get('.components__flow--land');
+    if (!pluginElement || !orgElement || !harnessElement || !toolsElement || !hostElement || !commandsElement || !ioElement || origin.width === 0) return;
     const plugin = boxOf(pluginElement, origin);
     const org = boxOf(orgElement, origin);
     const harness = boxOf(harnessElement, origin);
-    const rail = boxOf(railElement, origin);
-    const hook = boxOf(hookElement, origin);
-    const assistant = boxOf(assistantElement, origin);
     const workspace = boxOf(toolsElement, origin);
+    const host = boxOf(hostElement, origin);
+    // Where each link goes up, from the gap the styles keep for it between the plugin and the agent runtime: on a wide
+    // screen under the harness and under the workspace, on a narrow one in the left and the right half of the window.
+    const commandsX = Math.round(boxOf(commandsElement, origin).cx);
+    const ioX = Math.round(boxOf(ioElement, origin).cx);
+    const middle = Math.round((plugin.b + host.t) / 2);
 
     svg.setAttribute('viewBox', `0 0 ${origin.width} ${origin.height}`);
     svg.replaceChildren();
@@ -252,23 +273,22 @@ function setUp(root: HTMLElement) {
       pulse.style.strokeDashoffset = `${DASH}`;
       return { group, route, pulse, length, end: end ?? { port: port(to) }, start };
     };
+    /** A flow passing behind a box that stands between its ends: hidden over the box, its capsule too. */
+    const behind = (item: Flow, box: Box) => {
+      const id = `flow-behind-${++gradients}`;
+      const mask = make('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: origin.width, height: origin.height }, defs);
+      make('rect', { x: 0, y: 0, width: origin.width, height: origin.height, fill: 'white' }, mask);
+      make('rect', { x: box.l, y: box.t, width: box.w, height: box.h, fill: 'black' }, mask);
+      item.group.setAttribute('mask', `url(#${id})`);
+    };
 
     flows.commands.clear();
     flows.tools.clear();
 
-    // The rows of the tools of the workspace. On a wide screen one line crosses the drawing at the middle of their rows,
-    // so that the fan of the I/O is even: the declarations between the organization and the harness, the commands
-    // between the agent runtime and the plugin, and the I/O leaving the agent runtime (Clément Cazaud, 2 December 2026:
-    // "logically, the link between the agent runtime and SAF as plugin on the same horizontal as the one between the
-    // organization and the harness").
-    const rows = tools.map((tool) => boxOf(tool.querySelector('.tools__row') ?? tool, origin));
-    const axis = rows.length ? (rows[0].cy + rows[rows.length - 1].cy) / 2 : hook.cy;
-    const line = Math.round(Math.min(Math.max(axis, Math.max(org.t, harness.t) + 18), Math.min(org.b, harness.b) - 18));
-
     // The constituents of the organization, declared to the harness: a line of fine dots from a port on the organization,
-    // shading from the sky to the teal, an open tip at the harness; its name written down beside it, as the commands'.
-    // Across, between the two cards, on that line, on a wide screen; down, between the organization and the harness one
-    // under the other, on the axis the commands go up on, on a narrow one (the same day: "on mobile too").
+    // shading from the sky to the teal, an open tip at the harness; its name written down beside it, as the commands' was.
+    // Across, between the two cards, at their middle, on a wide screen; down, between the organization and the harness
+    // one under the other, on a narrow one (the same day: "on mobile too").
     const declare = (from: Point, to: Point, toward: 'right' | 'down') => {
       port(from);
       const declared = make('g', { class: 'flow flow--declared', 'data-flow': 'declared' }, lines);
@@ -280,6 +300,7 @@ function setUp(root: HTMLElement) {
       make('path', { class: 'flow__tip', d: tip }, declared);
     };
     if (wide.matches) {
+      const line = Math.round((Math.max(org.t, harness.t) + Math.min(org.b, harness.b)) / 2);
       const from = { x: org.r, y: line };
       const to = { x: harness.l, y: line };
       declare(from, to, 'right');
@@ -295,63 +316,32 @@ function setUp(root: HTMLElement) {
       after(declaredLabel, { x: org.cx, y: (org.b + harness.t) / 2 }, false);
     }
 
-    // The hooks of the agent runtime reach the plugin, where the SAF harness takes them as commands: one link (Clément
-    // Cazaud, 1 December 2026: "only one flow from agent runtime to the plugin"). On a wide screen across the gap from the
-    // rail to the plugin (2 December 2026), on the line above; on a narrow one up from the agent runtime, under the
-    // plugin, to the middle of the plugin's foot (the same day: "on mobile, horizontal under it").
-    let link: Flow;
-    if (wide.matches) {
-      const y = line;
-      const start = { x: rail.l, y };
-      const target = { x: plugin.r, y };
-      port(start);
-      link = flow(across(start, target), 'link', start, target, 'command', terminal(target, 'left'));
-      commandsAt = { x: (plugin.r + rail.l) / 2, y };
-      sideways = true;
-      label.style.maxWidth = '';
-      label.style.maxHeight = `${Math.round(plugin.b - y - 12)}px`;
-    } else {
-      const start = { x: plugin.cx, y: rail.t };
-      const target = { x: plugin.cx, y: plugin.b };
-      port(start);
-      link = flow(vertical(start, target), 'link', start, target, 'command', terminal(target, 'up'));
-      commandsAt = { x: plugin.cx, y: (plugin.b + rail.t) / 2 };
-      sideways = false;
-      label.style.maxHeight = '';
-      label.style.maxWidth = `${Math.round(plugin.r - plugin.cx - 16)}px`;
-    }
+    // The hooks of the agent runtime reach the SAF harness, which takes them as commands: one link (Clément Cazaud,
+    // 1 December 2026: "only one flow from agent runtime to the plugin"), up from the runtime to the foot of the harness
+    // (4 December 2026: "hooks interact with the harness"). Where the workspace stands between them, on a narrow screen,
+    // the link passes behind it. The name of the command at its right, as far as the link of the I/O.
+    const start = { x: commandsX, y: host.t };
+    const target = { x: commandsX, y: harness.b };
+    port(start);
+    const link = flow(vertical(start, target), 'link', start, target, 'command', terminal(target, 'up'));
+    if (workspace.t > harness.b && workspace.l < commandsX && commandsX < workspace.r) behind(link, workspace);
     for (const step of session) flows.commands.set(step.hook, link);
-    // The verdict turns with the name it follows: written down, on a wide screen (2 December 2026: "the checks and
-    // crosses vertical too when the label is").
-    verdict.classList.toggle('is-turned', sideways);
+    commandsAt = { x: commandsX, y: middle };
+    label.style.maxHeight = '';
+    label.style.maxWidth = `${Math.round(ioX - commandsX - 24)}px`;
     placeCommand();
 
-    // The agent runtime and the tools of the workspace, both ways, their artifacts' I/O, an arrowhead at each end: on a
-    // wide screen from one point of the rail, at the height of the hook, to each tool, one to many (Clément Cazaud,
-    // 2 December 2026: "from one point of the agent runtime to several points of the workspace, prettier"; a straight
-    // line to each tool for a few hours), the workspace beside the window (site.css); their name written down the gap,
-    // under the fan. Stacked, one link down from the agent runtime to the workspace, its name beside it.
-    if (wide.matches) {
-      const from = { x: rail.r, y: commandsAt.y };
-      const back = terminal(from, 'left');
-      let lowest = from.y;
-      tools.forEach((tool, index) => {
-        const to = { x: workspace.l, y: rows[index].cy };
-        lowest = Math.max(lowest, to.y);
-        flows.tools.set(tool.dataset.tool ?? '', flow(across(from, to), 'link', from, to, 'tool', terminal(to, 'right'), back));
-      });
-      writesLabel.style.maxWidth = '';
-      writesLabel.style.maxHeight = '';
-      after(writesLabel, { x: (assistant.r + workspace.l) / 2, y: lowest + 8 }, true);
-    } else {
-      const from = { x: rail.cx, y: rail.b };
-      const to = { x: rail.cx, y: workspace.t };
-      const single = flow(vertical(from, to), 'link', from, to, 'tool', terminal(to, 'down'), terminal(from, 'up'));
-      for (const tool of tools) flows.tools.set(tool.dataset.tool ?? '', single);
-      writesLabel.style.maxWidth = '';
-      writesLabel.style.maxHeight = '';
-      after(writesLabel, { x: from.x, y: (assistant.b + workspace.t) / 2 }, false);
-    }
+    // The tools of the agent runtime and the context tools of the workspace, both ways, their artifacts' I/O: one link up
+    // from the runtime to the foot of the workspace, an arrowhead at each end (Clément Cazaud, 2 December 2026: "an
+    // arrowhead on both sides, since the flow is bidirectional"); a fan from the rail to every tool from 2 to 4 December
+    // 2026. Its name at its right.
+    const from = { x: ioX, y: host.t };
+    const to = { x: ioX, y: workspace.b };
+    const single = flow(vertical(from, to), 'link', from, to, 'tool', terminal(to, 'up'), terminal(from, 'down'));
+    for (const tool of tools) flows.tools.set(tool.dataset.tool ?? '', single);
+    writesLabel.style.maxHeight = '';
+    writesLabel.style.maxWidth = `${Math.round(plugin.r - ioX - 16)}px`;
+    after(writesLabel, { x: ioX, y: middle }, false);
   }
 
   let frame = 0;
@@ -439,11 +429,23 @@ function setUp(root: HTMLElement) {
 
   const stop = () => { timers.forEach((timer) => window.clearTimeout(timer)); timers = []; };
   /** The hook that fires, named in the agent runtime at the source of the link, by its name alone (Clément Cazaud,
-   * 2 December 2026: "no need to add in grey 'before a tool call'; the hook's name describes itself; it adds noise"):
-   * nothing at rest, where the title of the agent runtime names its hooks. */
+   * 2 December 2026: "no need to add in grey 'before a tool call'; the hook's name describes itself; it adds noise"). At
+   * rest the last one stays, unlit; the page names the first one at first (src/pages/index.astro). */
   const fire = (hook?: string) => {
-    hookName.textContent = hook ?? '';
+    if (hook) hookName.textContent = hook;
     hookLabel.classList.toggle('is-firing', Boolean(hook));
+  };
+  /** The tool the agent runtime calls, named beside the hook, where the link to the workspace leaves (Clément Cazaud,
+   * 4 December 2026: "add next to hooks: tools, interacting with the workspace part"): lit in the sky while it reads, in
+   * the teal while it writes, as the context tool it reads or writes, and in the teal of the hook when it is called for
+   * something else, the shell or the dispatch of a subagent. When the hook is not about a tool call, the last one called
+   * stays, unlit (the same day: "the tool item is sometimes completely absent"; nothing was named then); the page names
+   * the first one that reads the workspace at first. */
+  const call = (name?: string, mode: 'read' | 'write' | 'call' = 'call') => {
+    if (name) toolName.textContent = name;
+    toolLabel.classList.toggle('is-read', Boolean(name) && mode === 'read');
+    toolLabel.classList.toggle('is-written', Boolean(name) && mode === 'write');
+    toolLabel.classList.toggle('is-called', Boolean(name) && mode === 'call');
   };
   const invoke = (names: string[] = []) => features.forEach((item) => item.classList.toggle('is-invoked', names.includes(item.dataset.feature ?? '')));
 
@@ -451,15 +453,26 @@ function setUp(root: HTMLElement) {
     stop();
     if (!visible || still.matches) return;
     const step = session[at];
-    const command = flows.commands.get(step.hook);
+    // A read goes up to no command: the link of the commands stays still, unnamed.
+    const command = step.command ? flows.commands.get(step.hook) : undefined;
+    // The write of the round, the next to land: its tool named from the check of its authorization to its landing.
+    const writing = step.write ? calls[writes[landed % writes.length].tool].write : undefined;
     flows.commands.forEach((item) => item.group.classList.remove('is-no', 'is-ok'));
-    label.textContent = step.command;
+    label.textContent = step.command ?? '';
     placeCommand();
     judge(undefined);
-    timers.push(window.setTimeout(() => { fire(step.hook); invoke(step.features); send(command, 650); }, 300));
+    timers.push(window.setTimeout(() => {
+      fire(step.hook);
+      invoke(step.features);
+      send(command, 650);
+      if (step.read) call(calls[step.read].read, 'read');
+      else if (writing) call(writing, 'write');
+      else call(step.tool);
+    }, 300));
+    // What the tool reads comes back from its context tool once it is called.
     if (step.read) {
       const slug = step.read;
-      timers.push(window.setTimeout(() => read(slug), 150));
+      timers.push(window.setTimeout(() => read(slug), 450));
     }
     if (step.verdict) timers.push(window.setTimeout(() => judge(command, step.verdict), answer + 150));
     if (step.land) {
@@ -477,6 +490,7 @@ function setUp(root: HTMLElement) {
   function rest() {
     stop();
     fire();
+    call();
     invoke();
     label.textContent = 'harness commands';
     placeCommand();

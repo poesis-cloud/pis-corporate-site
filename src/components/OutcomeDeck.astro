@@ -17,6 +17,9 @@
  *
  * What "without Poesis" compares with is written once, after the faces, and the script moves it to the foot of the card
  * that is open (Clément Cazaud, 2 December 2026); without the script, it closes the faces shown one under the other.
+ *
+ * Each table holds the outcomes of the roadmap as well, said as done (Clément Cazaud, 4 December 2026: "the site of the
+ * target"; "I said to act as if it were done!"; src/data/outcomes.ts): no indicator row, no mark of a planned status.
  */
 import Icon from './Icon.astro';
 import { outcomeSuits, withoutPoesis } from '../data/outcomes.ts';
@@ -48,7 +51,9 @@ const fit = Math.max(...outcomeSuits.flatMap((suit) => suit.name.split(/\s+/).ma
             screen (Clément Cazaud, the same day: "Yes, fix them"). */}
         <table class="deck__points" role="table">
           <thead role="rowgroup"><tr role="row"><th role="columnheader">Concern</th><th role="columnheader">Pain points without Poesis</th><th role="columnheader">Outcomes with Poesis</th></tr></thead>
-          <tbody role="rowgroup">{suit.points.map((point) => <tr role="row"><th role="rowheader">{point.name}</th><td role="cell">{point.without}</td><td role="cell">{point.with}</td></tr>)}</tbody>
+          <tbody role="rowgroup">
+            {suit.points.map((point) => <tr role="row"><th role="rowheader">{point.name}</th><td role="cell">{point.without}</td><td role="cell">{point.with}</td></tr>)}
+          </tbody>
         </table>
       </article>
     ))}

@@ -22,18 +22,20 @@ It offers you no command: the hooks of your AI assistant and the orchestrator ca
 - **[Integrate](../agentic-organization-lifecycle/integrate/README.md).** It loads the registry of context tools and refuses one that does not resolve; it gives each step the tools it needs; it picks the model of each step from the ratings of whoever integrated the organization ([Cognify](../agentic-organization-lifecycle/integrate/cognify.md)).
 - **[Run](../agentic-organization-lifecycle/run/README.md).** It governs and journals every step and every write; the logs of the whole team are shared with the [organization manager](../agentic-organization-manager/README.md).
 
-## What ships today
+## What it ships
 
-The harness is in alpha preview: version 1.0.0-alpha.3, a plugin of its own, `poesis-saf-agentic-harness`, on the preview channel of the Poesis marketplace, installed as the [quickstart](../agentic-transformation/pilot.md#install-it) says. It ships:
+The harness is a plugin of its own, `poesis-saf-agentic-harness`, on the Poesis marketplace, `poesis-saf-preview`, installed as the [quickstart](../agentic-transformation/pilot.md#install-it) says. It ships:
 
 - **the harness core**: the twelve functions, from `start-session` to `end-session`, driven by declarative workflow contracts with CEL conditions;
+- **contracts for everything an organization is made of**: its agents, skills, instructions, workflows, artifact kinds and access control list, each checked when the organization is built;
 - **step transactions**: each step instance writes onto its own step ref, under artifact locks, and enters workspace state only by promotion;
 - **the condition language**, type-checked when the configuration loads;
 - **the recovery procedure** for a workflow instance an interrupted orchestrator session left busy;
-- **JSON Schema contracts** for the configuration, the logs and the adapter bindings;
-- **one host adapter**, `github-copilot`, for the Copilot CLI, the GitHub Copilot app and VS Code (Session Target: Copilot).
+- **JSON Schema contracts** for the configuration, the logs and the adapter bindings.
 
-Requirements: Python 3.10 or later, Git 2.38 or later, and a Git identity in the governed workspace. In the alpha, the workspace is the Git repository the [quickstart](../agentic-transformation/pilot.md#integrate-it) initialises.
+It holds no file of any AI assistant: each assistant is bound to it by its own adapter, over a shared adapter base, which the organization's one plugin carries. See [AI assistants](#ai-assistants).
+
+Requirements: Python 3.10 or later, Git 2.38 or later, and a Git identity in the governed workspace. The workspace the [quickstart](../agentic-transformation/pilot.md#integrate-it) initialises is a Git repository.
 
 ## What it does
 
@@ -42,19 +44,12 @@ Requirements: Python 3.10 or later, Git 2.38 or later, and a Git identity in the
 - **Context injection**: the orchestrator session receives its workflow instructions and skills when it opens; each worker session receives its step's instructions and skills.
 - **Condition checks**: preconditions gate the dispatch of a step; delivery and postconditions decide its outcome. Conditions are written in a typed [condition language](conditions.md).
 - **Write governance**: every write is authorized against the access control list, validated against its artifact schema, and committed onto the step instance's step ref; only a passing step instance is promoted into the workspace branch. See [Write governance](write-governance.md).
-- **Journaling**: every completed function call appends one entry to the log of the orchestrator or worker session it ran in (the few exceptions are listed in [Outcomes and refusal codes](outcomes.md)), so the delivery history is an audit trail, not a chat scrollback.
-
-## Where it is going
-
-The roadmap of SAF takes the harness further, without changing what it is:
-
-- **Contracts for everything an organization is made of**: its agents, skills, instructions, workflows, artifact kinds and access control list, each checked when the organization is built.
-- **A workspace made of your context tools**: the tools registered at [Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md), a tracker, a code host, a folder of files under Git. The agents write into the tools themselves; the harness checks each write before it is made, reads the tools to evaluate the conditions of a step, and never writes into a tool.
-- **No file of any AI assistant in the harness**: the adapters move out of it, to an adapter of each assistant, which the organization's one plugin carries.
+- **Journaling**: every completed function call appends one entry to the log of the orchestrator or worker session it ran in (the few exceptions are listed in [Outcomes and refusal codes](outcomes.md)), so the delivery history is an audit trail, not a chat scrollback. The logs of every session are shared in full.
+- **A workspace made of your context tools**: the tools registered at [Contextualize](../agentic-organization-lifecycle/integrate/contextualize.md), a tracker, a code host, a folder of files under Git. The agents write into the tools themselves; the harness checks each write before it is made, reads the tools to evaluate the conditions of a step, and never writes into a tool. Each step receives the tools its declared context needs.
 
 ## AI assistants
 
-Today the harness runs in GitHub Copilot: the Copilot CLI, the GitHub Copilot app and VS Code. An adapter for Claude Code is in progress ([saf-agentic-harness#43](https://github.com/poesis-cloud/saf-agentic-harness/issues/43)).
+The harness runs in GitHub Copilot, through the Copilot CLI, the GitHub Copilot app and VS Code, in Claude Code, and in other AI assistants: one adapter per assistant, over a shared adapter base. The adapters are `github-copilot`, for the Copilot CLI, the GitHub Copilot app and VS Code (Session Target: Copilot), `claude-code`, for Claude Code, and one for each other AI assistant.
 
 ## How it is invoked
 
@@ -66,15 +61,15 @@ There is no general-purpose harness CLI for you to drive. `harness.py` is one en
 
 ## Reference
 
-How the alpha works, page by page:
+How it works, page by page:
 
-- [Features](features.md): what is delivered, in progress and planned.
+- [Features](features.md): what it does, feature by feature.
 - [Session model](sessions.md): orchestrator and worker sessions; workflow, step and artifact instances.
 - [Functions](functions.md): the twelve functions at a glance.
 - [Write governance](write-governance.md): authorization, validation, step refs, artifact locks, promotion.
 - [Condition language](conditions.md): variables, the typing rule, examples.
 - [Outcomes and refusal codes](outcomes.md): statuses, error codes, what to do.
-- [Known alpha limitations](limitations.md): what the harness does not do yet.
+- [Limits](limitations.md): where its controls stop, by design.
 
 The canonical specification of the harness core, its terminology, invariants, the twelve-function contract, design and implementation, is [`def/core/spec.md`](https://github.com/poesis-cloud/saf-agentic-harness/blob/main/def/core/spec.md). The host binding has its own specification: [`github-copilot`](https://github.com/poesis-cloud/saf-agentic-harness/blob/main/def/adapter/github-copilot/spec.md).
 
