@@ -103,7 +103,7 @@ import { serviceName, services } from '../data/services.ts';
 import { channels, contactEmail, externalLinkAttributes } from '../data/site.ts';
 import { entryOf, poesisOn, situations } from '../data/situations.ts';
 import { platformSolutions, type DeliveryState, type Feature } from '../data/poesis-platform.ts';
-import { builds, delivery, runs } from '../data/grounding.ts';
+import { builds, delivery, runs, type Indicator } from '../data/grounding.ts';
 
 /** The title of the page and its H1: what Poesis offers, with the category a buyer searches for (Clément Cazaud,
  * 26 November 2026); "Become", not "Build": Poesis builds it with its clients (28 November 2026). */
@@ -253,7 +253,8 @@ const assistant = { window: 'Your AI Assistant augmented by the Poesis SAF plugi
  * reference framework, and files under Git the documents, until then. The documents left the drawing on 3 December 2026
  * (Clément Cazaud: "delete the context tool documents"): three tools, the backlog, the reference framework and the code;
  * the address of an issue shortened the same day ("you can shorten it: https://acme.atlassian.net/PAY-151"), without
- * the /browse/ of Jira.
+ * the /browse/ of Jira. Since 5 December 2026 the files are named Files, as how they are reached (Clément Cazaud: "call
+ * files instead than files and Git"), and the cards are as narrow as their lines, none of which breaks.
  */
 /** A URI in its parts: its scheme with its slashes, then each segment of its path with the slash after it. Where its
  * line is short, a URI wraps between two parts only, after a slash (src/styles/site.css, .tools__artifact); the replay
@@ -264,8 +265,8 @@ const uriParts = (uri: string) => {
 };
 const contextTools = [
   { slug: 'backlog', name: 'Backlog', kind: 'MCP server', artifacts: ['https://acme.atlassian.net/PAY-142', 'https://acme.atlassian.net/PAY-97'] },
-  { slug: 'reference-framework', name: 'Reference framework', kind: 'Files and Git', artifacts: ['file:///reference/api-rules.md', 'file:///reference/secure-coding.md'] },
-  { slug: 'code', name: 'Code', kind: 'Files and Git', artifacts: ['file:///src/cart/save-cart.ts', 'file:///src/cart/cart.test.ts'] },
+  { slug: 'reference-framework', name: 'Reference framework', kind: 'Files', artifacts: ['file:///reference/api-rules.md', 'file:///reference/secure-coding.md'] },
+  { slug: 'code', name: 'Code', kind: 'Files', artifacts: ['file:///src/cart/save-cart.ts', 'file:///src/cart/cart.test.ts'] },
 ];
 /**
  * The grounding (Clément Cazaud, 1 December 2026: "The grounding, or landing, double semantic: target of the path, and
@@ -291,13 +292,30 @@ const contextTools = [
  * they land ("then place the grounding above the paths").
  * On 5 December 2026, what it delivers first, the value, then what it runs and what it builds, the context of it
  * (Clément Cazaud: "the 2 first cards are context, the last one is the one giving the value... need to expose it more
- * than others"); delivered last until then.
+ * than others"); delivered last until then. Later that day, a deck of cards, as the concerns and the community are
+ * ("Make the grounding section in format of outcomes and open source sections. Propose more cards."): its three boxes
+ * became three hands, each indicator a card, its figure where the other decks have an icon, and three cards more, the
+ * pace against AI assistants alone, the grants of the organization and its open source repositories
+ * (src/data/grounding.ts). The value lit, the context not; on a wide screen the three hands side by side, in two rows,
+ * the cards of the value the wider.
+ * That evening (Clément Cazaud): what SAF builds before what it runs ("Inverse Runs and builds indicators groups"); every
+ * figure in the colour of the site, as the icons of the other decks are ("Make all indicators accent color like other
+ * card buttons contents"), the value still the larger; the pace against AI assistants alone said in the face of the
+ * stories, whose card spans its hand, a hand of an odd count opening on a card as wide as it ("make stories indicator
+ * full width by removing the derivated indicator").
+ * Later that evening, the decisions at the gates of the stories, a card of the value (Clément Cazaud, asked whether
+ * there were data enough: "Oui, l'ajouter"): the stories still across their hand, the other cards of the value under
+ * them in one row, as many columns as they are; the context two rows of three.
  */
-const groundingPanels = [
-  { icon: 'trending-up', title: 'SAF delivers Poesis', label: 'Its outcomes', items: delivery, role: 'outcomes' },
-  { icon: 'org-agents', title: 'SAF runs Poesis', label: 'Its organization', items: runs, role: 'context' },
-  { icon: 'layers', title: 'SAF builds Poesis', label: 'Its platform', items: builds, role: 'context' },
+const groundingHands = [
+  { title: 'SAF delivers Poesis', items: delivery, value: true },
+  { title: 'SAF builds Poesis', items: builds, value: false },
+  { title: 'SAF runs Poesis', items: runs, value: false },
 ];
+/** The id of an indicator's face, from its name. */
+const groundingId = (name: string) => `grounding-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+/** A figure as its card and its face write it, the thousands apart. */
+const figureOf = (item: Indicator) => item.value.toLocaleString('en-US');
 /** YouTube, once it opens: demos beside the use cases, tutorials in what the community gives (27 November 2026). */
 const youtube = channels.find((channel) => channel.key === 'youtube');
 
@@ -375,14 +393,15 @@ const storyBeats = Object.entries({
 /**
  * The sections above "Get started", in the order they are read (Clément Cazaud, 27 and 28 November 2026): each ends
  * with "Get started" and "See" the next one; the last, just above it, with "Get started" alone, as every section
- * under it. The grounding last since 4 December 2026 (Clément Cazaud: "then place the grounding above the paths").
+ * under it. The grounding just below the solution since 5 December 2026 (Clément Cazaud: "move the grounding just below
+ * the solution section"), the last from 4 December 2026 ("then place the grounding above the paths").
  */
 const aboveGuide = [
   { id: 'concerns', name: 'the concerns' },
   { id: 'use-case', name: 'the use cases' },
   { id: 'solution', name: 'the solution' },
-  { id: 'open-source', name: 'the open source DNA' },
   { id: 'grounding', name: 'the grounding' },
+  { id: 'open-source', name: 'the open source DNA' },
 ];
 const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => section.id === id) + 1];
 ---
@@ -410,7 +429,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
           roadmap sells (poesis#64, #63, #65): built from proven methods, fitted to the client's models and tools, in the
           assistants the teams use; run within the client's rules, checked, gated by a human, improving itself. Then
           Clément Cazaud's own wording of the first two (the same day), and the third a summary of the outcomes the page
-          details next, class by class, under the title it leads to ("Industrial-grade AI operations.", which opens it, word for word; since 5 December 2026 "Industrial-grade AI operations, encoding and executing expertise, under your deterministic control."). Then the first says
+          details next, class by class, under the title it leads to ("Industrial-grade AI operations.", word for word; for a few hours on 5 December 2026 "Industrial-grade AI operations, encoding and executing expertise, under your deterministic control.", which it opened). Then the first says
           what the framework encodes, your expertise, in the slogan's word, and the third is labelled Outcome, what it is,
           not a third phase (Clément Cazaud, 1 December 2026; Grow until then). Then the third says what your operations
           become, in the words of that title, where it said your AI operations alone (Clément Cazaud, 2 December 2026: "too
@@ -445,15 +464,13 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container">
       <div class="band-head">
         <p class="eyebrow">{eyebrowOf('concerns')}</p>
-        {/* What the concerns come to, opening on the outcome of the hero, word for word. Since 5 December 2026, in
-            Clément Cazaud's words, one sentence after the slogan (src/data/slogan.ts), chosen over the value said
-            directly: what the framework does with expertise, and under whose control. Two sentences until then (Clément
-            Cazaud, 1 December 2026: "Industrial-grade AI operations. No AI pain points."), the second, from 4 December
-            2026, "More output, higher quality, less waste, under your control.": what productivity, quality and cost
-            efficiency bring, then the control the five other classes give; "less waste", not "lower costs", as the
-            harness gives each step the best-scoring model of the catalog, the cheaper only between equals. Broken
-            between its phrases, never inside one, where a line does not hold them. */}
-        <h2 id="concerns-title" class="phrases"><span>Industrial-grade AI operations,</span> <span>encoding and executing expertise,</span> <span>under your deterministic control.</span></h2>
+        {/* What the concerns come to: the outcome of the hero, word for word, alone (Clément Cazaud, 5 December 2026:
+            "Industrial-grade AI operations."). Earlier that day, in his words, one sentence after the slogan
+            (src/data/slogan.ts), "Industrial-grade AI operations, encoding and executing expertise, under your
+            deterministic control.", broken between its phrases; two sentences until then (1 December 2026:
+            "Industrial-grade AI operations. No AI pain points."), the second, from 4 December 2026, "More output, higher
+            quality, less waste, under your control." */}
+        <h2 id="concerns-title">Industrial-grade AI operations.</h2>
       </div>
       {/* A deck of cards (Clément Cazaud, 28 November 2026): eight classes, supervision and regulation back among
           them, each shown by its suit; the one picked lands on the table with all it holds (src/data/outcomes.ts). */}
@@ -466,8 +483,10 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container intro--demo-band">
       <div class="band-head band-head--line">
         <p class="eyebrow">{eyebrowOf('use-case')}</p>
-        {/* Clément Cazaud, 4 December 2026, in his words ("See a SAF agentic organization at work." until then). */}
-        <h2 id="use-case-title">See an agentic organization executing your expertise.</h2>
+        {/* Clément Cazaud, 5 December 2026, in his words, the titles of the page said without a verb ("See an agentic
+            organization executing your expertise." from 4 December 2026, "See a SAF agentic organization at work." until
+            then). */}
+        <h2 id="use-case-title">A SAF agentic organization executing your expertise.</h2>
       </div>
       <AgentPrompt id="home-prompt" source="home" />
       {youtube && <p class="demo-more"><a href={youtube.href} {...externalLinkAttributes} data-track="audience_follow_click" data-track-id="home-use-case-youtube"><Icon name="youtube" size={18} /> More demos on YouTube</a></p>}
@@ -477,13 +496,14 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
 
   <section class="band band--raised" id="solution" aria-labelledby="solution-title">
     <div class="container">
-      {/* Its title on one line where the screen allows it (Clément Cazaud, 29 November 2026). */}
+      {/* Its title on one line where the screen allows it (Clément Cazaud, 29 November 2026); without its verb since
+          5 December 2026 ("See the SAF agentic framework at runtime." until then). */}
       <div class="band-head band-head--line">
         <p class="eyebrow">{eyebrowOf('solution')}</p>
-        <h2 id="solution-title">See the SAF agentic framework at runtime.</h2>
+        <h2 id="solution-title">The SAF agentic framework at runtime.</h2>
       </div>
       <div class="components components--runtime" data-solution-flow>
-        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime, with its hooks and its tools. The plugin embeds the SAF Agentic Organization, made of its constituents, the SAF Agentic Harness, made of its features, and the SAF Agentic Workspace, made of your context tools; the constituents of the organization are declared to the harness. As the organization's agents work, the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. Your context tools are the ones you choose to integrate into the workspace, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files under Git, a backlog in Jira, reached through an MCP server. The tools of the agent runtime read your context tools and write into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
+        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime, with its hooks and its tools. The plugin embeds the SAF Agentic Organization, made of its constituents, the SAF Agentic Harness, made of its features, and the SAF Agentic Workspace, made of your context tools; the constituents of the organization are declared to the harness. As the organization's agents work, the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. Your context tools are the ones you choose to integrate into the workspace, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files, a backlog in Jira, reached through an MCP server. The tools of the agent runtime read your context tools and write into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
         {/* The window of the AI assistant of the use cases, seen from behind (Clément Cazaud, 30 November 2026): the
             same frame and the same bar, its dots and its title, mirrored by the styles as one sees a window from its
             back, to show what happens behind the scene (2 December 2026: "as we had done before, the other way round");
@@ -578,12 +598,70 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     </div>
   </section>
 
-  <section class="band" id="open-source" aria-labelledby="open-source-title">
+  {/* The grounding (src/pages/index.astro, groundingHands): SAF builds and runs Poesis. Just below the solution since
+      5 December 2026 (Clément Cazaud: "move the grounding just below the solution section"): the framework the visitor
+      has just seen at runtime, proved on Poesis; above the paths from 4 December 2026, where they landed until then. A
+      deck of cards since the same day, as the concerns and the community are ("Make the grounding section in format of
+      outcomes and open source sections"): three hands, what SAF delivers, the value, lit, then the organization it runs
+      and the platform it builds, the context of it; each card an indicator, its figure where the other decks have an
+      icon; the card picked moves to the table, its figure and what it counts, then what that covers
+      (src/scripts/outcome-deck.ts). Three boxes of SAF, drawn as those of the solution, until then. Without the
+      script, every face shows, one under the other. On the plain ground, the community under it on the raised one, so
+      that the bands still alternate. */}
+  <section class="band" id="grounding" aria-labelledby="grounding-title">
+    <div class="container">
+      <div class="band-head">
+        <p class="eyebrow">{eyebrowOf('grounding')}</p>
+        <h2 id="grounding-title">SAF builds and runs Poesis.</h2>
+      </div>
+      <div class="grounding">
+        <p class="grounding__lead">Since January 2026, Poesis teams have run its portfolio, its products and its delivery on SAF, and developed SAF itself that way.</p>
+        <div class="deck deck--grounding" data-deck style={`--fit:${Math.max(...groundingHands.flatMap((hand) => hand.items.flatMap((item) => `${item.name} ${item.per ?? ''}`.trim().split(/\s+/).map((word) => word.length))))};--per-fit:${Math.max(...groundingHands.flatMap((hand) => hand.items.map((item) => item.per?.length ?? 0)))}`}>
+          <div class="deck__hands">
+            {groundingHands.map((hand) => (
+              <div class="deck__side">
+                <p class="deck__group">{hand.title}</p>
+                <div class:list={['deck__hand', { 'deck__hand--value': hand.value }]} data-deck-hand aria-label={hand.title} style={`--cards:${hand.items.length};--columns:${hand.value ? hand.items.length - 1 : Math.ceil(hand.items.length / 2)}`}>
+                  {hand.items.map((item, at) => (
+                    <button class:list={['deck__card', { 'deck__card--wide': hand.value && at === 0 }]} type="button" data-deck-card>
+                      <span class:list={['deck__figure', { 'is-value': hand.value }]}>{item.average && <span class="grounding__average" aria-hidden="true">⌀</span>}{figureOf(item)}{item.unit && <span class="grounding__unit">{item.unit}</span>}</span>
+                      <span class="deck__name">{item.name}{item.per && <span class="deck__per"> {item.per}</span>}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="deck__table" data-deck-table>
+            <p class="deck__hint" data-deck-hint>Pick a card.</p>
+            {groundingHands.flatMap((hand) => hand.items.map((item) => (
+              <article class:list={['deck__face deck__face--plain grounding__face', { 'grounding__face--value': hand.value }]} id={groundingId(item.name)} data-deck-face>
+                {/* The figure and what it counts, its title; an average marked ⌀, its word for screen readers and on hover
+                    (src/data/grounding.ts). */}
+                <h3 class="grounding__head"><span class="grounding__value">{item.average && <span class="grounding__average" title="Average"><span aria-hidden="true">⌀</span><span class="sr-only">Average: </span></span>}<span class="grounding__number">{figureOf(item)}</span>{item.unit && <span class="grounding__unit">{item.unit}</span>}</span> <span class="grounding__name">{item.name}</span>{item.per && <span class="grounding__per"> {item.per}</span>}</h3>
+                {/* What it is, then what it is made of, then more on it; the work before Gen AI, with AI assistants and with
+                    SAF, informally, in its unit and its colour, how each is worked out and its sources, named and not
+                    linked, in a tooltip, on hover or on focus, the mark of more beside it, kept with the last word; last,
+                    apart, what it says of other teams (src/data/grounding.ts). */}
+                <div class="grounding__what"><p class="grounding__detail">{item.detail}</p>{item.list && <ul class="grounding__list">{item.list.map((entry) => <li>{entry}</li>)}</ul>}{item.more && <p class="grounding__more">{item.more}</p>}{item.compared?.map((other, index) => <span class="grounding__compared" tabindex="0" aria-describedby={`${groundingId(item.name)}-tip-${index}`}><span class="grounding__compared-label">{other.label}:</span> {other.value.replace(/\s\S+$/, ' ')}<span class="grounding__compared-end">{other.value.split(' ').at(-1)}<Icon name="info" size={13} /></span><span class="grounding__tip" role="tooltip" id={`${groundingId(item.name)}-tip-${index}`}>{other.note}</span></span>)}{item.caveat && <p class="grounding__caveat">{item.caveat}</p>}</div>
+              </article>
+            )))}
+          </div>
+        </div>
+      </div>
+      <PathCta source="grounding" direction="down" next={nextOf('grounding')} />
+    </div>
+  </section>
+
+  <section class="band band--raised" id="open-source" aria-labelledby="open-source-title">
     <div class="container">
       <div class="band-head">
         <p class="eyebrow">{eyebrowOf('open-source')}</p>
-        {/* Clément Cazaud, 29 November 2026 (it was "Built in the open, with its open source community."). */}
-        <h2 id="open-source-title">Get free support from the open source community and become part of it.</h2>
+        {/* Clément Cazaud, 5 December 2026, without its verb ("Get free support from the open source community and
+            become part of it." from 29 November 2026, "Built in the open, with its open source community." until then);
+            what it asks taken off that evening ("Free support from the open source community."), its cards still saying
+            how you give back. */}
+        <h2 id="open-source-title">Free support from the open source community.</h2>
       </div>
       {/* The community as a deck of cards, as the outcomes are (Clément Cazaud, 28 November 2026): two hands, what the
           community gives you and how you give back, side by side in one row, each under its name (the same day); the
@@ -621,43 +699,6 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     </div>
   </section>
 
-  {/* The grounding (src/pages/index.astro, groundingPanels): SAF builds and runs Poesis. What it delivers, the value,
-      across the width, then the organization it runs and the platform it builds, the context, side by side; each a box
-      of SAF as in the solution, its indicators as rows, the figure first. Above the paths since 4 December 2026 (Clément Cazaud: "then place the grounding above the paths"), the last
-      section the visitor reads before choosing one; where they landed until then. On the raised ground, the paths
-      on the plain one, so that the bands still alternate. */}
-  <section class="band band--raised" id="grounding" aria-labelledby="grounding-title">
-    <div class="container">
-      <div class="band-head">
-        <p class="eyebrow">{eyebrowOf('grounding')}</p>
-        <h2 id="grounding-title">SAF builds and runs Poesis.</h2>
-      </div>
-      <div class="grounding">
-        <p class="grounding__lead">Since January 2026, Poesis teams have run its portfolio, its products and its delivery on SAF, and developed SAF itself that way.</p>
-        <div class="grounding__panels">
-          {groundingPanels.map((panel) => (
-            <SolutionCard class={`grounding__${panel.role}`} icon={panel.icon} product={panel.title} features={[]}>
-              <p class="component__label">{panel.label}</p>
-              <ul class="grounding__figures">
-                {panel.items.map((item) => (
-                  <li class="grounding__figure">
-                    {/* An average is marked ⌀, its word for screen readers and on hover (src/data/grounding.ts). */}
-                    <span class="grounding__value">{item.average && <span class="grounding__average" title="Average"><span aria-hidden="true">⌀</span><span class="sr-only">Average: </span></span>}<span class="grounding__number">{item.value.toLocaleString('en-US')}</span>{item.unit && <span class="grounding__unit">{item.unit}</span>}</span>
-                    {/* Under what it covers, the work before AI and with AI assistants, informally, in its unit and its
-                        colour; how each is worked out and its sources, named and not linked, in a tooltip, on hover
-                        or on focus, the mark of more beside it, kept with the last word (src/data/grounding.ts). */}
-                    <div class="grounding__what"><span class="grounding__name">{item.name}</span> <span class="grounding__detail">{item.detail}</span>{item.list && <ul class="grounding__list">{item.list.map((entry) => <li>{entry}</li>)}</ul>}{item.compared?.map((other, index) => <span class="grounding__compared" tabindex="0" aria-describedby={`grounding-tip-${item.name.replaceAll(' ', '-')}-${index}`}><span class="grounding__compared-label">{other.label}:</span> {other.value.replace(/\s\S+$/, ' ')}<span class="grounding__compared-end">{other.value.split(' ').at(-1)}<Icon name="info" size={13} /></span><span class="grounding__tip" role="tooltip" id={`grounding-tip-${item.name.replaceAll(' ', '-')}-${index}`}>{other.note}</span></span>)}</div>
-                  </li>
-                ))}
-              </ul>
-            </SolutionCard>
-          ))}
-        </div>
-      </div>
-      <PathCta source="grounding" direction="down" next={nextOf('grounding')} />
-    </div>
-  </section>
-
   {/* "The paths" (named so on 30 November 2026; "Get started" until then, which the buttons leading here still say),
       the former "Find your path" and the CRO's closing in one (Clément Cazaud, 28 November 2026): the visitor's
       domain, then the three situations, a simple card each; the visitor selects their path from their starting point,
@@ -668,7 +709,9 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container">
       <div class="band-head">
         <p class="eyebrow">{eyebrowOf('get-started')}</p>
-        <h2 id="get-started-title">Get your path to becoming an agentic organization.</h2>
+        {/* Without its verb since 5 December 2026 (Clément Cazaud; "Get your path to becoming an agentic organization."
+            until then). */}
+        <h2 id="get-started-title">Your path to becoming an agentic organization.</h2>
       </div>
       {/* Two ways in (Clément Cazaud, 2 December 2026, at the request of the CRO): first Poesis, from a first call, its
           Discovery, which takes the visitor by the hand to a proposal, with nothing to read first (src/data/services.ts:
@@ -679,7 +722,9 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
           it by a discreet or flashy separator, in the colour of the site"). */}
       <div class="ways">
         <div class="ways__poesis" data-poesis-way>
-          <h3 class="tree__title">Find your path with Poesis</h3>
+          {/* "With Poesis" since 5 December 2026 (Clément Cazaud), under the title that says the path ("Find your path with
+              Poesis" until then). */}
+          <h3 class="tree__title">With Poesis</h3>
           {/* The demo, a line over it leading to it, as the domain has its label (Clément Cazaud, 3 December 2026: "add a
               little text above it to lead to it"); at its natural width (the same day), as wide as its column for an
               hour. */}
@@ -705,9 +750,10 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
         {/* "Or", blended into the line between the two ways (Clément Cazaud, 3 December 2026). */}
         <span class="ways__rule" aria-hidden="true"><span class="ways__or">or</span></span>
         <div class="ways__guide">
-      {/* "Find your path with the community guide" (Clément Cazaud, 3 December 2026; "in the guide, with the community"
-          until then). */}
-      <h3 class="tree__title">Find your path with the community guide</h3>
+      {/* "With the community guide" (Clément Cazaud, 5 December 2026), as "With Poesis", without a full stop as neither
+          has one; "Find your path with the community guide" from 3 December 2026, "in the guide, with the community"
+          until then. */}
+      <h3 class="tree__title">With the community guide</h3>
       <div class="tree" data-tree>
         {/* The domain, one choice with the use cases' (src/scripts/domain-choice.ts); nothing chosen beforehand. */}
         <div class="tree__domain">
@@ -756,8 +802,9 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
     <div class="container">
       <div class="band-head">
         <p class="eyebrow">{eyebrowOf('questions')}</p>
-        {/* Clément Cazaud, 29 November 2026 (it was "Questions about agentic organizations and the agentic framework."). */}
-        <h2 id="questions-title">Find your answers.</h2>
+        {/* Clément Cazaud, 5 December 2026 ("Find your answers." from 29 November 2026, "Questions about agentic
+            organizations and the agentic framework." until then). */}
+        <h2 id="questions-title">Your questions &amp; answers.</h2>
       </div>
       <Faq items={homeFaq} />
       <PathCta source="questions" />

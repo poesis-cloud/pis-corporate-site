@@ -2,8 +2,11 @@
  * outcome-deck.ts — the outcomes as a deck of cards (Clément Cazaud, 28 November 2026;
  * src/components/OutcomeDeck.astro), and the open source community the same way (the same day). A card picked in the row leaves it and moves to the table, where
  * it opens on all it holds; the card that was on the table goes back to its place in the row. Sober,
- * not a game (the same day): straight moves, no tilt, no turning over. When the deck first comes into
- * view, its first card is dealt, so that the visitor sees how it works; nothing else moves by itself.
+ * not a game (the same day): straight moves, no tilt, no turning over. The first card is open from the
+ * start (Clément Cazaud, 5 December 2026: "Make first card open by default"; dealt when the deck first came
+ * into view until then); nothing moves by itself. The card open stays whole in its row, marked as the one
+ * open, its state its aria-selected (the same day: "Don't make them dim, but you can mark them
+ * differently"; its place left empty until then).
  *
  * The cards are tabs on the ARIA pattern: arrows, Home and End move from card to card. The moves are
  * drawn by a stand-in of the card (only its box and its opacity change), so the face itself never
@@ -74,7 +77,6 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
     for (const animation of root.getAnimations({ subtree: true })) animation.finish();
     for (const proxy of root.querySelectorAll('.deck__proxy')) proxy.remove();
     for (const face of faces) face.classList.remove('is-arriving');
-    for (const card of cards) card.classList.remove('is-returning');
   };
   const done = async (animation: Animation, token: number) => {
     try { await animation.finished; } catch { return false; }
@@ -107,7 +109,6 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
     const move = proxy.animate([px(from), px(to)], { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
     if (!(await done(move, token))) return;
     proxy.remove();
-    card.classList.remove('is-returning');
   };
 
   const select = (index: number, how: { focus?: boolean; animate?: boolean } = {}) => {
@@ -125,7 +126,6 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
       const on = i === index;
       card.setAttribute('aria-selected', String(on));
       card.tabIndex = on ? 0 : -1;
-      card.classList.toggle('is-out', on);
     });
     faces.forEach((face, i) => face.classList.toggle('is-on', i === index));
     if (footnote) faces[index].append(footnote);
@@ -133,10 +133,7 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
     const after = table.offsetHeight;
     if (after !== before) table.animate([{ height: `${before}px` }, { height: `${after}px` }], { duration: 360, easing: 'cubic-bezier(.4, 0, .2, 1)' });
     faces[index].classList.add('is-arriving');
-    if (previous >= 0 && back) {
-      cards[previous].classList.add('is-returning');
-      void putBack(previous, back, token);
-    }
+    if (previous >= 0 && back) void putBack(previous, back, token);
     void deal(index, token);
   };
 
@@ -151,15 +148,6 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
   });
 
   root.classList.add('is-enhanced');
-  // The first card is dealt when the table comes into view; with reduced motion, it is simply there.
-  if (!motion.matches || !('IntersectionObserver' in window)) {
-    select(0, { animate: false });
-    return;
-  }
-  const watch = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    watch.disconnect();
-    window.setTimeout(() => { if (current < 0) select(0); }, 280);
-  }, { threshold: 0.35 });
-  watch.observe(table);
+  // The first card is open from the start, on the table as the page shows it.
+  select(0, { animate: false });
 });

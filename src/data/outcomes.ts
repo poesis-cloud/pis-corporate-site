@@ -101,8 +101,9 @@ export interface OutcomeSuit {
   points: OutcomePoint[];
 }
 
-/** What every card compares with, said once in the page and shown at the foot of the card that is open. */
-export const withoutPoesis = 'Without Poesis means AI operations as commonly run today, not yet industrial-grade: an AI assistant used as it comes, prompted task by task, outside any defined workflow. The harness is the part of SAF outside the model: it resolves each step of a workflow, checks its conditions and refuses the writes an agent’s role does not grant.';
+/** What every card compares with, said once in the page and shown at the foot of the card that is open. What the harness
+ * is, said there too until 5 December 2026 (Clément Cazaud: "Remove it from the concerns section"). */
+export const withoutPoesis = 'Without Poesis means AI operations as commonly run today, not yet industrial-grade: an AI assistant used as it comes, prompted task by task, outside any defined workflow.';
 
 export const outcomeSuits: OutcomeSuit[] = [
   {

@@ -1,9 +1,14 @@
 ---
 /**
  * Footer (Clément Cazaud, 29 November 2026): the name and the slogan of Poesis, then its columns, SAF, Services, Docs,
- * Knowledge, Insights (since 2 December 2026), Legal, Privacy and Company (src/data/site-navigation.ts), and the
- * copyright. The channels are in the menu, not here; the notice of the trademarks is in the legal notice, under
- * Intellectual property.
+ * Knowledge, Insights (since 2 December 2026), Privacy and Company (src/data/site-navigation.ts), and the copyright.
+ * The channels are in the menu, not here; the notice of the trademarks is in the legal notice, under Intellectual
+ * property.
+ *
+ * One grid since 5 December 2026 (Clément Cazaud: "The footer layout is poorly structured... Poesis logo and slogan is
+ * just thrown on top, and it miss overall consistency and harmony. Make it look nice."): the name and the slogan its
+ * first column, beside the groups of links rather than above them (src/styles/site.css, "footer"). Each group says
+ * which it is (data-group), for the one that runs the length of two rows.
  */
 import Icon from './Icon.astro';
 import { footerNavigation } from '../data/site-navigation.ts';
@@ -29,7 +34,7 @@ const year = new Date().getFullYear();
         <p class="footer-tag">{slogan}</p>
       </div>
       {footerNavigation.map((group) => (
-        <nav aria-label={group.label}>
+        <nav aria-label={group.label} data-group={group.label.toLowerCase()}>
           <h2>{group.label}</h2>
           <ul>
             {group.items.map((item) => (

@@ -1067,12 +1067,6 @@ a {
   margin: 0 0 1rem;
 }
 
-/* A title in phrases breaks between them, never inside one, where a line does not hold them (Clément Cazaud,
-   1 December 2026, for the title of The concerns, then two sentences; its three phrases since 5 December 2026). */
-.phrases > span {
-  display: inline-block;
-}
-
 /* A title kept on one line where the screen allows it. */
 .band-head--line {
   max-width: none;
@@ -1610,7 +1604,8 @@ h3.stack-gap {
 }
 
 /* The flows, drawn over the boxes as the hero draws its own (src/scripts/solution-flow.ts, src/components/PeerMirror.astro;
-   Clément Cazaud, 30 November 2026). A link: fine round dots, shading from the sky to the teal. A branch: a thin solid
+   Clément Cazaud, 30 November 2026). A link: shading from a faint teal to the teal (from the sky until 5 December 2026:
+   "there are still some blue items in agent runtime tools!"); a read lit as a write. A branch: a thin solid
    curve, as the hero's tree of agents. What passes: a capsule of light, while its route lights up and glows; the port
    at its end swells as it arrives. The verdict on a write turns the route and the capsule red or green. Once they are
    drawn, the plain lines of the styles, there for a page without scripts, step aside. */
@@ -1646,7 +1641,7 @@ h3.stack-gap {
   stroke-opacity: .8;
 }
 
-.flow__stop--from { stop-color: var(--accent-2); }
+.flow__stop--from { stop-color: var(--accent); stop-opacity: .35; }
 .flow__stop--to { stop-color: var(--accent); }
 
 .flow--branch .flow__track {
@@ -1668,11 +1663,6 @@ h3.stack-gap {
   stroke-width: 3;
   opacity: 0;
   filter: drop-shadow(0 0 4px var(--accent));
-}
-
-.flow.is-read :is(.flow__route, .flow__pulse) {
-  stroke: var(--accent-2);
-  filter: drop-shadow(0 0 3px var(--accent-2));
 }
 
 /* The answer of the harness, in the tones of the drawing (Clément Cazaud, 2 December 2026: "the checks and crosses,
@@ -1698,7 +1688,7 @@ h3.stack-gap {
 
 /* The constituents of the organization, declared to the harness (Clément Cazaud, 30 November 2026: "add a tip to the
    declared relation from the organization to the harness; make it of closely spaced dots"): not a flow, nothing passes
-   along it; a line of fine round dots, one every 3 pixels, shading from the sky to the teal, an open tip at the harness
+   along it; a line of fine round dots, one every 3 pixels, shading from a faint teal to the teal, an open tip at the harness
    (2 December 2026: "the arrow between the organization and the harness is coarse; more refined, finer"). */
 .flow--declared .flow__track {
   stroke-width: 1.1;
@@ -1749,7 +1739,7 @@ h3.stack-gap {
 /* On a wide screen the name of the declarations is written down their narrow gap (Clément Cazaud, 2 December 2026:
    "vertical, coherent; it leaves room to scale the boxes"); since 4 December 2026 the commands and the I/O go up from
    the agent runtime, their names written across, beside them, as on a narrow screen. */
-@media (min-width: 900px) {
+@media (min-width: 1152px) {
   .components--runtime .flows__labels .runtime__config-label {
     writing-mode: vertical-rl;
   }
@@ -1763,11 +1753,22 @@ h3.stack-gap {
    columns of the runtime harmoniously with the 3 cards above"): its name under the organization, its hooks under the
    harness and its tools under the workspace, each starting where its card starts, and the links between them go
    straight up.
+   Since 5 December 2026 the cards as narrow as their lines, none of which breaks (Clément Cazaud: "reduce the width of
+   solution cards. but lines of their content must never break (minimal width)"), and as wide as each other (later that
+   day: "min width or the cards are the same for all cards... coherence!"): the three columns of the cards one width,
+   that of the widest of what they hold, the parts of the agent runtime included, and the window as wide as its
+   columns, on the left of the section, where its title starts (the same day: "The mac window should be aligned to the
+   left"; in the middle for a few hours); each card as narrow as its own lines for a few hours, the three sharing the
+   width of the page until then. Side by side from 1152px, where they hold so (below); from 900px until 5 December 2026,
+   from 1024px for a few hours.
    The prompts and tool calls of the organization's agents were drawn as a link down to the agent runtime until
    30 November 2026 (Clément Cazaud: "remove the link prompts and tool calls"). */
 .runtime {
   display: grid;
-  grid-template-columns: var(--frame-pad) minmax(0, 1fr) var(--config-w) minmax(0, 1fr) var(--config-w) minmax(0, 1fr) var(--frame-pad);
+  grid-template-columns: var(--frame-pad) 1fr var(--config-w) 1fr var(--config-w) 1fr var(--frame-pad);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: 0;
   grid-template-rows: auto auto var(--link-h) auto;
   grid-template-areas:
     "head head head head head head head"
@@ -1778,6 +1779,13 @@ h3.stack-gap {
   border: 1px dashed var(--line-strong);
   border-radius: calc(var(--radius-lg) + 6px);
   background: rgba(148, 197, 222, .03);
+}
+
+/* Side by side, no line of a card breaks, nor a name in the agent runtime: the cards are as wide as the longest line. */
+@media (min-width: 1152px) {
+  .components--runtime :is(.component__product, .component__features > li, .tools__row, .tools__artifact, .runtime__name, .runtime__item-name) {
+    white-space: nowrap;
+  }
 }
 
 .runtime__head {
@@ -1791,7 +1799,7 @@ h3.stack-gap {
 
 /* On a desktop the solution holds in one screen (Clément Cazaud, 27 November 2026): the features
    closer together, the links between the boxes shorter. */
-@media (min-width: 900px) {
+@media (min-width: 1152px) {
   .components--runtime .component {
     padding-block: 1rem 1.05rem;
   }
@@ -1865,15 +1873,11 @@ h3.stack-gap {
   text-indent: 0;
 }
 
-/* Written to, or read: the tool lit, teal for a write, sky for a read; the artifact written, lit as it lands. */
-.tools__tool.is-written > .tools__row {
+/* Written to, or read: the tool lit in the teal; the artifact written, lit as it lands. A read in the sky until
+   5 December 2026 (Clément Cazaud: "there are still some blue items in agent runtime tools!"). */
+.tools__tool:is(.is-written, .is-read) > .tools__row {
   background: var(--accent-soft);
   color: var(--accent-ink);
-}
-
-.tools__tool.is-read > .tools__row {
-  background: rgba(56, 189, 248, .12);
-  color: var(--accent-2);
 }
 
 .tools__artifact.is-new {
@@ -1910,7 +1914,7 @@ h3.stack-gap {
 }
 
 /* Its name keeps its height: its boxes take the room, each as tall as the tallest. */
-@media (min-width: 900px) {
+@media (min-width: 1152px) {
   .plugin {
     grid-template-rows: auto 1fr;
   }
@@ -1954,13 +1958,9 @@ h3.stack-gap {
 .plugin .runtime__harness { grid-column: 4; }
 .plugin .tools { grid-column: 6; }
 
-/* The boxes stand out from the frames around them: a coloured edge (Clément Cazaud, 27 November 2026). The harness of
-   the agent runtime, though not SAF's, has the same since 1 December 2026 ("same frame as SAF harness and org"); so have
-   the boxes of the grounding. */
-:is(.components--runtime, .grounding) .component {
-  border-color: rgba(45, 212, 191, .6);
-  box-shadow: 0 0 0 1px rgba(45, 212, 191, .18), 0 0 32px -14px rgba(45, 212, 191, .55);
-}
+/* The boxes have the edge of every card of the site (Clément Cazaud, 5 December 2026: "Make all cards edges
+   consistent... actually some don't have same edge color than others"): a coloured edge from 27 November 2026, which
+   the skin drew as a hairline on a dark ground but a light ground kept in teal. */
 
 /* Between the organization and the harness: its constituents, declared to the harness, a line with a tip at the
    harness; its name under it, on two lines where the gap is short. */
@@ -2054,8 +2054,8 @@ h3.stack-gap {
    the cards, exactly ("the style of the name of the hooks is not at all the one of the names of the features and the
    constituents"), its chevron at its start; lit over its whole fixed place while it fires ("the background of the
    hook's name takes all its fixed place, beside the hooks"). Since 4 December 2026 the tool called, beside it, drawn
-   alike, where the link to the workspace leaves: lit in the teal of a write while it writes, in the sky of a read while
-   it reads, as the context tool it writes or reads. */
+   alike, where the link to the workspace leaves: lit in the teal while it writes or reads, as the context tool it writes
+   or reads; a read in the sky until 5 December 2026 ("there are still some blue items in agent runtime tools!"). */
 .runtime__item {
   display: flex;
   flex: 1;
@@ -2088,22 +2088,13 @@ h3.stack-gap {
   transform: translateY(-50%);
 }
 
-.runtime__item:is(.is-firing, .is-written, .is-called) .runtime__item-name {
+.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
 
-.runtime__item:is(.is-firing, .is-written, .is-called) .runtime__item-name::before {
+.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name::before {
   background: var(--accent);
-}
-
-.runtime__item.is-read .runtime__item-name {
-  background: rgba(56, 189, 248, .12);
-  color: var(--accent-2);
-}
-
-.runtime__item.is-read .runtime__item-name::before {
-  background: var(--accent-2);
 }
 
 /* The link of the commands: up, from the agent runtime to the harness, a hairline in the middle of the gap, its name
@@ -2232,14 +2223,17 @@ h3.stack-gap {
    workspace, and the agent runtime lies under the plugin, its name, its hooks and its tools one under the other, each
    part its band at its start (Clément Cazaud, 2 December 2026: "on mobile, put the agent runtime horizontal, under SAF
    as plugin"). The commands go up from it on the left, behind the workspace, to the harness; the I/O on the right, to
-   the workspace just above (src/scripts/solution-flow.ts). */
-@media (max-width: 899px) {
+   the workspace just above (src/scripts/solution-flow.ts). Below 1152px since 5 December 2026, where the three cards
+   side by side, as wide as each other, would break a line (899px until then, 1023px for a few hours); the window as
+   wide as its cards there too, the width of the page at most. */
+@media (max-width: 1151px) {
   .components,
   .components--runtime {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .runtime {
+    width: auto;
     grid-template-columns: var(--frame-pad) minmax(0, 1fr) minmax(0, 1fr) var(--frame-pad);
     grid-template-areas: "head head head head" "plugin plugin plugin plugin" ". commands io ." "host host host host";
   }
@@ -2271,6 +2265,20 @@ h3.stack-gap {
   }
 }
 
+/* On a phone too, no line of a card breaks, down to a screen 360px wide (Clément Cazaud, 5 December 2026: "lines of
+   their content must never break"): the room between the nested boxes narrower, and the URIs of the workspace a little
+   smaller where the screen is narrower than 390px, the longest of them 34 characters. Narrower still, a URI wraps after
+   a slash, and a name between its words. */
+@media (max-width: 479px) {
+  .components--runtime {
+    --frame-pad: .7rem;
+  }
+
+  .components--runtime .tools__artifact {
+    font-size: min(var(--text-xs), 3.2vw);
+  }
+}
+
 @keyframes artifact-send-up {
   0% { top: 100%; opacity: 0; }
   15% { opacity: 1; }
@@ -2284,13 +2292,16 @@ h3.stack-gap {
   100% { top: 0; opacity: 0; }
 }
 
-/* The grounding (Clément Cazaud, 1 December 2026: "SAF builds and runs Poesis"): above the paths since 4 December 2026,
-   where they landed until then. Three boxes of SAF, drawn as those of the solution: what SAF delivers, the value,
-   across the width; under it, side by side, the organization it runs and the platform it builds, the context of it
-   (Clément Cazaud, 5 December 2026: "the 2 first cards are context, the last one is the one giving the value... need to
-   expose it more than others"; "balance height of each card"; three abreast until then, the value last). Their
-   indicators as rows, the figure first, in the mono of the instruments, its digits lined up, then what it counts and
-   what that covers. One under the other on a narrow screen, the value first. */
+/* The grounding (Clément Cazaud, 1 December 2026: "SAF builds and runs Poesis"): just below the solution since
+   5 December 2026, a deck of cards, as the concerns and the community are (the same day: "Make the grounding section in
+   format of outcomes and open source sections. Propose more cards."). Three hands, what SAF delivers, the value, then
+   the organization it runs and the platform it builds, the context of it; each card an indicator, its figure in the
+   mono of the instruments where the other decks have an icon, what it counts under it. The value lit, its cards the
+   wider (the same day: "the 2 first cards are context, the last one is the one giving the value... need to expose it
+   more than others"); the context unlit. On a wide screen the three hands side by side, in two rows; narrower, one
+   under the other, each in one row; on a phone, each a row the thumb slides, as the other decks. On the table, the
+   face of the card picked: its figure and what it counts, then what that covers. Three boxes of SAF, their indicators
+   as rows, until then. */
 .grounding {
   margin-top: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
 }
@@ -2301,49 +2312,92 @@ h3.stack-gap {
   color: var(--ink-soft);
 }
 
-.grounding__panels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, .5rem + 1.5vw, 1.75rem);
-}
-
-.grounding__panels > .grounding__outcomes {
-  grid-column: 1 / -1;
-}
-
-/* Each box as tall as its row, its rows sharing what is left of it: two boxes side by side end together, their
-   hairlines spread alike. */
-.grounding__panels > .component {
-  grid-template-rows: auto auto 1fr;
-  align-content: stretch;
-}
-
-/* The figures of a box on one column, as wide as its widest (4 December 2026: the lines of code, in thousands), so that
-   its words start on one line. */
-.grounding__figures {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.grounding__figure {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  padding: .7rem 0;
-}
-
-/* Three digits wide, with room for the sign of an average and a unit (4 December 2026), in its own size, so that every
-   figure lines up on its last character and none runs into its words. */
-.grounding__value {
-  min-width: 3.75ch;
-  font: 600 clamp(1.6rem, 1.2rem + 1vw, 2.1rem)/1 var(--font-mono);
+/* The figure of a card, where the other decks have an icon: as large as its card lets it, never above its own size,
+   its digits lined up; in the colour of the site, as the icons of the other decks are (Clément Cazaud, 5 December 2026:
+   "Make all indicators accent color like other card buttons contents"), the value the larger. The context's cards
+   unlit, on the ground of a panel, their figures in ink, until then. */
+.deck__figure {
+  font: 600 min(1.6rem, 24cqi)/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  white-space: nowrap;
+  color: var(--accent-ink);
+}
+
+.deck__figure.is-value {
+  font-size: min(2.2rem, 27cqi);
+}
+
+/* Whose pace it is, under what a card counts: a line of its own, lighter (5 December 2026: "indicate in this card
+   preview and the one of features: per product engineer"). */
+.deck__per {
+  display: block;
+  margin-top: .2em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* A card as tall as what it holds needs, wherever the hands are in rows: the figure, then its name on two lines. */
+@media (min-width: 760px) {
+  .deck--grounding .deck__card {
+    aspect-ratio: auto;
+    min-height: 6.75rem;
+  }
+}
+
+/* Narrower than a wide screen, the hands one under the other, each in one row. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .deck--grounding .deck__hand {
+    grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  }
+}
+
+/* On a wide screen the three hands side by side, each in two rows; the cards of the value the wider, each 1.4 times
+   one of the context, its three columns 4.2 of the three of each other hand. The value opens on a card as wide as its
+   hand, the stories (5 December 2026: "make stories indicator full width by removing the derivated indicator"), its
+   other cards in one row under it (the same evening, the decisions at the gates of the stories added: "Oui,
+   l'ajouter"; two columns, 2.8, until then). */
+@media (min-width: 1200px) {
+  .deck--grounding .deck__hands {
+    grid-template-columns: minmax(0, 4.2fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+
+  .deck--grounding .deck__hand {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+
+  .deck--grounding .deck__card--wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Whose pace it is on one line, a little smaller where its card is too narrow for it (--per-fit, its length in
+     letters): the cards of the value three in a row, as tall as the others. */
+  .deck--grounding .deck__per {
+    font-size: min(1em, calc(100cqi / (var(--per-fit, 20) * .7)));
+    white-space: nowrap;
+  }
+}
+
+/* The face of the card picked: its figure and what it counts, its title, at the left; at the right what that covers,
+   then what it is made of and how it compares. One under the other on a phone. */
+.deck--grounding .grounding__face {
+  grid-template-columns: minmax(11rem, max-content) minmax(0, 1fr);
+  justify-items: stretch;
+  align-items: start;
+  gap: .75rem clamp(1.25rem, 1rem + 2vw, 2.75rem);
+}
+
+.grounding__head {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+}
+
+/* The figure on the table, in the colour of the site, as on its card (5 December 2026); in ink but in the value until
+   then. */
+.grounding__value {
+  font: 600 clamp(2.2rem, 1.6rem + 1.8vw, 3.1rem)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--accent-ink);
 }
 
@@ -2361,51 +2415,34 @@ h3.stack-gap {
   font-size: .62em;
 }
 
-.grounding__what {
-  min-width: 0;
-}
-
 .grounding__name {
-  font-weight: 600;
+  font: 600 var(--text-lg)/1.3 var(--font-sans);
   color: var(--ink);
 }
 
-.grounding__detail {
+/* Whose pace it is, under the title, a line of its own: its first letter a capital, as every line of a card's
+   (5 December 2026). */
+.grounding__per {
   display: block;
-  margin-top: .1rem;
-  font-size: var(--text-sm);
+  margin-top: -.35rem;
+  font: 500 var(--text-sm)/1.4 var(--font-sans);
   color: var(--muted);
 }
 
-/* The value: its figures and their names the larger; its pace on one side, the stories then the features, its quality
-   on the other, beside them. */
-.grounding__outcomes .grounding__figures {
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: 0;
+.grounding__per::first-letter {
+  text-transform: uppercase;
 }
 
-.grounding__outcomes .grounding__figure {
-  grid-column: 1 / 3;
+.grounding__what {
+  min-width: 0;
+  max-width: 44rem;
+  padding-top: .35rem;
 }
 
-.grounding__outcomes .grounding__figure:last-child {
-  grid-column: 3 / 5;
-  grid-row: 1 / span 2;
-}
-
-.grounding__outcomes .grounding__value {
-  margin-right: 1rem;
-  font-size: clamp(2.1rem, 1.5rem + 1.6vw, 2.9rem);
-}
-
-.grounding__outcomes .grounding__name {
-  font-size: var(--text-lg);
-}
-
-/* The context: its figures smaller, in the ink of the words, so that the colour of the site lights the value alone. */
-.grounding__context .grounding__value {
-  font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem);
-  color: var(--ink);
+.grounding__detail {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
 /* What a figure is made of, one line each, a tick in its colour before each (Clément Cazaud, 4 December 2026: "evaluate
@@ -2434,6 +2471,27 @@ h3.stack-gap {
   height: .8em;
   background: var(--accent-ink);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* More on a figure, after its lines (Clément Cazaud, 5 December 2026: "Add more content (pertinent content, think) in
+   the full cards of all grounding indicators"): how it is counted, an example, what it does not say. */
+.grounding__more {
+  margin: .5rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* What a pace says of other teams, last, apart: under a hairline, the smallest (the same day: "Add in story and
+   feature indicators content cards, that what has been measured as pace with our team might sensibly differ in other
+   teams"). */
+.grounding__caveat {
+  margin: .85rem 0 0;
+  padding-top: .6rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 /* The work before AI, then with AI assistants, under what a figure covers, informally, each called so, in the colour of
@@ -2501,23 +2559,23 @@ h3.stack-gap {
   visibility: visible;
 }
 
-/* Narrower, the value in one column, its quality under its pace. */
-@media (max-width: 899px) {
-  .grounding__outcomes .grounding__figures {
-    grid-template-columns: auto minmax(0, 1fr);
+@media (max-width: 759px) {
+  .deck--grounding .grounding__face {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .grounding__outcomes .grounding__figure,
-  .grounding__outcomes .grounding__figure:last-child {
-    grid-column: 1 / -1;
-    grid-row: auto;
+  .grounding__what {
+    padding-top: 0;
   }
 }
 
-/* Narrower still, one box under the other, the value first. */
-@media (max-width: 719px) {
-  .grounding__panels {
-    grid-template-columns: minmax(0, 1fr);
+@media (prefers-reduced-motion: no-preference) {
+  .grounding__face.is-dealt > * {
+    animation: deck-in .38s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .grounding__face.is-dealt > :nth-child(2) {
+    animation-delay: .08s;
   }
 }
 
@@ -2545,10 +2603,11 @@ h3.stack-gap {
 
 /* The open-source community, as an app (Clément Cazaud, 27 November 2026): its two lists drawn as
    the outcomes' sidebar (.outcomes__side, .outcomes__tab); the item chosen, beside them. */
+/* The words of a face of the community, of the size of what the other faces say (5 December 2026, above). */
 .community__text {
-  max-width: 38rem;
+  max-width: 44rem;
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   line-height: 1.55;
   color: var(--ink);
 }
@@ -2665,17 +2724,30 @@ h3.stack-gap {
   outline-offset: 3px;
 }
 
-/* The card on the table, and the one flying back to the hand, leave their place empty. */
-.deck__card.is-out,
-.deck__card.is-returning {
-  border-style: dashed;
-  background: transparent;
-  box-shadow: none;
+/* The card open on the table stays whole in the hand, marked as the one open (Clément Cazaud, 5 December 2026: "Don't
+   make them dim, but you can mark them differently... good style, and ergonomy"): its edge in the full colour of its
+   suit, its ground the deeper, a bar along its foot as under a tab chosen; open already, it no longer rises under the
+   pointer. Until then its place was left empty, dashed, what it holds faded, as was the card flying back. */
+.deck__card[aria-selected='true'] {
+  border-color: var(--suit);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--suit) 24%, transparent), color-mix(in srgb, var(--suit) 8%, transparent) 70%),
+    var(--surface);
+  cursor: default;
 }
 
-.deck__card.is-out > *,
-.deck__card.is-returning > * {
-  opacity: .35;
+.deck__card[aria-selected='true']:hover {
+  transform: none;
+}
+
+.deck__card[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  height: 3px;
+  background: var(--suit);
 }
 
 .deck__glyph {
@@ -2791,12 +2863,14 @@ h3.stack-gap {
   display: contents;
 }
 
+/* The title of a face, of the size of the concerns' (Clément Cazaud, 5 December 2026: "The DNA section content cards
+   content don't have same size as other content"; the community's larger until then). */
 .deck__title {
   display: flex;
   align-items: center;
   gap: .7rem;
   margin: 0;
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
 }
 
 .deck__no {
@@ -4943,28 +5017,48 @@ h3.stack-gap {
   border-top: 1px solid var(--line);
 }
 
-/* The name of Poesis on a line of its own, then its eight columns in two rows of four (since 2 December 2026, with
-   Docs, Knowledge and Insights: on one row, beside the name, their links broke on two lines), each as wide as its
-   longest link (with even shares, "The open source agentic framework" and "Intellectual property" broke on two lines),
-   spread across the width. */
+/* One grid of five equal columns (Clément Cazaud, 5 December 2026: "The footer layout is poorly structured... Poesis
+   logo and slogan is just thrown on top, and it miss overall consistency and harmony. Make it look nice."): the name and
+   the slogan of Poesis the first, beside the links rather than above them; then four columns of links, their groups in
+   two rows, SAF, Services, Docs and Knowledge, then Insights, Privacy and Company under the first three, Knowledge, the
+   longest, the length of both. The headings of a row on one line, the name of Poesis on the first; a column never
+   narrower than its longest link, which does not break, the others as wide as it. The name on a line of its own above
+   eight columns in two rows of four, each as wide as its longest link and spread across the width, from 2 to 5 December
+   2026. One line is the height of a link: a fingertip, or 2rem under a mouse. */
+.site-footer {
+  --footer-line: 44px;
+}
+
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(max-content, 1fr));
+  align-items: start;
+  gap: 2rem clamp(1.5rem, 2.5vw, 2rem);
 }
 
 .footer-brand {
-  grid-column: 1 / -1;
+  grid-row: span 2;
 }
 
+.footer-grid [data-group="knowledge"] {
+  grid-row: span 2;
+}
+
+.footer-brand .brand {
+  min-height: var(--footer-line);
+}
+
+/* The heading of a group, a label: in the mono, as the headings of the tables of the solution are, on the line of the
+   name of Poesis. */
 .footer-grid h2 {
-  margin: 0 0 .5rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--ink);
+  display: flex;
+  align-items: center;
+  min-height: var(--footer-line);
+  margin: 0 0 .25rem;
+  font: 600 var(--text-xs)/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .footer-grid ul {
@@ -4977,26 +5071,25 @@ h3.stack-gap {
   display: inline-flex;
   align-items: center;
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--footer-line);
   color: var(--ink-soft);
   font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
 
 .site-footer li a:hover {
-  color: #fff;
+  color: var(--accent-ink);
 }
 
-/* A page under the one above it, indented: the offers under the page of the transformation (3 December 2026). */
-.site-footer li.is-child {
-  padding-left: .9rem;
-}
+/* The offers under the page of the transformation, in its column, aligned with it: no indentation (Clément Cazaud,
+   5 December 2026: "Remove completly the indentation of subpages"; indented since 3 December 2026, on a hairline since
+   that morning). */
 
 /* The slogan and the copyright, white as the name of the logo (Clément Cazaud, 1 December 2026: "make it as white and
    glown as the logo; same for the copyright"); the skin lights them as it lights the name. */
 .footer-tag {
   max-width: 30ch;
-  margin: .9rem 0 0;
+  margin: .6rem 0 0;
   font-size: var(--text-md);
   color: var(--ink);
 }
@@ -5058,16 +5151,33 @@ h3.stack-gap {
   color: var(--ink);
 }
 
-/* Below 1100px four columns would break their links on two lines: two columns, under the name. */
-@media (max-width: 1099px) {
+/* Below 960px, four columns of links would break them on two lines: two, still beside the name, their groups two by
+   two, row by row. */
+@media (max-width: 959px) {
   .footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(max-content, 1fr));
+  }
+
+  .footer-brand {
+    grid-row: span 4;
+  }
+
+  .footer-grid [data-group="knowledge"] {
+    grid-row: auto;
   }
 }
 
-@media (max-width: 419px) {
+/* On a phone the name over the links, which keep two columns, a long one on two lines (a single column until
+   5 December 2026, nine screens long). */
+@media (max-width: 639px) {
   .footer-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+
+  .footer-brand {
+    grid-row: auto;
+    grid-column: 1 / -1;
   }
 }
 

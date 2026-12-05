@@ -11,7 +11,7 @@ what is needed to receive one, and the contract any receiver must honour.
 | Reference receiver | Implemented in `handler.mjs`, tested in `scripts/contact-endpoint.test.mjs` |
 | End-to-end test on this machine | Passed against `dev-server.mjs`, a local test double that writes each request to a file |
 | A receiver reachable from the internet | **Not configured.** Poesis has no form service, serverless environment or mail API set up for the site |
-| Real reception at `partner@poesis.cloud` | **Not verified.** The domain's mail is routed to Microsoft 365 (MX record); whether that mailbox exists and is read was not tested |
+| Real reception at `contact@poesis.cloud` (`partner@poesis.cloud` until 5 December 2026) | **Not verified.** The domain's mail is routed to Microsoft 365 (MX record, checked again on 5 December 2026); whether that mailbox exists and is read was not tested |
 
 Until a receiver is configured, the published form prepares an email in the visitor's own mail
 app and says so. It never displays a confirmation it did not receive.
@@ -72,7 +72,7 @@ PUBLIC_CONTACT_PROCESSOR="<name of the service operating the receiver>"
 With them set, the form posts to the endpoint, shows the confirmation only on `ok: true`, and
 the privacy policy names the processor. In `.github/workflows/deploy.yaml`, pass them to the
 build step from repository variables. Before going live: send a real request from the deployed
-preview and check that it arrives at `partner@poesis.cloud`, including in the junk folder.
+preview and check that it arrives at `contact@poesis.cloud`, including in the junk folder.
 
 ## Test it locally
 

@@ -18,7 +18,7 @@ The code is on the GitHub organization. It is not the OAP application.
 
 | Audience | Path | Conversion |
 | --- | --- | --- |
-| Decision-makers | `/` → `/transformation/` → `/contact/` (the form, and the address `partner@poesis.cloud`) | A request reaching Poesis |
+| Decision-makers | `/` → `/transformation/` → `/contact/` (the form, and the address `contact@poesis.cloud`) | A request reaching Poesis |
 | Developers and architects | `/` → `/developers/` → GitHub, Quickstart, Contributing | Repository visit, install, issue, contribution |
 
 Menu (Clément Cazaud, 29 November 2026): **Docs** (the documentation, `/docs/`, opening on the SAF documentation,
@@ -381,12 +381,12 @@ pilot", "not sure yet", and "a demo", which "Book a demo" chooses) are optional.
 
 | Build | What the form does |
 | --- | --- |
-| No receiver configured (the default, and the current state) | Prepares an email in the visitor's mail app, addressed to `partner@poesis.cloud`, and says so. Never displays a confirmation |
+| No receiver configured (the default, and the current state) | Prepares an email in the visitor's mail app, addressed to `contact@poesis.cloud`, and says so. Never displays a confirmation |
 | `PUBLIC_CONTACT_ENDPOINT` and `PUBLIC_CONTACT_PROCESSOR` set | Posts the request as JSON. Shows "Your request has reached Poesis" only when the receiver answers `{ "ok": true }`; otherwise says it was not sent and offers the email |
 
 The receiver, its contract, the two ways to provide one and the go-live check are in
 [`contact-endpoint/README.md`](contact-endpoint/README.md). **No receiver exists today and real
-reception at `partner@poesis.cloud` has not been verified.**
+reception at `contact@poesis.cloud` (`partner@poesis.cloud` until 5 December 2026) has not been verified.**
 
 ## Measurement
 
@@ -406,7 +406,7 @@ typed: only a placement name and the page path.
 An element opts in with `data-track` and `data-track-id`. One commercial call on every page,
 "Start a pilot", leads to `/pilot/` (Clément Cazaud, 27 November 2026). The funnel these events
 measure, its weekly review and the audience kept without a server (the channels of Poesis, GitHub
-releases, their Atom feeds, a list kept by hand at `partner@poesis.cloud`) are in
+releases, their Atom feeds, a list kept by hand at `contact@poesis.cloud`, `partner@poesis.cloud` until 5 December 2026) are in
 `strategy/site-funnel-and-audience.md` in the `poesis` repository.
 
 The channels of Poesis (LinkedIn, GitHub, and YouTube once it opens) are listed once, in

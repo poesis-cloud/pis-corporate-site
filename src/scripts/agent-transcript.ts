@@ -7,7 +7,8 @@
  * Clément Cazaud, 4 December 2026: an agent is shown by the agent icon of the hero, beside its name, no longer by an
  * "AI" avatar; the gate is interactive (review, feedback, accept); the artifact is reviewed in a simple panel; and the
  * visitor goes on to the next workflow when they choose. The same evening: no note of what the harness checked, the
- * harness shown denying a write; and one form for every message but the person's.
+ * harness shown denying a write; and one form for every message but the person's. On 5 December 2026: at the gate,
+ * reviewing first, accepting beside it, the feedback given in the input; and the steps, each played again on request.
  */
 import { agentName, artifactOf, layers, linesOf, loopSteps, nextOf, profileOf, profiles, scenes, transitionSteps, workflowName, type ProfileKey, type ReviewRow, type SessionLine } from '../data/agent-sessions.ts';
 import { safWorkflows } from '../data/saf-workflows.ts';
@@ -18,6 +19,8 @@ const bot = '<span class="prompt__bot" aria-hidden="true"></span>';
 /** The icon of the harness, a shield; of a person of the organization, the person of the hero. */
 const shield = '<span class="prompt__shield" aria-hidden="true"></span>';
 const person = '<span class="prompt__human" aria-hidden="true"></span>';
+/** The arrow that sends a message, as in the input. */
+const sendArrow = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>';
 
 /** Where the visitor goes on from a session, as the words of its button. */
 export function continueOf(profile: ProfileKey, index: number) {
@@ -63,14 +66,15 @@ function line(item: SessionLine, you: string, end: string) {
     case 'review':
       return message(bot, escape(item.name), 'orchestrator', item.text, subagents(item.rows));
     case 'gate': {
-      // Without the script, the page reads the visitor's choices as made: feedback at the first gate, accepting at the second.
-      const picked = item.round === 1 ? 1 : 0;
-      const acts = [
-        `<button type="button" class="prompt__act prompt__act--review" data-act="review" disabled>Review the ${escape(item.artifact.kind)}</button>`,
-        ...item.choices.map((choice, at) => `<button type="button" class="prompt__act prompt__act--${at === 0 ? 'accept' : 'feedback'}${at === picked ? ' is-picked' : ''}" data-act="${at === 0 ? 'accept' : 'feedback'}" disabled>${escape(choice)}</button>`).reverse(),
-      ].join('');
+      // Reviewing the artifact first, then accepting beside it; the feedback is given in the input, as one answers an
+      // agent (Clément Cazaud, 5 December 2026: "Make a Review primary button, an accept secondary button, and find some
+      // way to integrate an action in chat input for feedback"; review, feedback and accept side by side until then).
+      // Without the script, the page reads the visitor's choices as made: their feedback at the first gate, the message
+      // that follows it; accepting at the second.
+      const accept = `<button type="button" class="prompt__act prompt__act--accept${item.round === 2 ? ' is-picked' : ''}" data-act="accept" disabled>${escape(item.choices[0])}</button>`;
+      const review = `<button type="button" class="prompt__act prompt__act--review" data-act="review" disabled>Review the ${escape(item.artifact.kind)}</button>`;
       const card = `<div class="prompt__card prompt__card--artifact"><span class="prompt__doc" aria-hidden="true"></span><p class="prompt__card-kind">${escape(item.artifact.kind)}</p><p class="prompt__card-name">${escape(item.artifact.name)}</p><ul class="prompt__facts">${item.artifact.facts.map((fact) => `<li>${escape(fact)}</li>`).join('')}</ul></div>`;
-      return message(bot, escape(item.name), 'your decision', item.text, `${card}<p class="prompt__acts">${acts}</p>`);
+      return message(bot, escape(item.name), 'your decision', item.text, `${card}<p class="prompt__acts">${accept}${review}</p>`);
     }
     case 'harness':
       return message(shield, 'Harness', 'write denied', item.text);
@@ -100,10 +104,26 @@ export function sidebarHtml(current: ProfileKey, scene: number) {
   return layers.map((layer) => `<details class="prompt__layer" data-layer="${layer.key}"${layer.key === profileOf(current).layer ? ' open' : ''}><summary class="prompt__layer-name">${escape(layer.name)}</summary><ul class="prompt__people">${profiles.filter((profile) => profile.layer === layer.key).map((profile) => `<li class="prompt__person" data-person="${profile.key}"${profile.key === current ? ' data-current' : ''}><button type="button" class="prompt__profile" data-pick="${profile.key}" data-scene="0">${escape(profile.name)}</button><ul class="prompt__workflows">${scenes[profile.key].map((entry, index) => `<li><button type="button" class="prompt__workflow" data-pick="${profile.key}" data-scene="${index}"${profile.key === current && index === scene ? ' aria-current="true"' : ''}>${escape(workflowName(entry.workflow))}</button></li>`).join('')}</ul></li>`).join('')}</ul></details>`).join('');
 }
 
-/** The steps of a session's workflow, each with who acts at it: the person, or agents. */
+/**
+ * The steps of a session's workflow, each with who acts at it: the person, or agents; as a trail, each a button that
+ * plays the session again from it (Clément Cazaud, 5 December 2026: "Make steps (being like breadcrumb somehow)
+ * clickable / playable"), the replay's to enable up to the next decision the visitor has not taken.
+ */
 export function stepsHtml(profile: ProfileKey, index: number) {
   const steps = safWorkflows[scenes[profile][index].workflow].kind === 'loop' ? loopSteps : transitionSteps;
-  return steps.map((step, at) => `<li class="prompt__step" data-actor="${step.actor}" data-step="${at + 1}"><span class="prompt__step-icon" aria-hidden="true"></span><span class="prompt__step-name">${escape(step.name)}</span></li>`).join('');
+  return steps.map((step, at) => `<li class="prompt__step" data-actor="${step.actor}" data-step="${at + 1}"><button type="button" class="prompt__step-go" data-goto="${at + 1}" title="Play from ${escape(step.name)}" disabled><span class="prompt__step-icon" aria-hidden="true"></span><span class="prompt__step-name">${escape(step.name)}</span></button></li>`).join('');
+}
+
+/**
+ * The feedback written for a session, ready in the input at its first gate (Clément Cazaud, 5 December 2026: "find some
+ * way to integrate an action in chat input for feedback"): its name as the session gives it, its words, and the arrow
+ * that sends it. Nothing for a workflow without a gate.
+ */
+export function feedbackHtml(profile: ProfileKey, index: number) {
+  const scene = scenes[profile][index];
+  if (safWorkflows[scene.workflow].kind !== 'loop' || !scene.feedback) return '';
+  const [, label] = scene.choices ?? ['Accept', 'Feedback'];
+  return `<span class="prompt__suggest-tag">${escape(label)}</span><span class="sr-only">: </span><span class="prompt__suggest-text">${escape(scene.feedback.text)}</span><span class="prompt__suggest-send" aria-hidden="true">${sendArrow}</span>`;
 }
 
 /**

@@ -329,7 +329,7 @@ export const people: { x: number; y: number; name: string; scale: number; appear
     : [{ at: decideOf(x) }] })),
 ];
 export const agents: { x: number; y: number; name: string; scale: number; appear: number; phase: number; work: Moment[]; writes: Moment[]; answers: Answer[] }[] = [
-  ...teams.map((team, t) => ({ x: team.lead, y: ORCHESTRATOR_Y, name: 'Orchestrator agent', scale: LEAD_SCALE, appear: appear.orchestrator, phase: t, work: [...orchestratorWork[t], ...orchestratorRedo[t]], writes: [], answers: [] })),
+  ...teams.map((team, t) => ({ x: team.lead, y: ORCHESTRATOR_Y, name: 'Agent coordinator', scale: LEAD_SCALE, appear: appear.orchestrator, phase: t, work: [...orchestratorWork[t], ...orchestratorRedo[t]], writes: [], answers: [] })),
   ...columns.map((x, i) => ({
     x, y: AGENT_Y, name: 'Agent worker', scale: NODE_SCALE, appear: appear.agent(x), phase: i + 2,
     work: [{ at: turnOf(x) + TURN.work }, ...challenges.get(x)!, ...redoes.get(x)!, ...reworks.get(x)!],

@@ -18,7 +18,7 @@
  * The flows are drawn as the hero draws its own (src/components/PeerMirror.astro; Clément Cazaud,
  * 30 November 2026: "make the flows more beautiful, like in the animation of the hero", then "not
  * dot links, but plain links, fatter when active"): curves computed from where the boxes are,
- * leaving and arriving straight, as its branches do; plain thin lines shading from the sky to the
+ * leaving and arriving straight, as its branches do; plain thin lines shading from a faint teal to the
  * teal; the hooks of the agent runtime reaching the harness by one link, the name of their commands
  * beside it; the tools of the agent runtime reaching the workspace by another, both ways; what passes,
  * a capsule of light, while its route lights up, fatter.
@@ -172,7 +172,7 @@ function setUp(root: HTMLElement) {
   layer.append(declaredLabel, label, verdict, writesLabel);
   root.classList.add('has-flows');
 
-  const wide = matchMedia('(min-width: 900px)');
+  const wide = matchMedia('(min-width: 1152px)');
   const flows: { commands: Map<string, Flow>; tools: Map<string, Flow> } = { commands: new Map(), tools: new Map() };
 
   /** Places a name: at a point, by its left edge, its centre or its right edge; by its top, its middle or its bottom. */
@@ -253,7 +253,7 @@ function setUp(root: HTMLElement) {
     };
     /** An end where something arrives: a dot at rest, with its arrowhead hidden on it. */
     const terminal = (point: Point, toward: 'left' | 'right' | 'up' | 'down'): Stop => ({ port: port(point), head: head(point, toward) });
-    /** A shade from the sky to the teal along a line, from its start to its end. */
+    /** A shade from a faint teal to the teal along a line, from its start to its end (from the sky until 5 December 2026). */
     const shade = (from: Point, to: Point) => {
       const id = `flow-shade-${++gradients}`;
       const gradient = make('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: from.x, y1: from.y, x2: to.x, y2: to.y }, defs);
@@ -286,7 +286,7 @@ function setUp(root: HTMLElement) {
     flows.tools.clear();
 
     // The constituents of the organization, declared to the harness: a line of fine dots from a port on the organization,
-    // shading from the sky to the teal, an open tip at the harness; its name written down beside it, as the commands' was.
+    // shading from a faint teal to the teal, an open tip at the harness; its name written down beside it, as the commands' was.
     // Across, between the two cards, at their middle, on a wide screen; down, between the organization and the harness
     // one under the other, on a narrow one (the same day: "on mobile too").
     const declare = (from: Point, to: Point, toward: 'right' | 'down') => {
@@ -382,7 +382,7 @@ function setUp(root: HTMLElement) {
     }
     reached.port.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520, delay: duration * .85, easing: 'ease-out' });
   };
-  /** A read: from the tool back to the agent runtime, in the sky, the tool lit while it is read. */
+  /** A read: from the tool back to the agent runtime, in the teal (in the sky until 5 December 2026), the tool lit while it is read. */
   const read = (slug: string) => {
     const item = flows.tools.get(slug);
     const tool = tools.find((element) => element.dataset.tool === slug);
@@ -436,8 +436,9 @@ function setUp(root: HTMLElement) {
     hookLabel.classList.toggle('is-firing', Boolean(hook));
   };
   /** The tool the agent runtime calls, named beside the hook, where the link to the workspace leaves (Clément Cazaud,
-   * 4 December 2026: "add next to hooks: tools, interacting with the workspace part"): lit in the sky while it reads, in
-   * the teal while it writes, as the context tool it reads or writes, and in the teal of the hook when it is called for
+   * 4 December 2026: "add next to hooks: tools, interacting with the workspace part"): lit in the teal while it reads or
+   * writes, as the context tool it reads or writes (in the sky while it read until 5 December 2026: "there are still some
+   * blue items in agent runtime tools!"), and in the teal of the hook when it is called for
    * something else, the shell or the dispatch of a subagent. When the hook is not about a tool call, the last one called
    * stays, unlit (the same day: "the tool item is sometimes completely absent"; nothing was named then); the page names
    * the first one that reads the workspace at first. */

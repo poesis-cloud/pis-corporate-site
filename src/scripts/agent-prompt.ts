@@ -4,12 +4,15 @@
  *
  * A session plays line by line while the window is in view: the person's messages typed in the input, then sent;
  * the agents' replies after the time to read the line before; the experts of a review one after the other. It stops
- * at the gate and waits for the visitor: Review opens the artifact, simplified, in a panel; Feedback sends the
- * feedback written for the scene, and the workflow runs again with it as its subject, up to a second gate; Accept
- * records the decision. At the end of a session it waits again: the visitor goes on, to the person handed to or to the
- * next workflow, with the button that ends the session, or picks any person or workflow in the sidebar. Nothing
- * moves on by itself. Over the chat, who the visitor is, the workflow running and its state, and the steps of the
- * workflow, the current one lit.
+ * at the gate and waits for the visitor: Review, its main button, opens the artifact, simplified, in a panel; Accept,
+ * beside it, records the decision; the feedback written for the scene waits in the input, ready to send, and once
+ * sent the workflow runs again with it as its subject, up to a second gate (Clément Cazaud, 5 December 2026: "Make a
+ * Review primary button, an accept secondary button, and find some way to integrate an action in chat input for
+ * feedback"). At the end of a session it waits again: the visitor goes on, to the person handed to or to the next
+ * workflow, with the button that ends the session, or picks any person or workflow in the sidebar. Nothing moves on
+ * by itself. Over the chat, who the visitor is, the workflow running and its state, and the steps of the workflow,
+ * the current one lit, as a trail: a step plays the session again from it (the same day: "Make steps (being like
+ * breadcrumb somehow) clickable / playable"), up to the next decision the visitor has not taken.
  *
  * With reduced motion, nothing moves: the lines up to the next stop are shown at once. The skip control does the same
  * on request. The pause control holds the replay; a message being typed is sent whole.
@@ -23,11 +26,11 @@
  * as "Your own organization" does.
  *
  * What the visitor does is measured (src/scripts/analytics.ts): the artifact reviewed, the decision at the gate, the
- * way on taken.
+ * step played again, the way on taken.
  */
 import { domainOpening, profileOf, scenes, workflowName, type ProfileKey } from '../data/agent-sessions.ts';
 import { locationOf, send as measure } from './analytics.ts';
-import { panelHtml, sessionHtml, sidebarHtml, stepsHtml } from './agent-transcript.ts';
+import { feedbackHtml, panelHtml, sessionHtml, sidebarHtml, stepsHtml } from './agent-transcript.ts';
 import { goToFinder, isFollowed } from './domain-choice.ts';
 
 /** The wait before a line, by kind, plus the time to read the line before it. */
@@ -63,6 +66,7 @@ function setUp(root: HTMLElement) {
   const organization = find<HTMLSelectElement>('[data-prompt-organization]');
   const input = find<HTMLElement>('[data-prompt-input]');
   const draft = find<HTMLElement>('[data-prompt-draft]');
+  const suggest = find<HTMLButtonElement>('[data-prompt-feedback]');
   if (!side || !sessions || !you || !who || !what || !label || !steps || !screen || !frame || !panel) return;
   const wide = matchMedia('(min-width: 760px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -84,6 +88,8 @@ function setUp(root: HTMLElement) {
   let branch = false;
   /** The visitor just chose: what follows comes at once. */
   let chose = false;
+  /** The feedback was sent from the input, where its words were: it goes whole, without being typed again. */
+  let whole = false;
   /** The person's message being typed, and the button that opened the panel. */
   let typing: HTMLElement | null = null;
   let opener: HTMLElement | null = null;
@@ -113,14 +119,53 @@ function setUp(root: HTMLElement) {
     else if (entry.bottom > box.bottom) side.scrollTop += entry.bottom - box.bottom + 8;
   };
 
-  /** The steps over the chat: those done, and the current one. */
+  /** A line is on the visitor's way: what their feedback runs, once they gave it. */
+  const onWay = (line: HTMLElement) => line.dataset.part !== 'feedback' || branch;
+
+  /** Where a step starts on the visitor's way: in the run again with their feedback, once they gave it, if it has it. */
+  const firstOf = (at: number) => {
+    const all = lines();
+    const of = (line: HTMLElement) => Number(line.dataset.step) === at && onWay(line);
+    const again = branch ? all.findIndex((line) => of(line) && Boolean(line.dataset.part)) : -1;
+    return again >= 0 ? again : all.findIndex(of);
+  };
+
+  /** How far the visitor can go: up to the first gate on their way they have not decided at, or to the end. */
+  const reach = () => {
+    const all = lines();
+    const held = all.findIndex((line) => line.dataset.kind === 'gate' && onWay(line) && !line.dataset.decided);
+    return held < 0 ? all.length - 1 : held;
+  };
+
+  /** The steps over the chat: those done, and the current one; each to play again, up to how far the visitor can go. */
   const step = (at: number) => {
+    const far = reach();
     for (const item of steps.querySelectorAll<HTMLElement>('[data-step]')) {
       const index = Number(item.dataset.step);
       item.classList.toggle('is-done', index < at);
-      if (index === at) item.setAttribute('aria-current', 'step');
-      else item.removeAttribute('aria-current');
+      const go = item.querySelector<HTMLButtonElement>('[data-goto]');
+      if (!go) continue;
+      if (index === at) go.setAttribute('aria-current', 'step');
+      else go.removeAttribute('aria-current');
+      const first = firstOf(index);
+      go.disabled = first < 0 || first > far;
     }
+  };
+
+  /** The feedback of the session, ready in the input at its first gate; or put away. */
+  const suggesting = (on: boolean) => {
+    if (!suggest || !input) return;
+    const words = on ? feedbackHtml(profile, scene) : '';
+    suggest.innerHTML = words;
+    suggest.hidden = !words;
+    input.classList.toggle('is-suggesting', Boolean(words));
+  };
+
+  /** A gate as before the visitor's decision: its choices off until the replay reaches it again. */
+  const undecide = (line: HTMLElement) => {
+    delete line.dataset.decided;
+    line.classList.remove('is-waiting');
+    for (const button of line.querySelectorAll<HTMLButtonElement>('[data-act]')) { button.disabled = true; button.classList.remove('is-picked'); }
   };
 
   /** The state of the workflow, over the chat: running, waiting for the visitor, done; said to a screen reader. */
@@ -184,11 +229,13 @@ function setUp(root: HTMLElement) {
     gate = null;
     branch = false;
     chose = false;
+    whole = false;
     skipping = false;
     typing = null;
     clear();
+    suggesting(false);
     for (const item of screen!.querySelectorAll<HTMLElement>('[data-line], [data-row]')) item.classList.remove('is-on', 'is-waiting');
-    for (const button of screen!.querySelectorAll<HTMLButtonElement>('[data-act]')) { button.disabled = true; button.classList.remove('is-picked'); }
+    for (const line of screen!.querySelectorAll<HTMLElement>('[data-line][data-kind="gate"]')) undecide(line);
     state('running');
     step(0);
     screen!.scrollTop = 0;
@@ -248,7 +295,16 @@ function setUp(root: HTMLElement) {
   /** Types the person's message in the input, then sends it. */
   function type(line: HTMLElement) {
     const words = line.querySelector<HTMLElement>('.prompt__typed')?.textContent ?? '';
-    if (quick() || !draft || !words) { sent(line); return advance(); }
+    if (quick() || !draft || !words) { whole = false; sent(line); return advance(); }
+    // The feedback sent from the input: written there already, it goes at once.
+    if (whole) {
+      whole = false;
+      typing = line;
+      input?.classList.add('is-drafting');
+      draft.textContent = words;
+      later(() => { sent(line); advance(); }, 300);
+      return;
+    }
     typing = line;
     input?.classList.add('is-drafting');
     draft.textContent = '';
@@ -283,7 +339,10 @@ function setUp(root: HTMLElement) {
     skipping = false;
     line.classList.add('is-waiting');
     for (const button of line.querySelectorAll<HTMLButtonElement>('[data-act]')) { button.disabled = false; button.classList.remove('is-picked'); }
-    state('waiting', `${line.querySelector('.prompt__card-name')?.textContent ?? 'The artifact'} is at your gate: your decision.`);
+    // At the first gate, the feedback written for the session waits in the input, ready to send.
+    const first = line.dataset.round === '1';
+    suggesting(first);
+    state('waiting', `${line.querySelector('.prompt__card-name')?.textContent ?? 'The artifact'} is at your gate: review it, then accept it${first ? ', or send the feedback ready in the input' : ''}.`);
   }
 
   /** The end of a session: the replay waits for the visitor to go on. */
@@ -295,16 +354,23 @@ function setUp(root: HTMLElement) {
     state('done', `Workflow done. ${on?.textContent ?? ''}`.trim());
   }
 
-  /** The visitor's decision at the gate: feedback runs the workflow again; accepting records it. */
-  function decide(act: Decision) {
+  /** The visitor's decision at the gate: feedback runs the workflow again; accepting records it. `inInput`: the feedback
+   * ready in the input, sent from there. */
+  function decide(act: Decision, inInput = false) {
     if (waiting !== 'gate' || !gate) return;
     const held = gate;
     close(false, false);
+    held.dataset.decided = act;
     for (const button of held.querySelectorAll<HTMLButtonElement>('[data-act]')) {
       button.disabled = button.dataset.act !== 'review';
       button.classList.toggle('is-picked', button.dataset.act === act);
     }
     held.classList.remove('is-waiting');
+    // The feedback sent from the input stays there, whole, until it lands in the conversation.
+    const words = suggest?.querySelector('.prompt__suggest-text')?.textContent ?? '';
+    suggesting(false);
+    whole = act === 'feedback' && inInput && Boolean(words);
+    if (whole && draft) { draft.textContent = words; input?.classList.add('is-drafting'); }
     waiting = null;
     gate = null;
     track('use_case_decision', { use_case: useCase(), cta_id: act });
@@ -315,7 +381,45 @@ function setUp(root: HTMLElement) {
     state('running');
     chose = true;
     stop();
+    step(Number(held.dataset.step));
     play();
+  }
+
+  /**
+   * Plays the session again from a step (Clément Cazaud, 5 December 2026: "Make steps (being like breadcrumb somehow)
+   * clickable / playable"): what came before it shows at once, as it was; what follows plays again, the decisions taken
+   * from that step on undone, and with the decision at the first gate, the run again with the visitor's feedback.
+   */
+  function jump(at: number) {
+    const all = lines();
+    const target = firstOf(at);
+    if (!covered() || target < 0 || target > reach()) return;
+    stop();
+    close(false, false);
+    typing = null;
+    whole = false;
+    clear();
+    suggesting(false);
+    for (const line of all.slice(target)) if (line.dataset.kind === 'gate') undecide(line);
+    branch = all.slice(0, target).some((line) => line.dataset.decided === 'feedback');
+    all.forEach((line, index) => {
+      const shown = index < target && onWay(line);
+      line.classList.toggle('is-on', shown);
+      for (const row of line.querySelectorAll<HTMLElement>('[data-row]')) row.classList.toggle('is-on', shown);
+    });
+    last = all.slice(0, target).reverse().find((line) => line.classList.contains('is-on')) ?? null;
+    next = target;
+    waiting = null;
+    gate = null;
+    skipping = false;
+    chose = true;
+    state('running');
+    step(at);
+    toBottom();
+    const name = steps!.querySelector(`[data-goto="${at}"] .prompt__step-name`)?.textContent ?? String(at);
+    track('use_case_step', { use_case: useCase(), cta_id: name.toLowerCase() });
+    if (paused) setPaused(false);
+    else play();
   }
 
   /** The artifact at a gate, in the panel over the chat; the replay holds while it is open. */
@@ -431,7 +535,21 @@ function setUp(root: HTMLElement) {
     if (!act || !gate) return;
     const held = gate;
     decide(act.dataset.act as Decision);
-    held.querySelector<HTMLButtonElement>('.is-picked')?.focus({ preventScroll: true });
+    // The focus goes back to the gate, on the review, the one of its buttons left to use.
+    held.querySelector<HTMLButtonElement>('[data-act="review"]')?.focus({ preventScroll: true });
+  });
+
+  // The feedback ready in the input, sent; the focus goes to the gate, on its review.
+  suggest?.addEventListener('click', () => {
+    const held = gate;
+    decide('feedback', true);
+    held?.querySelector<HTMLButtonElement>('[data-act="review"]')?.focus({ preventScroll: true });
+  });
+
+  // A step of the workflow, played again from its start.
+  steps.addEventListener('click', (event) => {
+    const go = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-goto]') : null;
+    if (go && !go.disabled) jump(Number(go.dataset.goto));
   });
   frame.addEventListener('click', (event) => { if (event.target === frame) close(); });
   root.addEventListener('keydown', (event) => {

@@ -19,14 +19,14 @@ import { organizations as runnableOrganizations } from '../src/data/organization
 import { archivePaths, archivePrefixes, defaultKnowledge, knowledgeContext, knowledgePrefixes, namesSolution, platformOverviewPath, solutionPageInsights, thesisPath } from '../src/data/knowledge.ts';
 import { knowledgeTrail, knowledgeTypeLabels, knowledgeTypes } from '../src/data/knowledge-catalog.ts';
 import { agents as mirrorAgents, appear as mirrorAppear, columns as mirrorColumns, people as mirrorPeople } from '../src/data/peer-mirror.ts';
-import { artifactKinds, builds as groundingBuilds, countedSolutions, delivery as groundingDelivery, instructionsByLevel, publicRepositories, repositories as groundingRepositories, runs as groundingRuns, skills as groundingSkills, workflowsByLevel } from '../src/data/grounding.ts';
+import { artifactKinds, builds as groundingBuilds, challengedWorkflows, codeAndTests, countedSolutions, delivery as groundingDelivery, featureRefinementExperts, grantsByAction, instructionsByLevel, publicRepositories, repositories as groundingRepositories, runs as groundingRuns, skills as groundingSkills, spelled, storiesADay, storyGates, withAiRange, workflowsByLevel } from '../src/data/grounding.ts';
 import { insightsTrail } from '../src/data/insights.ts';
 import { currentPath, forwardedPrefixes, milestonesPath } from '../src/data/addresses.ts';
 import { showsTargetAsDone } from '../src/data/target.ts';
 import { actorHref, painHref, poesisUsage, useCases, useCasesForSolution, usageValues, valueHasPage, valueHref } from '../src/data/usage.ts';
 import { safFullName, aiAssistants, prerequisites, cliVersionNote, claudeCodeFirstRunCommand, claudeCodeInstallCommands, claudeCodePreviewSettings, firstRunCommand, harness, installCommands, installOneLiner, knownLimits, latestPreRelease, marketplace, maturity, maturityLabel, orchestrators, organization, organizationCatalog, preReleases, safLinks, safProducts, claudeCodeHost, copilotHost, supportedHosts, verifiedOn } from '../src/data/saf.ts';
 import { agentName, artifactOf, domainOpening, followOf, layers, linesOf, loopSteps, nextOf, openingProfile, orchestratorOf, profiles, scenes, transitionSteps, workflowName } from '../src/data/agent-sessions.ts';
-import { panelHtml, sidebarHtml, stepsHtml } from '../src/scripts/agent-transcript.ts';
+import { feedbackHtml, panelHtml, sidebarHtml, stepsHtml } from '../src/scripts/agent-transcript.ts';
 import { safWorkflows } from '../src/data/saf-workflows.ts';
 import { homeFaq, pilotFaq, faqLd } from '../src/data/faq.ts';
 import { caseStudies, fictionalNotice, illustrativeExample, publicationChecklist, publishedCaseStudies, shownExample, validateCaseStudies } from '../src/data/case-studies.ts';
@@ -36,7 +36,7 @@ import { methodSteps } from '../src/data/method.ts';
 import { definitions, entryOf, moves, situations, situationAt, poesisOn, whoCanTake } from '../src/data/situations.ts';
 import { phases as lifecyclePhases, serviceName, serviceOrder, services, stages } from '../src/data/services.ts';
 import { organizations } from '../src/data/organizations.ts';
-import { allChannels, channels, contact, contactEmail, contactTransport } from '../src/data/site.ts';
+import { allChannels, channels, contact, contactEmail, contactTransport, supportEmail } from '../src/data/site.ts';
 import { slogan } from '../src/data/slogan.ts';
 import { outcomeSuits } from '../src/data/outcomes.ts';
 import { brandIcons } from '../src/data/brand-icons.ts';
@@ -377,6 +377,25 @@ test('no case study is published without evidence, stated limits and clearance',
   assert.doesNotThrow(() => validateCaseStudies([{ ...record, status: 'draft', evidence: [], limits: '' }]));
 });
 
+test('the site gives contact@poesis.cloud wherever a visitor writes to Poesis, support@poesis.cloud on the forms of the offers', () => {
+  // Clément Cazaud, 5 December 2026: "intègre ... les adresses email suivantes: support@poesis.cloud,
+  // contact@poesis.cloud. Intègre l'une ou l'autre selon si c'est le plus approprié". Each place that gave an address,
+  // partner@poesis.cloud until then, is one to write to Poesis: the contact form and the structured data, the legal
+  // notice, the privacy policy (updated that day), the licence of the site. Later that day, the forms of the offers of
+  // services to support@ ("Les pages offres de service: support."; the evening: "Les cinq offres"), and no other place;
+  // the page of the transformation with them, its form booking the Discovery. The Support offer's alone for a few hours.
+  assert.equal(contactEmail, 'contact@poesis.cloud');
+  assert.equal(supportEmail, 'support@poesis.cloud');
+  assert.match(read('../src/components/ContactForm.astro'), /\nconst email = offer \? supportEmail : contactEmail;\n/);
+  for (const file of ['../src/pages/legal/privacy.astro', '../src/pages/legal/mentions-legales.astro']) {
+    const page = read(file);
+    assert.match(page, /import \{[^}]*\bcontactEmail\b[^}]*\} from '\.\.\/\.\.\/data\/site\.ts';/, file);
+    assert.doesNotMatch(page, /@poesis\.cloud/, file);
+  }
+  assert.ok(read('../src/pages/legal/privacy.astro').includes('Last updated: 2026-12-05.'));
+  assert.ok(read('../LICENSE').includes('To request permission for any use of the Materials, contact:\n\n  Clément Cazaud\n  <contact@poesis.cloud>'));
+});
+
 test('a contact request becomes an email draft or a payload, within the bounds the receiver enforces', () => {
   const values = { name: 'Ada Lovelace', email: 'ada@example.org', company: '', goal: 'Our release process.', interest: '' };
   const brief = composeBrief(values);
@@ -476,7 +495,7 @@ test('menu, call to action, footer and legal links point at distinct, well-forme
   // "Get started", which stays the name of the button that leads to it, at the same address). "The situations" for an
   // hour the night of 2 December 2026, then "The paths" again: the visitor selects their path from their starting point.
   assert.deepEqual(footerOf('SAF')[5], ['The paths', '/#get-started']);
-  assert.deepEqual(homeSections.map((section) => section.id), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'grounding', 'get-started', 'questions']);
+  assert.deepEqual(homeSections.map((section) => section.id), ['hero', 'concerns', 'use-case', 'solution', 'grounding', 'open-source', 'get-started', 'questions']);
   // Services: the pages of the services outside the documentation, the page of Poesis services and the page of the
   // pilot, then the other two offers at their sections (Clément Cazaud, 2 December 2026).
   // The Discovery first among the offers (the night of 2 December 2026).
@@ -586,6 +605,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   // agent, worker agent n, orchestrator agent, worker agent n-1, orchestrator agent, worker agent n+1; isolated in each
   // team"): in one loop, each agent works on its own turn, then the agent before it in its team challenges its draft,
   // then the agent after it, where there is one; the third and the sixth do their work again when it is sent back.
+  // Each node named under the pointer (29 November 2026), the agent coordinator so again since 5 December 2026 (Clément
+  // Cazaud: "agent coordinator in hero animation infobulle, not orchestrator agent"; "Orchestrator agent" from 1 December).
+  assert.deepEqual([...new Set([...mirrorPeople, ...mirrorAgents].map((node) => node.name))].sort(), ['Agent coordinator', 'Agent worker', 'Human coordinator', 'Human worker']);
   const agentWork = mirrorAgents.filter((agent) => agent.name === 'Agent worker')
     .flatMap((agent) => agent.work.map((moment) => [moment.at, mirrorColumns.indexOf(agent.x) + 1]))
     .sort((a, b) => a[0] - b[0]).map(([, position]) => position);
@@ -671,10 +693,11 @@ builtTest('the home page states the offer with its category, opens on getting st
   // solution, the open source DNA; then "Get started", staying informed, and the questions last. No proof
   // section, no SAF in action, no closing: they were the CRO's, and were undone; no case studies section (the same day).
   // The grounding, Poesis running on Poesis (Clément Cazaud, 1 December 2026), where the paths landed, before the
-  // questions; above the paths since 4 December 2026 ("then place the grounding above the paths").
+  // questions; above the paths since 4 December 2026 ("then place the grounding above the paths"); just below the
+  // solution since 5 December 2026 ("move the grounding just below the solution section"), above the open source DNA.
   const sections = elements(main, (node) => node.tagName === 'section');
   // "Stay informed" left the page (Clément Cazaud, 29 November 2026).
-  assert.deepEqual(sections.map((node) => attr(node, 'id')), ['hero', 'concerns', 'use-case', 'solution', 'open-source', 'grounding', 'get-started', 'questions']);
+  assert.deepEqual(sections.map((node) => attr(node, 'id')), ['hero', 'concerns', 'use-case', 'solution', 'grounding', 'open-source', 'get-started', 'questions']);
   // Each section says its name over its title, the name the SAF column of the footer gives it.
   assert.deepEqual(sections.map((node) => clean(text(elements(node, (child) => hasClass(child, 'eyebrow'))[0]))), homeSections.map((section) => section.eyebrow));
   // The bands alternate, so that no two neighbours share a ground.
@@ -717,8 +740,10 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.deepEqual(waysRow.childNodes.filter((node) => node.tagName).map((node) => attr(node, 'class')), ['ways__poesis', 'ways__rule', 'ways__guide']);
   const poesisWay = elements(getStartedSection, (node) => hasAttr(node, 'data-poesis-way'))[0];
   assert.deepEqual(poesisWay.childNodes.filter((node) => node.tagName).map((node) => attr(node, 'class')), ['tree__title', 'ways__demo', 'path5 path5--poesis']);
-  // "Find your path with the community guide" since 3 December 2026 ("in the guide, with the community" until then).
-  assert.deepEqual(elements(getStartedSection, (node) => hasClass(node, 'tree__title')).map((node) => clean(text(node))), ['Find your path with Poesis', 'Find your path with the community guide']);
+  // "With Poesis" and "With the community guide" since 5 December 2026, under the title that says the path ("Find your
+  // path with Poesis" and "Find your path with the community guide" from 3 December 2026, "in the guide, with the
+  // community" until then).
+  assert.deepEqual(elements(getStartedSection, (node) => hasClass(node, 'tree__title')).map((node) => clean(text(node))), ['With Poesis', 'With the community guide']);
   const discoveryCard = elements(poesisWay, (node) => hasAttr(node, 'data-discovery-card'))[0];
   assert.deepEqual(['path5__key', 'path5__name', 'path5__desc'].map((name) => clean(text(elements(discoveryCard, (node) => hasClass(node, name))[0]))), ['Discovery', 'Guided by Poesis, from the first call', serviceName]);
   assert.deepEqual(elements(discoveryCard, (node) => node.tagName === 'li').map((node) => clean(text(first(node, 'strong')))), ['Discovery call', 'Qualified opportunity', 'Tailored proposal']);
@@ -901,8 +926,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(solution, (node) => hasClass(node, 'component--host')).length, 0);
   assert.doesNotMatch(clean(text(solution)), /\bManager\b|\bAdapter\b|\badapter\b/);
   assert.equal(elements(solution, (node) => hasClass(node, 'component--compact') || hasClass(node, 'component__steps') || hasClass(node, 'plugin__part')).length, 0);
-  // Its title says what the drawing shows: the framework at runtime, SAF's (Clément Cazaud, 29 November 2026).
-  assert.equal(clean(text(first(solution, 'h2'))), 'See the SAF agentic framework at runtime.');
+  // Its title says what the drawing shows: the framework at runtime, SAF's (Clément Cazaud, 29 November 2026); without
+  // its verb since 5 December 2026.
+  assert.equal(clean(text(first(solution, 'h2'))), 'The SAF agentic framework at runtime.');
   // As it was (Clément Cazaud, 28 November 2026): no steps over the products, no third action.
   assert.equal(elements(solution, (node) => hasClass(node, 'component__step') || hasClass(node, 'btn-quiet')).length, 0);
   for (const heading of elements(solution, (node) => hasClass(node, 'component__product'))) assert.equal(heading.tagName, 'h3');
@@ -945,13 +971,14 @@ builtTest('the home page states the offer with its category, opens on getting st
   // framework in files under Git, as Poesis recommends it, and the documents in Microsoft 365 through an MCP server, in
   // Word, Excel and PowerPoint (2 December 2026: "not an MCP server; files and Git"; "PowerPoint, XLS…, with
   // SharePoint"); Confluence held the reference framework until then.
-  // The documents in Microsoft 365 left on 3 December 2026 ("delete the context tool documents"): three tools.
+  // The documents in Microsoft 365 left on 3 December 2026 ("delete the context tool documents"): three tools. The files
+  // named Files since 5 December 2026 ("call files instead than files and Git").
   assert.deepEqual(toolItems.map((node) => attr(node, 'data-tool')), ['backlog', 'reference-framework', 'code']);
   assert.deepEqual(toolItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'tools__name'))[0]))), ['Backlog', 'Reference framework', 'Code']);
   // The address of an issue shortened, without the /browse/ of Jira (3 December 2026: "you can shorten it").
   const schemes = { backlog: 'https://acme.atlassian.net/PAY-', 'reference-framework': 'file:///', code: 'file:///' };
   assert.doesNotMatch(read('../src/pages/index.astro') + read('../src/scripts/solution-flow.ts'), /'(jira|sharepoint|confluence):\/\//);
-  assert.deepEqual(toolItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'tools__kind'))[0]))), ['MCP server', 'Files and Git', 'Files and Git']);
+  assert.deepEqual(toolItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'tools__kind'))[0]))), ['MCP server', 'Files', 'Files']);
   assert.doesNotMatch(read('../src/pages/index.astro') + read('../src/scripts/solution-flow.ts'), /sharepoint\.com|'documents'/);
   for (const item of toolItems) {
     assert.equal(elements(item, (node) => hasClass(node, 'tools__row')).length, 1, attr(item, 'data-tool'));
@@ -1067,8 +1094,27 @@ builtTest('the home page states the offer with its category, opens on getting st
   // starts ("align the columns of the runtime harmoniously with the 3 cards above").
   // A rail beside the plugin, written down its length, from 2 to 4 December 2026 ("vertical, the reading turned by
   // 90 degrees"); under the plugin until then.
+  // Since 5 December 2026 each card as narrow as its lines, none of which breaks, and the window as wide as its cards, in
+  // the middle (Clément Cazaud: "reduce the width of solution cards. but lines of their content must never break
+  // (minimal width)"); the three as wide as each other the same day, the widest one's lines setting it ("min width or
+  // the cards are the same for all cards... coherence!"); side by side from 1152px, where they hold so (900px until
+  // then, 1024px for a few hours).
   const rowStyles = read('../src/styles/site.css');
-  assert.match(rowStyles, /\n\.runtime \{\n  display: grid;\n  grid-template-columns: var\(--frame-pad\) minmax\(0, 1fr\) var\(--config-w\) minmax\(0, 1fr\) var\(--config-w\) minmax\(0, 1fr\) var\(--frame-pad\);\n  grid-template-rows: auto auto var\(--link-h\) auto;\n  grid-template-areas:\n    "head head head head head head head"\n    "plugin plugin plugin plugin plugin plugin plugin"\n    "\. \. \. commands \. io \."\n    "host host host host host host host";/);
+  // On the left of the section, where its title starts (5 December 2026: "The mac window should be aligned to the left";
+  // in the middle for a few hours).
+  assert.match(rowStyles, /\n\.runtime \{\n  display: grid;\n  grid-template-columns: var\(--frame-pad\) 1fr var\(--config-w\) 1fr var\(--config-w\) 1fr var\(--frame-pad\);\n  width: fit-content;\n  max-width: 100%;\n  margin-inline: 0;\n  grid-template-rows: auto auto var\(--link-h\) auto;\n  grid-template-areas:\n    "head head head head head head head"\n    "plugin plugin plugin plugin plugin plugin plugin"\n    "\. \. \. commands \. io \."\n    "host host host host host host host";/);
+  // The dots of its bar, as of every window, round in the skin too, as on a Mac (5 December 2026: "Make Apple OS windows
+  // like buttons: circle, not square"); square there until then.
+  assert.match(rowStyles, /\n\.app-window__dots i \{\n  width: \.55rem;\n  height: \.55rem;\n  border-radius: 50%;/);
+  assert.match(read('../src/styles/designs/instrument.css'), /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i\),\n/);
+  assert.match(rowStyles, /\n@media \(min-width: 1152px\) \{\n  \.components--runtime :is\(\.component__product, \.component__features > li, \.tools__row, \.tools__artifact, \.runtime__name, \.runtime__item-name\) \{\n    white-space: nowrap;/);
+  assert.match(rowStyles, /\n@media \(max-width: 1151px\) \{\n  \.components,\n  \.components--runtime \{[^}]*\}\n\n  \.runtime \{\n    width: auto;/);
+  assert.ok(read('../src/scripts/solution-flow.ts').includes("const wide = matchMedia('(min-width: 1152px)');"));
+  // On a phone too, down to 360px: the room between the nested boxes narrower, the URIs nearer their thread and a little
+  // smaller under 390px, the longest of them 34 characters.
+  assert.match(rowStyles, /\n@media \(max-width: 479px\) \{\n  \.components--runtime \{\n    --frame-pad: \.7rem;\n  \}\n\n  \.components--runtime \.tools__artifact \{\n    font-size: min\(var\(--text-xs\), 3\.2vw\);\n  \}\n\}/);
+  assert.match(read('../src/styles/designs/instrument.css'), /\n@media \(max-width: 479px\) \{\n  :root\[data-design="instrument"\] \.components--runtime \.tools__artifacts \{\n    margin-right: calc\(var\(--panel-pad\) \/ 2\);\n  \}\n\n  :root\[data-design="instrument"\] \.components--runtime \.tools__artifact \{\n    padding-left: 1rem;\n    text-indent: -\.5rem;\n  \}\n\}/);
+  assert.equal(Math.max(...[...read('../src/pages/index.astro').matchAll(/'((?:https|file):\/\/[^']+)'/g)].map((match) => match[1].length)), 34);
   assert.match(rowStyles, /\n\.components--runtime \.runtime__host \{\n  display: grid;\n  grid-template-columns: subgrid;\n  gap: 0;/);
   assert.match(rowStyles, /\n\.components--runtime \.runtime__host > \.runtime__name \{\n  grid-column: 1 \/ 4;/);
   // Placed over the rule that spans every part of a card across it (.component > :not(svg, .component__product)).
@@ -1176,8 +1222,8 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.match(solutionStyles, /\.component \.arch-comp::before \{[^}]*mask: var\(--chevron\) center \/ contain no-repeat;/);
   assert.match(solutionStyles, /\.arch-comp\.is-invoked \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);/);
   // The flows are an SVG drawing over the boxes, as the hero's are (Clément Cazaud, 30 November 2026: "still ugly"):
-  // curves computed from where the boxes are, leaving and arriving straight; links of fine dots shading from the sky to
-  // the teal; the six hooks converging on the SAF harness as the people of the hero converge on their orchestrator; the
+  // curves computed from where the boxes are, leaving and arriving straight; links of fine dots shading from a faint
+  // teal to the teal (from the sky until 5 December 2026); the six hooks converging on the SAF harness as the people of the hero converge on their orchestrator; the
   // agent runtime branching out to each tool of the workspace; a capsule of light passing while its route lights up;
   // a port where a flow meets a box. The names of the flows are moved beside their curves; the plain lines of the
   // styles stay for a page without scripts.
@@ -1186,8 +1232,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   for (const part of [
     "const vertical = (a: Point, b: Point)",
     "for (const step of session) flows.commands.set(step.hook, link);",
-    // The hook that fires, and beside it the tool called (Clément Cazaud, 4 December 2026): the sky of a read, the teal
-    // of a write; the last ones kept, unlit, until the next ("the tool item is sometimes completely absent").
+    // The hook that fires, and beside it the tool called (Clément Cazaud, 4 December 2026): a read lit in the teal of a
+    // write (in the sky until 5 December 2026); the last ones kept, unlit, until the next ("the tool item is sometimes
+    // completely absent").
     'if (hook) hookName.textContent = hook;',
     'if (name) toolName.textContent = name;',
     "toolLabel.classList.toggle('is-read', Boolean(name) && mode === 'read');",
@@ -1238,7 +1285,7 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.ok(!replay.includes('is-turned') && !replay.includes('sideways'));
   const solutionSystem = read('../src/styles/site.css');
   assert.doesNotMatch(solutionSystem, /is-turned|--turn/);
-  assert.match(solutionSystem, /@media \(min-width: 900px\) \{\n  \.components--runtime \.flows__labels \.runtime__config-label \{\n    writing-mode: vertical-rl;/);
+  assert.match(solutionSystem, /@media \(min-width: 1152px\) \{\n  \.components--runtime \.flows__labels \.runtime__config-label \{\n    writing-mode: vertical-rl;/);
   assert.match(solutionSystem, /\n  --config-w: 2rem;\n/);
   // One size for the names of the links, the commands' included, a little smaller (2 December 2026: "reduce their font a
   // tiny bit more"; 4 December 2026: "make the link labels a little bit smaller").
@@ -1257,22 +1304,28 @@ builtTest('the home page states the offer with its category, opens on getting st
   // and the constituents"): the soft teal of a lit item, its chevron at its start.
   // Its name in the type of the items of the cards, exactly (3 December 2026: "the style of the name of the hooks is not
   // at all the one of the names of the features and the constituents"), lit over its whole fixed place while it fires.
-  // The tool called drawn alike (4 December 2026), lit in the teal of a write, in the sky of a read, as the context tool
-  // it writes or reads.
-  const hookName = solutionSystem.slice(solutionSystem.indexOf('\n.runtime__item-name {'), solutionSystem.indexOf('\n.runtime__item:is(.is-firing, .is-written, .is-called) .runtime__item-name {'));
+  // The tool called drawn alike (4 December 2026), lit in the teal, as the context tool it writes or reads; a read in
+  // the sky until 5 December 2026 (Clément Cazaud: "there are still some blue items in agent runtime tools!").
+  const hookName = solutionSystem.slice(solutionSystem.indexOf('\n.runtime__item-name {'), solutionSystem.indexOf('\n.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name {'));
   for (const part of ['flex: 1;', 'color: var(--ink-soft);', 'font: 400 var(--text-sm)/1.35 var(--font-sans);', 'background: var(--muted);', 'mask: var(--chevron) center / contain no-repeat;']) assert.ok(hookName.includes(part), part);
   // A tool called for something else than a context tool, the shell or the dispatch of a subagent, in the teal of the
   // hook (the same night).
-  assert.match(solutionSystem, /\n\.runtime__item:is\(\.is-firing, \.is-written, \.is-called\) \.runtime__item-name \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
-  assert.match(solutionSystem, /\n\.runtime__item\.is-read \.runtime__item-name \{\n  background: rgba\(56, 189, 248, \.12\);\n  color: var\(--accent-2\);\n\}/);
+  assert.match(solutionSystem, /\n\.runtime__item:is\(\.is-firing, \.is-written, \.is-called, \.is-read\) \.runtime__item-name \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
+  assert.match(solutionSystem, /\n\.tools__tool:is\(\.is-written, \.is-read\) > \.tools__row \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
+  // No sky for a read, nor along a link, in the styles or in the skin.
+  for (const styles of [solutionSystem, drawn]) {
+    assert.doesNotMatch(styles, /\.is-read[^{}]*\{[^}]*(accent-2|56, 189, 248)/);
+    assert.doesNotMatch(styles, /(\.flow__stop[^{}]*\{[^}]*|--dot-(from|to): [^;]*)accent-2/);
+  }
   // The agent runtime one row, as tall as a row of the cards (3 December 2026: "it should be the height of the items of
   // features or constituents"), the gap of its links under the plugin.
   assert.match(solutionSystem, /\n  --link-h: 2\.6rem;\n/);
   // One room between a box and the box it is nested in, everywhere in the drawing (Clément Cazaud, 30 November 2026:
   // "the same space as the other nestings"): the window and the plugin, the plugin and its boxes, the window and the
   // agent runtime. The plugin is on the window's columns, a column of that room on each side inside its frame, its
-  // frame in small close dashes at its edge.
-  assert.equal([...system.matchAll(/--frame-pad: /g)].length, 1);
+  // frame in small close dashes at its edge. Narrower on a phone, as one room still (5 December 2026: "lines of their
+  // content must never break").
+  assert.deepEqual([...system.matchAll(/--frame-pad: ([^;]+);/g)].map((match) => match[1]), ['1.1rem', '.7rem']);
   assert.doesNotMatch(drawn, /--frame-pad: /);
   assert.match(system, /\n  padding: var\(--frame-pad\);\n  border: 1px dashed var\(--line-strong\);/);
   assert.match(system, /\n\.plugin \{[^}]*grid-template-columns: subgrid;\n  gap: \.9rem 0;\n  padding-block: var\(--frame-pad\);\n  border-radius: var\(--radius-md\);\n  background: var\(--window-frame\);\n\}/);
@@ -1306,16 +1359,18 @@ builtTest('the home page states the offer with its category, opens on getting st
   // Hairlines since 2 December 2026 ("coarse; more refined, finer").
   assert.match(system, /\n\.flow--link \.flow__track \{\n  stroke-width: 1;\n  stroke-opacity: \.8;\n\}/);
   assert.doesNotMatch(system.slice(system.indexOf('.flow__track,'), system.indexOf('.flow__port {')), /stroke-dasharray/);
-  assert.match(system, /\n\.flow__stop--from \{ stop-color: var\(--accent-2\); \}\n\.flow__stop--to \{ stop-color: var\(--accent\); \}/);
+  assert.match(system, /\n\.flow__stop--from \{ stop-color: var\(--accent\); stop-opacity: \.35; \}\n\.flow__stop--to \{ stop-color: var\(--accent\); \}/);
   assert.match(system, /\n\.flow__route \{[^}]*stroke-width: 1\.6;\n  opacity: 0;\n  filter: drop-shadow\(0 0 3px var\(--accent\)\);/);
   assert.match(system, /\n\.flow__pulse \{[^}]*stroke-width: 3;\n  opacity: 0;/);
   assert.match(system, /\n\.flow\.is-ok :is\(\.flow__route, \.flow__pulse\) \{\n  stroke: var\(--accent\);/);
-  // Reads come back from the tools in the sky; the hooks are no sequence: no port carries a number.
-  assert.match(system, /\n\.flow\.is-read :is\(\.flow__route, \.flow__pulse\) \{\n  stroke: var\(--accent-2\);/);
+  // Reads come back from the tools lit as writes, in the teal (in the sky until 5 December 2026); the hooks are no
+  // sequence: no port carries a number.
+  assert.doesNotMatch(system, /\.flow\.is-read/);
   assert.ok(!replay.includes('flow__number') && !system.includes('.flow__number'));
   assert.match(system, /\n\.components--runtime\.has-flows :is\(\.runtime__line, \.components__line, \.runtime__config-line\) \{\n  display: none;\n\}/);
   // The links are drawn as those of the hero (Clément Cazaud, 30 November 2026: "they absolutely don't look like the
-  // flow in the hero animation"): fine round dots, one every 7px, shading from the sky to the teal; no arrowhead and no
+  // flow in the hero animation"): fine round dots, one every 7px, shading from a faint teal to the teal (from the sky
+  // until 5 December 2026); no arrowhead and no
   // box around a link's name; a capsule of light passing along it while the route lights up, solid and glowing.
   assert.match(solutionStyles, /:is\(\.runtime__line, \.components__line, \.runtime__config-line\)::before \{[^}]*background: linear-gradient\(var\(--along\), var\(--dot-from\), var\(--dot-to\)\);\n  opacity: \.75;\n\}/);
   assert.doesNotMatch(solutionStyles, /radial-gradient/);
@@ -1350,15 +1405,13 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The concerns at #concerns (1 December 2026); a link to /#outcomes still lands on them.
   const outcomes = elements(main, (node) => attr(node, 'id') === 'concerns')[0];
   assert.equal(elements(outcomes, (node) => attr(node, 'id') === 'outcomes' && attr(node, 'aria-hidden') === 'true').length, 1);
-  // Its title: the outcome of the hero, word for word, then, since 5 December 2026, what the framework does with
-  // expertise and under whose control, in Clément Cazaud's words, after the slogan; he chose it over the value said
-  // directly, "More output, higher quality, less waste, under your control." (from 4 December 2026; "No AI pain
-  // points." until then).
-  assert.deepEqual([clean(text(elements(outcomes, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(outcomes, 'h2')))], ['The concerns', 'Industrial-grade AI operations, encoding and executing expertise, under your deterministic control.']);
-  // Broken between its phrases, never inside one (between its two sentences from 1 December 2026).
-  assert.deepEqual(elements(first(outcomes, 'h2'), (node) => node.tagName === 'span').map((node) => clean(text(node))), ['Industrial-grade AI operations,', 'encoding and executing expertise,', 'under your deterministic control.']);
-  assert.ok(hasClass(first(outcomes, 'h2'), 'phrases'));
-  assert.match(read('../src/styles/site.css'), /\n\.phrases > span \{\n  display: inline-block;\n\}/);
+  // Its title: the outcome of the hero, word for word, alone (Clément Cazaud, 5 December 2026: "Industrial-grade AI
+  // operations."). Earlier that day, in his words, "Industrial-grade AI operations, encoding and executing expertise,
+  // under your deterministic control.", broken between its phrases; "More output, higher quality, less waste, under your
+  // control." its second sentence from 4 December 2026, "No AI pain points." until then.
+  assert.deepEqual([clean(text(elements(outcomes, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(outcomes, 'h2')))], ['The concerns', 'Industrial-grade AI operations.']);
+  assert.equal(elements(first(outcomes, 'h2'), (node) => node.tagName === 'span').length, 0);
+  assert.doesNotMatch(read('../src/styles/site.css'), /\.phrases\b/);
   assert.equal(elements(elements(outcomes, (node) => hasClass(node, 'band-head'))[0], (node) => node.tagName === 'p' && !hasClass(node, 'eyebrow')).length, 0);
   assert.doesNotMatch(clean(text(main)), /AI adoption is easy/);
   const deck = elements(outcomes, (node) => hasAttr(node, 'data-deck'))[0];
@@ -1418,17 +1471,29 @@ builtTest('the home page states the offer with its category, opens on getting st
   const footnotes = elements(deck, (node) => hasAttr(node, 'data-deck-footnote'));
   assert.equal(footnotes.length, 1);
   assert.ok(hasAttr(footnotes[0].parentNode, 'data-deck-table'));
-  assert.equal(clean(text(footnotes[0])), 'Without Poesis means AI operations as commonly run today, not yet industrial-grade: an AI assistant used as it comes, prompted task by task, outside any defined workflow. The harness is the part of SAF outside the model: it resolves each step of a workflow, checks its conditions and refuses the writes an agent’s role does not grant.');
+  assert.equal(clean(text(footnotes[0])), 'Without Poesis means AI operations as commonly run today, not yet industrial-grade: an AI assistant used as it comes, prompted task by task, outside any defined workflow.');
+  // What the harness is, no longer said there (5 December 2026: "Remove it from the concerns section").
+  assert.doesNotMatch(clean(text(deck)), /The harness is the part of SAF/);
   assert.ok(read('../src/scripts/outcome-deck.ts').includes('if (footnote) faces[index].append(footnote);'));
   assert.deepEqual(deckFaces.map((face) => elements(face, (node) => hasClass(node, 'deck__example')).length), [0, 0, 0, 0, 0, 1, 0, 0]);
   const example = elements(deckFaces[5], (node) => hasClass(node, 'deck__example'))[0];
   assert.ok(hasClass(example.parentNode, 'deck__ok'));
   assert.equal(clean(text(example)), 'For example, the human oversight, the records and the documented roles that ISO/IEC 42001 and the NIST AI RMF call for when your teams work with AI assistants.');
-  // The play: tabs on the ARIA pattern, a move from the row to the table, the first card dealt when the table comes into
-  // view, nothing moving with reduced motion; without the script, the hand stays hidden. Sober, not a game (28 November
-  // 2026): a straight row, no fan, no tilt, no turning over.
+  // The play: tabs on the ARIA pattern, a move from the row to the table, nothing moving with reduced motion; without
+  // the script, the hand stays hidden. Sober, not a game (28 November 2026): a straight row, no fan, no tilt, no turning
+  // over. The first card open from the start (Clément Cazaud, 5 December 2026: "Make first card open by default"; dealt
+  // when the table came into view until then).
   const deckScript = read('../src/scripts/outcome-deck.ts');
-  for (const behaviour of ["hand.setAttribute('role', 'tablist')", "setAttribute('role', 'tabpanel')", 'IntersectionObserver', 'prefers-reduced-motion: no-preference', 'proxy.animate(', 'ArrowRight', "title.prepend(suit)"]) assert.ok(deckScript.includes(behaviour), behaviour);
+  for (const behaviour of ["hand.setAttribute('role', 'tablist')", "setAttribute('role', 'tabpanel')", 'prefers-reduced-motion: no-preference', 'proxy.animate(', 'ArrowRight', "title.prepend(suit)"]) assert.ok(deckScript.includes(behaviour), behaviour);
+  assert.match(deckScript, /root\.classList\.add\('is-enhanced'\);\n  \/\/ [^\n]*\n  select\(0, \{ animate: false \}\);\n\}\);\n$/);
+  assert.doesNotMatch(deckScript, /IntersectionObserver|is-out|is-returning/);
+  // The card open stays whole in its row, marked (the same day: "Don't make them dim, but you can mark them
+  // differently... good style, and ergonomy"): its edge in the full colour of its suit, its ground the deeper, a bar
+  // along its foot; open already, it does not rise under the pointer. Its place left empty until then.
+  const openCard = read('../src/styles/site.css');
+  assert.match(openCard, /\n\.deck__card\[aria-selected='true'\] \{\n  border-color: var\(--suit\);\n  background:[^}]*cursor: default;\n\}\n\n\.deck__card\[aria-selected='true'\]:hover \{\n  transform: none;\n\}\n\n\.deck__card\[aria-selected='true'\]::after \{\n  content: '';\n  position: absolute;\n  right: -1px;\n  bottom: -1px;\n  left: -1px;\n  height: 3px;\n  background: var\(--suit\);\n\}/);
+  assert.doesNotMatch(openCard, /\.deck__card\.is-out|\.deck__card\.is-returning/);
+  assert.doesNotMatch(openCard.slice(openCard.indexOf('.deck {'), openCard.indexOf('@keyframes deck-in')), /\.is-out|\.is-returning|\bopacity: \.35/);
   assert.doesNotMatch(deckScript, /rotate|perspective/);
   const deckStyles = read('../src/styles/site.css');
   assert.doesNotMatch(deckStyles.slice(deckStyles.indexOf('.deck {'), deckStyles.indexOf('@keyframes deck-in')), /rotate\(|--i:/);
@@ -1464,34 +1529,94 @@ builtTest('the home page states the offer with its category, opens on getting st
   // pre-versions of SAF").
   assert.equal(clean(text(groundingLead)), 'Since January 2026, Poesis teams have run its portfolio, its products and its delivery on SAF, and developed SAF itself that way.');
   assert.equal(elements(groundingLead, (node) => node.tagName === 'a').length, 0);
-  const panels = elements(grounding, (node) => hasClass(node, 'component'));
-  // What SAF delivers first, the value, then what it runs and what it builds, the context of it (Clément Cazaud,
-  // 5 December 2026: "the 2 first cards are context, the last one is the one giving the value... need to expose it more
-  // than others"): the value across the width, its figures the larger and lit; under it, the context side by side, its
-  // figures quieter, as many rows in each, so that the two end together ("balance height of each card"). The value was
-  // the last of three abreast until then.
-  const roleOf = (panel) => (hasClass(panel, 'grounding__outcomes') ? 'value' : hasClass(panel, 'grounding__context') ? 'context' : '');
-  assert.deepEqual(panels.map((panel) => [clean(text(first(panel, 'h3'))), clean(text(elements(panel, (node) => hasClass(node, 'component__label'))[0])), roleOf(panel)]), [['SAF delivers Poesis', 'Its outcomes', 'value'], ['SAF runs Poesis', 'Its organization', 'context'], ['SAF builds Poesis', 'Its platform', 'context']]);
-  const panelStyles = read('../src/styles/site.css');
-  assert.match(panelStyles, /\n\.grounding__panels \{\n  display: grid;\n  grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(panelStyles, /\n\.grounding__panels > \.grounding__outcomes \{\n  grid-column: 1 \/ -1;\n\}/);
-  assert.match(panelStyles, /\n\.grounding__panels > \.component \{\n  grid-template-rows: auto auto 1fr;\n  align-content: stretch;\n\}/);
-  assert.match(panelStyles, /\n\.grounding__outcomes \.grounding__figure:last-child \{\n  grid-column: 3 \/ 5;\n  grid-row: 1 \/ span 2;\n\}/);
-  assert.match(panelStyles, /\n\.grounding__context \.grounding__value \{[^}]*color: var\(--ink\);/);
-  assert.match(read('../src/styles/designs/instrument.css'), /\n:root\[data-design="instrument"\] \.grounding \.grounding__outcomes \{\n  background: var\(--ticks\), linear-gradient\(var\(--value-wash\), var\(--value-wash\)\), var\(--card-bg\);\n\}/);
-  // Each figure in its digits, the thousands apart.
-  const figuresOf = (panel) => elements(panel, (node) => hasClass(node, 'grounding__figure')).map((row) => [clean(text(elements(row, (node) => hasClass(node, 'grounding__number'))[0])), clean(text(elements(row, (node) => hasClass(node, 'grounding__name'))[0])), clean(text(elements(row, (node) => hasClass(node, 'grounding__detail'))[0]))]);
-  assert.deepEqual(panels.map(figuresOf), [groundingDelivery, groundingRuns, groundingBuilds].map((items) => items.map((item) => [item.value.toLocaleString('en-US'), item.name, item.detail])));
+  // A deck since 5 December 2026, in the format of the outcomes and of the community (Clément Cazaud: "Make the
+  // grounding section in format of outcomes and open source sections. Propose more cards."): what SAF delivers first,
+  // the value, then what it runs and what it builds, the context of it, each a hand; each card an indicator, its figure
+  // where the other decks have an icon, what it counts under it; the card picked opens on the table on what the figure
+  // covers. The value lit, its cards the wider (the same day: "the 2 first cards are context, the last one is the one
+  // giving the value... need to expose it more than others"); the context unlit. Three boxes of SAF, their indicators as
+  // rows, until then.
+  const groundingDecks = elements(grounding, (node) => hasAttr(node, 'data-deck'));
+  assert.equal(groundingDecks.length, 1);
+  const [groundingDeck] = groundingDecks;
+  assert.ok(hasClass(groundingDeck, 'deck') && hasClass(groundingDeck, 'deck--grounding'));
+  assert.equal(elements(grounding, (node) => ['component', 'grounding__panels', 'grounding__figures', 'grounding__figure'].some((name) => hasClass(node, name))).length, 0);
+  // What SAF builds before what it runs since the evening of 5 December 2026 (Clément Cazaud: "Inverse Runs and builds
+  // indicators groups").
+  const shownHands = [groundingDelivery, groundingBuilds, groundingRuns];
+  const shownItems = shownHands.flat();
+  // Four cards of the value, the stories as wide as their hand, then a row of three (the same evening: "make stories
+  // indicator full width by removing the derivated indicator"; the decisions at the gates of the stories added later
+  // that evening, "Oui, l'ajouter", a row of two until then); six of the platform and six of the organization, two rows
+  // of three each.
+  assert.deepEqual(shownHands.map((items) => items.length), [4, 6, 6]);
+  const groundingHandNodes = elements(groundingDeck, (node) => hasAttr(node, 'data-deck-hand'));
+  assert.deepEqual(elements(groundingDeck, (node) => hasClass(node, 'deck__group')).map((node) => clean(text(node))), ['SAF delivers Poesis', 'SAF builds Poesis', 'SAF runs Poesis']);
+  assert.deepEqual(groundingHandNodes.map((hand) => [attr(hand, 'aria-label'), hasClass(hand, 'deck__hand--value'), attr(hand, 'style')]), ['SAF delivers Poesis', 'SAF builds Poesis', 'SAF runs Poesis'].map((title, at) => [title, at === 0, `--cards:${shownHands[at].length};--columns:${at === 0 ? shownHands[at].length - 1 : Math.ceil(shownHands[at].length / 2)}`]));
+  // Each card a button: its figure, the thousands apart, the sign of an average and the unit as its data says, the
+  // value's the larger; then what it counts, and whose pace it is. No icon.
+  const figureOf = (item) => item.value.toLocaleString('en-US');
+  const groundingCards = groundingHandNodes.map((hand) => elements(hand, (node) => hasAttr(node, 'data-deck-card')));
+  const cardFigure = (card) => elements(card, (node) => hasClass(node, 'deck__figure'))[0];
+  assert.deepEqual(groundingCards.map((cards) => cards.map((card) => [card.tagName, attr(card, 'type'), clean(text(cardFigure(card))), clean(text(elements(card, (node) => hasClass(node, 'deck__name'))[0]))])), shownHands.map((items) => items.map((item) => ['button', 'button', `${item.average ? '⌀' : ''}${figureOf(item)}${item.unit ?? ''}`, `${item.name}${item.per ? ` ${item.per}` : ''}`])));
+  assert.deepEqual(groundingCards.map((cards) => cards.map((card) => hasClass(cardFigure(card), 'is-value'))), shownHands.map((items, at) => items.map(() => at === 0)));
+  assert.deepEqual(groundingCards.map((cards) => cards.map((card) => hasClass(card, 'deck__card--wide'))), [[true, false, false, false], Array(6).fill(false), Array(6).fill(false)]);
+  // Per product engineer, on the cards of the stories and of the features (the same evening: "indicate in this card
+  // preview and the one of features: per product engineer").
+  assert.deepEqual(shownItems.filter((item) => item.per).map((item) => [item.name, item.per]), [['Stories a day', 'per product engineer'], ['Features a week', 'per product engineer'], ['Human gates a day', 'per product engineer']]);
+  for (const card of groundingCards.flat()) assert.equal(elements(card, (node) => node.tagName === 'svg').length, 0, clean(text(card)));
+  // On the table a face for each card, in their order: the figure and what it counts, its title; then what the figure
+  // covers. The faces of the value on the ground of a value.
+  const groundingFaces = elements(groundingDeck, (node) => hasAttr(node, 'data-deck-face'));
+  assert.ok(groundingFaces.every((face) => hasAttr(face.parentNode, 'data-deck-table')));
+  assert.deepEqual(groundingFaces.map((face) => [attr(face, 'id'), hasClass(face, 'deck__face--plain'), hasClass(face, 'grounding__face--value')]), shownItems.map((item) => [`grounding-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, true, groundingDelivery.includes(item)]));
+  const figuresOf = (face) => [clean(text(elements(first(face, 'h3'), (node) => hasClass(node, 'grounding__number'))[0])), clean(text(elements(first(face, 'h3'), (node) => hasClass(node, 'grounding__name'))[0])), clean(text(elements(first(face, 'h3'), (node) => hasClass(node, 'grounding__per'))[0] ?? { childNodes: [] })), clean(text(elements(face, (node) => hasClass(node, 'grounding__detail'))[0])), clean(text(elements(face, (node) => hasClass(node, 'grounding__more'))[0] ?? { childNodes: [] })), clean(text(elements(face, (node) => hasClass(node, 'grounding__caveat'))[0] ?? { childNodes: [] }))];
+  assert.deepEqual(groundingFaces.map(figuresOf), shownItems.map((item) => [figureOf(item), item.name, item.per ?? '', item.detail, item.more ?? '', item.caveat ?? '']));
+  // Every line of a face a sentence: a capital first, its punctuation last, a colon where its lines follow (the same
+  // evening: "All card content start with uppercase, end with appropriate ponctuation"); its title too, and the line
+  // of whose pace it is, drawn with a capital.
+  for (const item of shownItems) {
+    for (const line of [item.name, item.detail, ...(item.list ?? []), item.more, item.caveat].filter(Boolean)) assert.match(line, /^[A-Z]/, `${item.name}: ${line}`);
+    for (const line of [item.detail, ...(item.list ?? []), item.more, item.caveat, ...(item.compared ?? []).flatMap((other) => [other.value, other.note])].filter(Boolean)) assert.match(line, /[.:]$/, `${item.name}: ${line}`);
+    for (const other of item.compared ?? []) assert.match(other.label, /^[A-Z]/, `${item.name}: ${other.label}`);
+    if (item.list) assert.match(item.detail, /:$/, item.name);
+  }
+  const groundingStyles = read('../src/styles/site.css');
+  assert.match(groundingStyles, /\n\.grounding__per::first-letter \{\n  text-transform: uppercase;\n\}/);
+  // Every figure in the colour of the site, as the icons of the other decks are, the value's the larger (the same
+  // evening: "Make all indicators accent color like other card buttons contents"); the context unlit until then.
+  assert.match(groundingStyles, /\n\.deck__figure \{\n  font: 600 min\(1\.6rem, 24cqi\)\/1 var\(--font-mono\);[^}]*color: var\(--accent-ink\);\n\}/);
+  assert.match(groundingStyles, /\n\.deck__figure\.is-value \{\n  font-size: min\(2\.2rem, 27cqi\);\n\}/);
+  assert.match(groundingStyles, /\n\.grounding__value \{\n[^}]*color: var\(--accent-ink\);\n\}/);
+  for (const sheet of [groundingStyles, read('../src/styles/designs/instrument.css')]) assert.doesNotMatch(sheet, /deck__hand:not\(\.deck__hand--value\)|\.grounding__face--value \.grounding__value \{/);
+  assert.match(groundingStyles, /@media \(min-width: 1200px\) \{\n  \.deck--grounding \.deck__hands \{\n    grid-template-columns: minmax\(0, 4\.2fr\) minmax\(0, 3fr\) minmax\(0, 3fr\);\n  \}\n\n  \.deck--grounding \.deck__hand \{\n    grid-template-columns: repeat\(var\(--columns\), minmax\(0, 1fr\)\);\n  \}\n\n  \.deck--grounding \.deck__card--wide \{\n    grid-column: 1 \/ -1;\n  \}\n\n  \/\* Whose pace it is on one line, [^]*?\*\/\n  \.deck--grounding \.deck__per \{/);
+  assert.match(groundingStyles, /@media \(min-width: 760px\) and \(max-width: 1199px\) \{\n  \.deck--grounding \.deck__hand \{\n    grid-template-columns: repeat\(var\(--cards\), minmax\(0, 1fr\)\);/);
+  assert.match(read('../src/styles/designs/instrument.css'), /\n:root\[data-design="instrument"\] \.grounding__face--value \{\n  background: var\(--ticks\), linear-gradient\(var\(--value-wash\), var\(--value-wash\)\), var\(--card-bg\);\n\}/);
   // The organization, in the order its card in the solution lists its constituents, with its skills and its
   // instructions; its artifact kinds by what they come with, no word of their validation (Clément Cazaud, 4 December
   // 2026: "add the number of skills and the number of instructions; artifact kinds… schemas and templates… you only
   // enumerate, you should not say that they are validated").
-  assert.deepEqual(groundingRuns.map((item) => [item.value, item.name]), [[38, 'agents'], [38, 'skills'], [77, 'instructions'], [34, 'artifact kinds'], [61, 'workflows']]);
+  assert.deepEqual(groundingRuns.map((item) => [item.value, item.name]), [[38, 'Agents'], [38, 'Skills'], [77, 'Instructions'], [34, 'Artifact kinds'], [150, 'Grants'], [61, 'Workflows']]);
   assert.equal(groundingSkills, 38);
   assert.deepEqual(instructionsByLevel, { portfolio: 18, solution: 17, art: 19, team: 11, shared: 12 });
   assert.deepEqual(artifactKinds, { schemas: 34, templates: 48 });
-  assert.equal(groundingRuns.find((item) => item.name === 'artifact kinds').detail, '34 schemas and 48 templates');
-  for (const item of groundingRuns) assert.doesNotMatch(item.detail, /validat/i, item.name);
+  assert.equal(groundingRuns.find((item) => item.name === 'Artifact kinds').detail, 'A schema for each, and 48 templates to write them from.');
+  // Its grants a card of their own since 5 December 2026 (Clément Cazaud: "Propose more cards"), the access control list
+  // of the organization's card in the solution, between its artifact kinds and its workflows: one role for each agent,
+  // granting the creation and the update of the kinds its steps deliver, none the deletion.
+  assert.deepEqual(grantsByAction, { create: 75, update: 75 });
+  assert.equal(groundingRuns.find((item) => item.name === 'Grants').detail, 'In the access control list: 75 to create an artifact kind and 75 to update one; none to delete.');
+  for (const item of groundingRuns) assert.doesNotMatch(`${item.detail} ${item.more ?? ''} ${(item.list ?? []).join(' ')}`, /validat/i, item.name);
+  // What each is made of, then an example, read in the organization (5 December 2026: "Add more content (pertinent
+  // content, think) in the full cards of all grounding indicators"): its agents by kind, as its catalog says them; the
+  // workflows that have experts challenge each draft, Feature refinement's six among them.
+  assert.deepEqual(groundingRuns.find((item) => item.name === 'Agents').list, [
+    `${spelled(4)} orchestrators, the agents you talk to, one for each layer.`,
+    'Nine SAFe roles, who author the main artifacts: a feature is the Product Manager’s.',
+    'Twenty-five experts, from software engineer to security expert, who challenge a draft without editing it.',
+  ]);
+  assert.deepEqual([spelled(4), spelled(25), spelled(36), challengedWorkflows, featureRefinementExperts], ['Four', 'Twenty-five', 'Thirty-six', 36, 6]);
+  assert.equal(groundingRuns.find((item) => item.name === 'Workflows').more, 'Thirty-six of them have 2 to 6 experts challenge each draft: Feature refinement, for one, has 6.');
   // The platform: four solutions, GSM, SIE, OIP and SAF, their products and the repositories of those products on the
   // map; their lines of code and their tests, unit and functional in one figure, in all those repositories, private and
   // public (the same night: "count only 4 solutions: GSM, SIE, OIP, SAF, and of them only their products and repos").
@@ -1499,16 +1624,32 @@ builtTest('the home page states the offer with its category, opens on getting st
   const countedProducts = countedSolutions.flatMap((slug) => platformSolutions.find((solution) => solution.slug === slug).products);
   assert.deepEqual(groundingRepositories, countedProducts.flatMap((product) => (product.repos ?? []).map((repo) => repo.label)));
   assert.ok(publicRepositories.every((repo) => groundingRepositories.includes(repo)));
-  // Their products a figure of their own, with the features the map gives them, since 5 December 2026: five rows, as
-  // the organization beside it ("balance height of each card... adding/compacting content / indicators"); of the
-  // solutions, SAF alone named, the home page keeping OIP out of its words.
+  // Their products a figure of their own since 5 December 2026 ("balance height of each card... adding/compacting
+  // content / indicators"); of the solutions, SAF alone named, the home page keeping OIP out of its words. Their
+  // features a figure of their own since that evening, in place of their open source repositories ("Replace open source
+  // repos non sense indicator (when we have already repos indicator) with another indicator, pertinent one"), which are
+  // said under the repositories again. The lines of code and the tests summed from those of each repository.
+  const countedFeatures = countedProducts.flatMap((product) => product.features);
   assert.deepEqual(groundingBuilds.map((item) => [item.value, item.name, item.detail]), [
-    [4, 'software solutions', 'SAF itself among them'],
-    [countedProducts.length, 'products', `${countedProducts.flatMap((product) => product.features).length} features on the platform map`],
-    [13, 'repositories', '11 of them open source'],
-    [80204, 'lines of code', 'across all of them, private and public'],
-    [2595, 'tests', 'unit and functional, across all of them'],
+    [4, 'Software solutions', 'Solutions of the Poesis platform, each a set of products, SAF itself among them.'],
+    [countedProducts.length, 'Products', 'The products of those solutions, as the platform map gives them.'],
+    [countedFeatures.length, 'Features', 'What those products do, feature by feature, on the platform map.'],
+    [13, 'Repositories', 'The repositories of those products, on GitHub.'],
+    [80204, 'Lines of code', 'Across those repositories, private and public.'],
+    [2595, 'Tests', 'Unit and functional, across those repositories.'],
   ]);
+  assert.deepEqual([Object.values(codeAndTests).reduce((total, entry) => total + entry.code, 0), Object.values(codeAndTests).reduce((total, entry) => total + entry.tests, 0)], [80204, 2595]);
+  assert.ok(Object.keys(codeAndTests).every((repo) => groundingRepositories.includes(repo)));
+  assert.equal(groundingBuilds.find((item) => item.name === 'Repositories').more, 'Eleven of them are open source, the SAF Agentic Harness and the SAF Agentic Organization among them.');
+  const safProducts = platformSolutions.find((solution) => solution.slug === 'saf').products;
+  assert.equal(groundingBuilds.find((item) => item.name === 'Products').more, 'SAF’s are three: the SAF Agentic Harness, the SAF Agentic Organization and the SAF Agentic Organization Manager.');
+  assert.deepEqual(safProducts.map((product) => product.name), ['SAF Agentic Harness', 'SAF Agentic Organization', 'SAF Agentic Organization Manager']);
+  const harnessFeatures = safProducts[0].features.map((feature) => feature.name);
+  assert.deepEqual([harnessFeatures.length, harnessFeatures[0], harnessFeatures.at(-1)], [6, 'Workflow & step resolution', 'Logging']);
+  assert.equal(groundingBuilds.find((item) => item.name === 'Features').more, 'For example, the 6 of the SAF Agentic Harness, from workflow and step resolution to logging.');
+  assert.ok(groundingBuilds.every((item) => !/open source repositories/.test(item.name)));
+  assert.equal(publicRepositories.length, 11);
+  assert.ok(['saf-agentic-harness', 'saf-agentic-organization'].every((repo) => publicRepositories.includes(repo)));
   // The pace of the delivery (Clément Cazaud, 4 December 2026: "the most telling sample… there is more than the
   // implementation"; "we extrapolate toward the target… act as if we already used SAF"): the rates measured in the
   // busiest week and on its busiest day, said as a pace. That evening, the best day is the pace, the lead time of that
@@ -1524,36 +1665,75 @@ builtTest('the home page states the offer with its category, opens on getting st
   // Then, in place of the three rows of the concerns, the quality of the artifacts, as every write is validated
   // (Clément Cazaud, the same night: "100% qualitative artifacts... coherently formated, referenced, etc... turn it nice
   // and clean").
+  // And, after the stories, the morning of 5 December 2026, their pace against that of AI assistants alone, a card of
+  // its own ("Propose more cards"; a proposal, derived, not measured): the stories a day of a product engineer divided by
+  // the ends of the range with AI assistants, 7.9 and 12.5 times, said 8 to 12. In the face of the stories since that
+  // evening, whose card spans its hand ("make stories indicator full width by removing the derivated indicator.
+  // Derivate the pace in the full card content of this indicator instead"): with SAF, after the two other paces, how it
+  // is derived in its tooltip.
   assert.deepEqual(groundingDelivery.map((item) => [item.average === true ? '⌀' : '', item.value, item.unit ?? '', item.name]), [
-    ['⌀', 1.5, '', 'stories a day'],
-    ['⌀', 1.9, '', 'features a week'],
-    ['', 100, '%', 'artifact quality'],
+    ['⌀', 1.5, '', 'Stories a day'],
+    ['⌀', 1.9, '', 'Features a week'],
+    ['⌀', 2.5, '', 'Human gates a day'],
+    ['', 100, '%', 'Artifact quality'],
   ]);
+  const [stories] = groundingDelivery;
+  assert.deepEqual([stories.value, withAiRange], [storiesADay, [0.12, 0.19]]);
+  const withSaf = stories.compared[2];
+  assert.deepEqual([withSaf.label, withSaf.value], ['With SAF', `${Math.round(stories.value / withAiRange[1])} to ${Math.floor(stories.value / withAiRange[0])} times the pace with AI assistants alone.`]);
+  assert.equal(withSaf.value, '8 to 12 times the pace with AI assistants alone.');
+  assert.ok(withSaf.note.startsWith(`Derived, not measured: 1.5 stories a day per product engineer, against 0.12 to 0.19 a day per person with AI assistants alone, is ${(1.5 / 0.19).toFixed(1)} to ${(1.5 / 0.12).toFixed(1)} times.`), withSaf.note);
+  assert.doesNotMatch(read('../src/pages/index.astro') + read('../src/data/grounding.ts'), /upTo/);
   // What makes the quality of the artifacts SAF produces, one line each, as its harness and its organization make it
   // (Clément Cazaud, 4 December 2026: "I meant 100% artifact quality; then evaluate it yourself and transcribe well
   // everything that makes the quality of the artifacts so produced"; src/data/grounding.ts), but its sharing once
   // checked and its versioning under Git, taken off the next day (5 December 2026: "remove these").
-  assert.equal(groundingDelivery[2].detail, 'each artifact is:');
-  assert.deepEqual(groundingDelivery[2].list, [
-    'valid against the schema of its kind',
-    'written only by an authorized agent, in its step and its place',
-    'attributed to its owner, with the history of its steps',
-    'challenged by experts, each finding answered',
-    'accepted by a person at its gate, the decision recorded',
+  // Each a sentence since the evening of 5 December 2026, the first, what a write that fails its schema comes to; then
+  // what no check tells ("Add more content (pertinent content, think) in the full cards of all grounding indicators").
+  const quality = groundingDelivery.find((item) => item.name === 'Artifact quality');
+  assert.equal(quality.detail, 'Each artifact SAF produces is:');
+  assert.deepEqual(quality.list, [
+    'Valid against the schema of its kind: a write that fails it is undone.',
+    'Written only by an authorized agent, in its step and its place.',
+    'Attributed to its owner, with the history of its steps.',
+    'Challenged by experts, each finding answered.',
+    'Accepted by a person at its gate, the decision recorded.',
   ]);
-  for (const item of groundingDelivery.slice(0, 2)) assert.match(item.detail, /^per product engineer, with their /, item.name);
+  // What no check tells, at the foot of its face, apart, as the paces have theirs (the same evening: "this in the card
+  // "footer" like the footer section in pace cards"; under the list until then).
+  assert.equal(quality.more, undefined);
+  assert.equal(quality.caveat, 'Whether what it says is right is for the person who decides at its gate: no check can tell.');
+  // The features' pace, what it enables: the stories keep theirs (the same evening: "Add in features cards that this
+  // enables consequently story pace (no bottleneck at product/feature level)").
+  assert.ok(groundingDelivery[1].detail.endsWith(' That pace is what lets the stories keep theirs: no team waits for a feature, and the product level is no bottleneck.'), groundingDelivery[1].detail);
+  // The human gates of the stories, at their pace, after the features (the same evening: "are there enough data to
+  // calculate how many average human gates validated against returned, at that pace for story level artifacts, or
+  // feature level, or all?"; "Oui, l'ajouter"): the decisions of their busiest week over its days worked, those accepted
+  // as many as the stories done, those sent back with feedback; recounted in the repositories (src/data/grounding.ts).
+  const gates = groundingDelivery[2];
+  assert.deepEqual(storyGates, { decisions: 10, accepted: 6, sentBack: 4, daysWorked: 4 });
+  assert.equal(storyGates.accepted + storyGates.sentBack, storyGates.decisions);
+  assert.deepEqual([gates.name, gates.per, gates.average, gates.value], ['Human gates a day', 'per product engineer', true, storyGates.decisions / storyGates.daysWorked]);
+  assert.equal(storyGates.accepted / storyGates.daysWorked, storiesADay);
+  assert.equal(gates.detail, 'At the gate of a story, a person decides on it, once experts have challenged it. At the pace of the stories, a day:');
+  assert.deepEqual(gates.list, ['Accepted: 1.5, as many as the stories done.', 'Sent back with feedback: 1, the story then running again with it, up to its gate.']);
+  assert.equal(gates.more, 'Each decision is recorded with its story: who took it, and why.');
+  assert.deepEqual(groundingDelivery.filter((item) => item.average).map((item) => [item.name, item.per]), [['Stories a day', 'per product engineer'], ['Features a week', 'per product engineer'], ['Human gates a day', 'per product engineer']]);
+  // Under the paces, apart: they were measured with our team (the same evening: "Add in story and feature indicators
+  // content cards, that what has been measured as pace with our team might sensibly differ in other teams").
+  const withOurTeam = 'Measured with our team: in another team, on other work, the pace may differ noticeably.';
+  assert.deepEqual(groundingDelivery.map((item) => item.caveat ?? null), [withOurTeam, withOurTeam, withOurTeam, quality.caveat]);
+  assert.deepEqual(shownItems.filter((item) => item.caveat).map((item) => item.name), ['Stories a day', 'Features a week', 'Human gates a day', 'Artifact quality']);
   for (const item of groundingDelivery) assert.doesNotMatch(`${item.name} ${item.detail}`, /cover|code quality|besides the code/i, item.name);
   for (const item of groundingDelivery) assert.doesNotMatch(item.detail, /at its best|at full pace|per person/, item.name);
-  // Every figure shows its sign of an average and its unit as its data says, the sign with its word for screen readers.
-  assert.equal(groundingRuns.length, groundingBuilds.length);
-  const shownItems = [groundingDelivery, groundingRuns, groundingBuilds].flat();
-  const shownRows = panels.flatMap((panel) => elements(panel, (node) => hasClass(node, 'grounding__figure')));
-  assert.equal(shownRows.length, shownItems.length);
-  shownRows.forEach((row, index) => {
-    const sign = elements(row, (node) => hasClass(node, 'grounding__average'));
+  // Every figure on the table shows its sign of an average and its unit as its data says, the sign with its word for
+  // screen readers.
+  assert.equal(groundingFaces.length, shownItems.length);
+  groundingFaces.forEach((face, index) => {
+    const sign = elements(face, (node) => hasClass(node, 'grounding__average'));
     assert.equal(sign.length, shownItems[index].average ? 1 : 0, shownItems[index].name);
     if (sign.length) assert.equal(clean(text(sign[0])), '⌀Average:', shownItems[index].name);
-    assert.equal(clean(text(elements(row, (node) => hasClass(node, 'grounding__unit'))[0] ?? { childNodes: [] })), shownItems[index].unit ?? '', shownItems[index].name);
+    assert.equal(clean(text(elements(face, (node) => hasClass(node, 'grounding__unit'))[0] ?? { childNodes: [] })), shownItems[index].unit ?? '', shownItems[index].name);
   });
   // Under the stories, the work before AI, informally (Clément Cazaud, 4 December 2026: "put in informal comparison the
   // pre-AI average of a dev, with its source, without a link"): Mike Cohn's guideline of 1 to 1.5 items per person a
@@ -1562,16 +1742,20 @@ builtTest('the home page states the offer with its category, opens on getting st
   // extrapolated to our format of story / day / person"; src/data/grounding.ts). Then only the figures, in the colour of
   // the figure; how each is worked out and its sources, named and not linked, in a tooltip, marked (the same night: "the
   // rest in a tooltip, marking that details can be had on hover; in the colour of the main indicator"). The features
-  // have no such figure per person.
+  // have no such figure per person. The pace against AI assistants alone, the range it is worked out from.
+  // "Before Gen AI" since the evening of 5 December 2026 ("> Before AI: 0.1 to 0.15 a day per person / Before Gen
+  // AI."), each line a sentence, its period after its figure.
   assert.deepEqual(groundingDelivery.map((item) => item.compared?.map((other) => [other.label, other.value]) ?? null), [[
-    ['Before AI', '0.1 to 0.15 a day per person'],
-    ['With AI assistants', '0.12 to 0.19 a day per person'],
-  ], null, null]);
+    ['Before Gen AI', '0.1 to 0.15 a day per person.'],
+    ['With AI assistants', '0.12 to 0.19 a day per person.'],
+    ['With SAF', '8 to 12 times the pace with AI assistants alone.'],
+  ], null, null, null]);
   assert.equal(groundingDelivery[0].compared[0].note, "Mike Cohn's guideline (Mountain Goat Software): 1 to 1.5 product backlog items per person in a sprint; here a two-week sprint, 10 days worked.");
-  assert.match(groundingDelivery[0].compared[1].note, /^Extrapolated: the range before AI with 21% to 26% more tasks completed, as measured by Faros AI .* and by Cui, Demirer et al\. /);
+  assert.match(groundingDelivery[0].compared[1].note, /^Extrapolated: the range before Gen AI with 21% to 26% more tasks completed, as measured by Faros AI .* and by Cui, Demirer et al\. /);
+  assert.doesNotMatch(clean(text(grounding)), /Before AI\b|before AI\b/);
   // Each line: its words, the mark of more, and the tooltip it is described by, reached on hover and on focus.
-  shownRows.forEach((row, index) => {
-    const lines = elements(row, (node) => hasClass(node, 'grounding__compared'));
+  groundingFaces.forEach((face, index) => {
+    const lines = elements(face, (node) => hasClass(node, 'grounding__compared'));
     const expected = shownItems[index].compared ?? [];
     assert.equal(lines.length, expected.length, shownItems[index].name);
     lines.forEach((line, at) => {
@@ -1587,18 +1771,20 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.match(comparedStyles, /\n\.grounding__compared:is\(:hover, :focus\) \.grounding__tip \{\n  opacity: 1;\n  visibility: visible;\n\}/);
   assert.match(comparedStyles, /\n\.grounding__tip \{[^}]*opacity: 0;\n  visibility: hidden;/);
   // The lines of a figure, after its detail, a tick before each.
-  assert.deepEqual(shownRows.map((row) => elements(row, (node) => node.tagName === 'li' && hasClass(node.parentNode, 'grounding__list')).map((node) => clean(text(node)))), shownItems.map((item) => item.list ?? []));
+  assert.deepEqual(groundingFaces.map((face) => elements(face, (node) => node.tagName === 'li' && hasClass(node.parentNode, 'grounding__list')).map((node) => clean(text(node)))), shownItems.map((item) => item.list ?? []));
   assert.match(comparedStyles, /\n\.grounding__list li::before \{[^}]*background: var\(--accent-ink\);\n  mask: url\("data:image\/svg\+xml,[^"]*M20 6 9 17l-5-5/);
   // Said in the unit of the figure, on ten days worked a sprint, the gains of 21% and 26.08% applied to the ends of the
   // range.
   const [beforeAi, withAi] = groundingDelivery[0].compared;
-  assert.equal(beforeAi.value, `${1 / 10} to ${1.5 / 10} a day per person`);
-  assert.equal(withAi.value, `${Math.round((1 / 10) * 1.21 * 100) / 100} to ${Math.round((1.5 / 10) * 1.2608 * 100) / 100} a day per person`);
+  assert.equal(beforeAi.value, `${1 / 10} to ${1.5 / 10} a day per person.`);
+  assert.equal(withAi.value, `${Math.round((1 / 10) * 1.21 * 100) / 100} to ${Math.round((1.5 / 10) * 1.2608 * 100) / 100} a day per person.`);
+  assert.equal(withAi.value, `${withAiRange[0]} to ${withAiRange[1]} a day per person.`);
   assert.doesNotMatch(read('../src/pages/index.astro'), /grounding__before|grounding__source/);
   // Nothing under the indicators (Clément Cazaud, 2 December 2026: "remove the part counted in the repositories, read
-  // the case study"), and no link but the call of the paths.
+  // the case study"), and no link but the calls of its end: "Get started", and "See" the section under it, the open
+  // source DNA, since it is just below the solution (5 December 2026).
   assert.equal(elements(grounding, (node) => hasClass(node, 'grounding__note')).length, 0);
-  assert.deepEqual(elements(grounding, (node) => node.tagName === 'a' && !hasAttr(node, 'data-path-cta')).map((node) => attr(node, 'href')), []);
+  assert.deepEqual(elements(grounding, (node) => node.tagName === 'a' && !hasAttr(node, 'data-path-cta')).map((node) => [attr(node, 'href'), hasAttr(node, 'data-next-cta')]), [['/#open-source', true]]);
   assert.doesNotMatch(clean(text(grounding)), /measured gain|predate|github\.com|commit|Counted in|case study/i);
   assert.ok(!read('../src/styles/site.css').includes('grounding__note'));
   assert.equal(elements(grounding, (node) => hasClass(node, 'grounding__level') || hasClass(node, 'grounding__controls') || hasClass(node, 'grounding__evidence')).length, 0);
@@ -1626,9 +1812,13 @@ builtTest('the home page states the offer with its category, opens on getting st
   // longest word, and the names are sized to the width of their card so that it fits.
   for (const deck of elements(main, (node) => hasAttr(node, 'data-deck'))) {
     const longest = Math.max(...elements(deck, (node) => hasClass(node, 'deck__name')).flatMap((node) => clean(text(node)).split(' ').map((word) => word.length)));
-    assert.equal(attr(deck, 'style'), `--fit:${longest}`);
+    // Whose pace it is, on one line under the name of a card of the grounding, sized to its card (the evening of
+    // 5 December 2026, the human gates added: "Oui, l'ajouter"): that deck gives the length of the longest such line too.
+    const pers = elements(deck, (node) => hasClass(node, 'deck__per')).map((node) => clean(text(node)).length);
+    assert.equal(attr(deck, 'style'), `--fit:${longest}${pers.length ? `;--per-fit:${Math.max(...pers)}` : ''}`);
   }
   assert.ok(read('../src/styles/site.css').includes('font-size: min(var(--name-size), calc(100cqi / (var(--fit, 12) * .7)));'));
+  assert.match(read('../src/styles/site.css'), /\n  \.deck--grounding \.deck__per \{\n    font-size: min\(1em, calc\(100cqi \/ \(var\(--per-fit, 20\) \* \.7\)\)\);\n    white-space: nowrap;\n  \}\n\}/);
   for (const card of elements(app, (node) => hasAttr(node, 'data-community-tab'))) assert.ok(hasAttr(card, 'data-deck-card') && card.tagName === 'button' && elements(card, (node) => node.tagName === 'svg').length === 1);
   for (const face of elements(app, (node) => hasAttr(node, 'data-community-panel'))) assert.ok(hasAttr(face, 'data-deck-face'));
   assert.deepEqual(elements(app, (node) => hasAttr(node, 'data-community-tabs')).map((list) => elements(list, (node) => hasAttr(node, 'data-community-tab')).map((node) => clean(text(node)))), [
@@ -1656,8 +1846,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(oss, (node) => attr(node, 'href')?.startsWith('/contact/')).length, 0);
   // No promise of a response time from the community; a commitment is a pilot.
   assert.ok(clean(text(oss)).includes('no response-time commitment'));
-  // The community: its title says what it gives and asks (Clément Cazaud, 29 November 2026).
-  assert.equal(clean(text(first(oss, 'h2'))), 'Get free support from the open source community and become part of it.');
+  // The community: its title says what it gives and asks (Clément Cazaud, 29 November 2026); without its verb since
+  // 5 December 2026, and what it gives alone since that evening ("Free support from the open source community.").
+  assert.equal(clean(text(first(oss, 'h2'))), 'Free support from the open source community.');
   // No section to stay informed any more (Clément Cazaud, 29 November 2026): the channels are in the menu.
   assert.equal(elements(main, (node) => attr(node, 'id') === 'stay-informed' || hasClass(node, 'news')).length, 0);
   const ld = elements(home, (node) => node.tagName === 'script' && attr(node, 'type') === 'application/ld+json').map((node) => JSON.parse(text(node)));
@@ -1671,8 +1862,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(main, (node) => attr(node, 'id') === 'start' || hasClass(node, 'route')).length, 0);
   const getStarted = sections.find((node) => attr(node, 'id') === 'get-started');
   // Its eyebrow and title, as they were before the night of 2 December 2026, when they were "The situations" and "Start
-  // the path where your organization stands." for an hour (Clément Cazaud: "it stays your path").
-  assert.deepEqual([clean(text(elements(getStarted, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(getStarted, 'h2')))], ['The paths', 'Get your path to becoming an agentic organization.']);
+  // the path where your organization stands." for an hour (Clément Cazaud: "it stays your path"); the title without its
+  // verb since 5 December 2026.
+  assert.deepEqual([clean(text(elements(getStarted, (node) => hasClass(node, 'eyebrow'))[0])), clean(text(first(getStarted, 'h2')))], ['The paths', 'Your path to becoming an agentic organization.']);
   assert.equal(elements(getStarted, (node) => attr(node, 'href') === '/agentic-transformation/').length, 0);
   assert.equal(elements(getStarted, (node) => attr(node, 'id') === 'find-your-path').length, 1);
   // One column no wider than the screen: the domain's select no longer widens the page at 320 px (WCAG 1.4.10; Clément
@@ -1684,18 +1876,19 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.doesNotMatch(clean(text(getStarted)), /Transform yourself|Transform by Poesis/);
   // The form asks for no demo and no pilot (Clément Cazaud, 1 December 2026: "drop all the demo and pilot stuff").
   assert.ok(!interestOptions.some((option) => ['demo', 'pilot'].includes(option.value)));
-  // The questions are the last section of the page (Clément Cazaud, 28 November 2026), titled "Find your answers"
-  // under its eyebrow, "The FAQ" (29 November 2026).
+  // The questions are the last section of the page (Clément Cazaud, 28 November 2026), titled "Your questions & answers."
+  // under its eyebrow, "The FAQ" (5 December 2026; "Find your answers." from 29 November 2026).
   assert.equal(attr(sections.at(-1), 'id'), 'questions');
-  assert.equal(clean(text(first(sections.at(-1), 'h2'))), 'Find your answers.');
+  assert.equal(clean(text(first(sections.at(-1), 'h2'))), 'Your questions & answers.');
   // The words: no former positioning, no Git, no defensive absence, nothing no check can back.
   const copy = clean(text(main));
   for (const phrase of ['Organizational Intelligence Platform', 'OIP', 'Partnership', 'SaaS', 'No case is published', 'hosts nothing', 'For developers', 'For Developers', 'For organizations', 'For enterprises', 'For Enterprises', 'your Git', 'checks every write']) assert.ok(!copy.includes(phrase), phrase);
   // Durations are said once, as an estimate of the time to build each path (Clément Cazaud, 26 November 2026), and nowhere else.
   // The words, not the code: what style and script elements hold is not read. The indicators of the grounding are counts
   // of what the repositories hold (Clément Cazaud, 1 December 2026: "give indicators, see at the repos"), backed by a
-  // check that counts them again (CHECK_WORKSPACE_GROUNDING): they are not read here either.
-  const outside = (node) => attr(node, 'id') === 'questions' || hasAttr(node, 'data-build-time') || hasClass(node, 'grounding__figures') || ['style', 'script'].includes(node.tagName) ? '' : node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(outside).join('');
+  // check that counts them again (CHECK_WORKSPACE_GROUNDING): they are not read here either, their deck (cards and
+  // faces) since 5 December 2026.
+  const outside = (node) => attr(node, 'id') === 'questions' || hasAttr(node, 'data-build-time') || hasClass(node, 'deck--grounding') || ['style', 'script'].includes(node.tagName) ? '' : node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(outside).join('');
   assert.doesNotMatch(clean(outside(main)), /\d+\s+(agents|skills|workflows|experts)|alpha\.\d|no hallucination|guarantee|fully secure|compliant|production-ready|\d+\s*%|\d+\s*(days?|weeks?|months?)\b/i);
   // An anchor within the page is allowed: a hand-off of the demonstration leads to the next session.
   // An internal link may carry one parameter, such as the subject of the contact; the anchor of a section of the
@@ -1705,9 +1898,12 @@ builtTest('the home page states the offer with its category, opens on getting st
   const html = read('../dist/index.html');
   assert.ok(html.includes("fetch('/knowledge/platform/')"));
   assert.ok(html.includes("location.replace('/knowledge/platform/#' + hash)"));
-  // The home page stays light: 135 kB since the concerns took their indicators and the outcomes the roadmap plans (4
+  // The home page stays light: 145 kB since each face of the grounding says more, what it counts and what it holds
+  // (Clément Cazaud, the evening of 5 December 2026: "Add more content (pertinent content, think) in the full cards of
+  // all grounding indicators"; 141.8 kB that evening); 140 kB since the grounding became a deck, each indicator a card
+  // and a face, three more among them (5 December 2026); 135 kB since the concerns took their indicators and the outcomes the roadmap plans (4
   // December 2026); 125 kB since the pre-sale joined it, above the guide (2 December 2026); 120 kB until then.
-  assert.ok(statSync(here('../dist/index.html')).size < 135_000);
+  assert.ok(statSync(here('../dist/index.html')).size < 145_000);
 });
 
 builtTest('the home page replays every human profile of the organization, each with its own workflows, connected by hand-offs, the visitor deciding at each gate, and no other page repeats it', () => {
@@ -1895,9 +2091,13 @@ builtTest('the home page replays every human profile of the organization, each w
     const youLine = elements(prompt, (node) => hasAttr(node, 'data-prompt-you'))[0];
     assert.equal(clean(text(youLine)), `You are the ${openingPerson.name} Workflow ${workflowName(scenes[openingProfile][0].workflow)}`, route);
     assert.equal(attr(youLine, 'aria-controls'), attr(side, 'id'), route);
-    // Under it, the steps of the workflow, each with who acts at it: the person, agents, or the harness.
+    // Under it, the steps of the workflow, each with who acts at it: the person, agents, or the harness; as a trail, each
+    // a button that plays the session again from it (Clément Cazaud, 5 December 2026: "Make steps (being like
+    // breadcrumb somehow) clickable / playable"), the replay's to enable up to the next decision not taken.
     assert.equal(elements(prompt, (node) => hasAttr(node, 'data-prompt-steps')).length, 1, route);
-    assert.deepEqual(elements(parseFragment(stepsHtml(openingProfile, 0)), (node) => hasClass(node, 'prompt__step')).map((node) => [clean(text(node)), attr(node, 'data-actor')]), loopSteps.map((step) => [step.name, step.actor]), route);
+    const trail = elements(parseFragment(stepsHtml(openingProfile, 0)), (node) => hasClass(node, 'prompt__step'));
+    assert.deepEqual(trail.map((node) => [clean(text(node)), attr(node, 'data-actor')]), loopSteps.map((step) => [step.name, step.actor]), route);
+    assert.deepEqual(trail.map((node) => elements(node, (child) => child.tagName === 'button').map((button) => [attr(button, 'data-goto'), attr(button, 'title'), hasAttr(button, 'disabled')])), loopSteps.map((step, at) => [[String(at + 1), `Play from ${step.name}`, true]]), route);
     // A domain no organization covers yet leads to "Find your path".
     assert.deepEqual(elements(elements(prompt, (node) => hasAttr(node, 'data-prompt-none'))[0], (node) => node.tagName === 'a').map((node) => attr(node, 'href')), ['/#get-started'], route);
     // No line on what the agent owns: the form says enough (26 November 2026).
@@ -1945,11 +2145,34 @@ builtTest('the home page replays every human profile of the organization, each w
       }), reviewLines[at].rows.map((row) => [1, `${agentName(row.expert)} subagent`, row.finding ? `1 finding: ${row.finding}` : 'No finding.', 0]), route);
     });
     assert.doesNotMatch(words, /Checked by the harness|✓/, route);
-    // The gates: review the artifact, give feedback, accept; the second offers no feedback again. Real buttons, the
-    // replay's to enable; without it, the choices read as made.
+    // The gates (Clément Cazaud, 5 December 2026: "Make a Review primary button, an accept secondary button, and find
+    // some way to integrate an action in chat input for feedback"): accepting, then reviewing the artifact, its main
+    // button while it waits; the feedback is given in the input, at the first gate only. Real buttons, the replay's to
+    // enable; without it, the choices read as made: the feedback at the first gate, the message that follows it, and
+    // accepting at the second. Review, feedback and accept side by side until then.
     const gates = elements(logs[0], (node) => hasAttr(node, 'data-line') && attr(node, 'data-kind') === 'gate');
-    assert.deepEqual(gates.map((gate) => elements(gate, (node) => node.tagName === 'button').map((node) => [attr(node, 'data-act'), hasAttr(node, 'disabled')])), [[['review', true], ['feedback', true], ['accept', true]], [['review', true], ['accept', true]]], route);
-    assert.deepEqual(gates.map((gate) => elements(gate, (node) => hasClass(node, 'is-picked')).map((node) => clean(text(node)))), [['Feedback'], ['Accept']], route);
+    assert.deepEqual(gates.map((gate) => elements(gate, (node) => node.tagName === 'button').map((node) => [attr(node, 'data-act'), hasAttr(node, 'disabled')])), [[['accept', true], ['review', true]], [['accept', true], ['review', true]]], route);
+    assert.deepEqual(gates.map((gate) => elements(gate, (node) => hasClass(node, 'is-picked')).map((node) => clean(text(node)))), [[], ['Accept']], route);
+    const promptStyles = read('../src/components/AgentPrompt.astro');
+    assert.match(promptStyles, /\n  \.prompt__line--gate \.prompt__acts \{\n    justify-content: flex-end;\n  \}/);
+    assert.match(promptStyles, /\n  \.prompt__line--gate\.is-waiting \.prompt__act--review,\n  \.prompt__panel-foot \.prompt__act--accept,\n  \.prompt__continue \{\n    border-color: var\(--accent\);\n    background: var\(--accent\);/);
+    // The input: what is typed there is drawn only, hidden from a screen reader, which reads the message once sent; at
+    // the first gate, the feedback written for the session waits there, a button the replay writes and shows: its name
+    // as the session gives it, its words, the arrow that sends it. Nothing for a workflow without a gate.
+    const inputs = elements(prompt, (node) => hasAttr(node, 'data-prompt-input'));
+    assert.deepEqual(inputs.map((node) => hasAttr(node, 'aria-hidden')), [false], route);
+    assert.deepEqual(elements(inputs[0], (node) => hasClass(node, 'prompt__compose')).map((node) => attr(node, 'aria-hidden')), ['true'], route);
+    assert.deepEqual(elements(inputs[0], (node) => hasAttr(node, 'data-prompt-feedback')).map((node) => [node.tagName, attr(node, 'type'), hasAttr(node, 'hidden'), clean(text(node))]), [['button', 'button', true, '']], route);
+    const readyOf = (key, index) => {
+      const fragment = parseFragment(feedbackHtml(key, index));
+      const part = (name) => elements(fragment, (node) => hasClass(node, name));
+      return [...['prompt__suggest-tag', 'prompt__suggest-text'].map((name) => part(name).map((node) => clean(text(node)))), part('prompt__suggest-send').map((node) => attr(node, 'aria-hidden'))];
+    };
+    assert.deepEqual(readyOf(openingProfile, 0), [[scene.choices?.[1] ?? 'Feedback'], [scene.feedback.text], ['true']], route);
+    assert.deepEqual(readyOf('developer', 0), [['Request changes'], [scenes.developer[0].feedback.text], ['true']], route);
+    const transition = Object.entries(scenes).flatMap(([key, own]) => own.map((entry, index) => [key, index, entry])).find(([, , entry]) => safWorkflows[entry.workflow].kind === 'transition');
+    assert.ok(transition, route);
+    assert.equal(feedbackHtml(transition[0], transition[1]), '', route);
     // The Product Manager's hand-off leads to the System Architect's session, when the visitor chooses.
     assert.deepEqual(elements(logs[0], (node) => hasAttr(node, 'data-continue')).map((node) => [attr(node, 'data-continue'), attr(node, 'data-continue-scene'), attr(node, 'data-why'), clean(text(node))]), [['system-architect', '0', 'hand-off', 'Continue as the System Architect']], route);
     assert.equal(elements(prompt, (node) => hasAttr(node, 'data-follow')).length, 0, route);
@@ -1975,12 +2198,16 @@ test('the indicators of the grounding are those of the repositories', { skip: !p
   const sibling = (name) => here(`../../${name}`).pathname;
   const filesIn = (dir, suffix) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((file) => String(file).endsWith(suffix)) : []);
   const organization = sibling('saf-agentic-organization');
-  assert.equal(filesIn(`${organization}/agents`, '.agent.md').length, groundingRuns.find((item) => item.name === 'agents').value);
+  assert.equal(filesIn(`${organization}/agents`, '.agent.md').length, groundingRuns.find((item) => item.name === 'Agents').value);
   for (const [level, count] of Object.entries(workflowsByLevel)) assert.equal(filesIn(`${organization}/workflows/${level}`, '.workflow.conf.yaml').length, count, level);
   assert.equal(filesIn(`${organization}/artifacts`, '.artifact.schema.json').length, artifactKinds.schemas);
   assert.equal(filesIn(`${organization}/templates`, '.artifact-template.md').length, artifactKinds.templates);
   assert.equal(filesIn(`${organization}/skills`, '.skill.md').length, groundingSkills);
   for (const [level, count] of Object.entries(instructionsByLevel)) assert.equal(filesIn(`${organization}/instructions/${level}`, '.instructions.md').length, count, level);
+  // Its grants by action, in its access control list; nobody deletes.
+  const acl = `${organization}/conf/access-control-list.conf.yaml`;
+  const grants = existsSync(acl) ? readFileSync(acl, 'utf8') : '';
+  for (const [action, count] of Object.entries({ ...grantsByAction, delete: 0 })) assert.equal((grants.match(new RegExp(`^\\s*-?\\s*action: ${action}$`, 'gm')) ?? []).length, count, action);
   // The lines of code and the tests of the platform were counted at the head of the main branch of each repository on
   // GitHub (src/data/grounding.ts); the clones beside this one may be elsewhere.
 });
@@ -2295,7 +2522,7 @@ builtTest('the contact form is short, labelled, honest about its transport, and 
     // The placement it carries: the last segment of the address of its page.
     assert.equal(attr(form, 'data-source'), route.split('/').filter(Boolean).at(-1), route);
     // Without JavaScript the form is the browser's own mailto, with native validation.
-    assert.equal(attr(form, 'action'), `mailto:${contactEmail}?subject=Message%20to%20Poesis`, route);
+    assert.equal(attr(form, 'action'), `mailto:${route === '/contact/' ? contactEmail : supportEmail}?subject=Message%20to%20Poesis`, route);
     assert.equal(attr(form, 'enctype'), 'text/plain', route);
     assert.ok(!hasAttr(form, 'novalidate'), route);
     // The result of a submission is announced, and never pre-written as a success.
@@ -3151,9 +3378,12 @@ test('Instrument is the design of the site; the other skins are kept aside, out 
   assert.match(compact.bodyOf(':root[data-design] body'), /font-size:\s*16px/);
   assert.match(sources.compact, /@media \(hover: hover\) and \(pointer: fine\) \{\s*:root\[data-design\] \.btn \{\s*min-height: 40px;/);
   assert.equal((sources.compact.match(/min-height: 40px/g) ?? []).length, 1);
-  const empty = compact.bodyOf(':root[data-design] .deck__card:is(.is-out, .is-returning)');
-  assert.match(empty, /border-style:\s*dashed/);
-  assert.match(empty, /background:\s*transparent/);
+  // The card open marked over the ground the skin gives every card (5 December 2026); its place left empty until then.
+  const open = compact.bodyOf(":root[data-design] .deck .deck__card[aria-selected='true']");
+  assert.equal(compact.bodyOf(":root[data-design] .deck .deck__card[aria-selected='true']:hover"), open);
+  assert.match(open, /border-color:\s*var\(--suit\)/);
+  assert.match(open, /background:\s*color-mix\(in srgb, var\(--suit\) 16%, transparent\)/);
+  assert.doesNotMatch(sources.compact, /dashed/);
   const all = Object.values(sources).flatMap((source) => rulesOf(source).rules);
   for (const { selectors, body } of all) {
     // The palette is kept: no skin restates the teal, the sky, or any other colour of the site by name.
@@ -3161,8 +3391,9 @@ test('Instrument is the design of the site; the other skins are kept aside, out 
     for (const selector of selectors) {
       // The grid is never removed.
       if (selector.includes('body::before')) assert.doesNotMatch(body, /(content|display|background-image):\s*none/, selector);
-      // The decks and the demo keep their principles: a skin draws a card and its place left empty, and nothing else
-      // of them; it hides, moves or lays out none of their parts, and touches no part of the demo (.prompt__*).
+      // The decks and the demo keep their principles: a skin draws a card and the card open (its place left empty
+      // until 5 December 2026), and nothing else of them; it hides, moves or lays out none of their parts, and touches
+      // no part of the demo (.prompt__*).
       assert.doesNotMatch(selector, /\.prompt(__|[^a-z-]|$)/, selector);
       if (/\.deck__/.test(selector)) assert.doesNotMatch(body, /(^|;|\s)(display|position|grid[a-z-]*|order|visibility|opacity|pointer-events|content|animation[a-z-]*)\s*:/, selector);
     }
@@ -3344,6 +3575,35 @@ builtTest('every call to talk and every step of the funnel is an event of the me
   }
 });
 
+builtTest('every address of Poesis in the built site is contact@poesis.cloud, but the forms of the offers', () => {
+  // Since 5 December 2026 (partner@poesis.cloud until then): in the pages, their structured data, the feeds and the
+  // scripts; support@poesis.cloud in the forms of the offers of services and of the page of the transformation alone
+  // (later that day: "Les pages offres de service: support."; the evening: "Les cinq offres").
+  const walk = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, directory);
+    return entry.isDirectory() ? (entry.name === 'pagefind' ? [] : walk(path)) : /\.(html|xml|txt|json|js|css)$/.test(entry.name) ? [path] : [];
+  });
+  const addresses = new Set(walk(here('../dist/')).flatMap((file) => readFileSync(file, 'utf8').match(/[\w.%+-]+@poesis\.cloud/g) ?? []));
+  assert.deepEqual([...addresses].sort(), ['contact@poesis.cloud', 'support@poesis.cloud']);
+  const offerPages = ['/agentic-transformation/', CONTACT_PAGE, ...OFFER_PAGES];
+  const holding = walk(here('../dist/')).filter((file) => readFileSync(file, 'utf8').includes('support@poesis.cloud'));
+  assert.deepEqual(holding.map((file) => file.pathname.replace(here('../dist/').pathname, '/')).sort(), offerPages.map((route) => `${route}index.html`).sort());
+  // The contact form prepares its email to contact@ on the contact page, to support@ on the pages of the offers; the legal
+  // pages give contact@.
+  for (const route of [...formPages, '/agentic-transformation/']) {
+    const form = elements(mainOf(built(route)), (node) => node.tagName === 'form' && hasAttr(node, 'data-contact-form'))[0];
+    const email = offerPages.includes(route) ? 'support@poesis.cloud' : 'contact@poesis.cloud';
+    assert.equal(attr(form, 'data-email'), email, route);
+    assert.equal(attr(form, 'action'), `mailto:${email}?subject=Message%20to%20Poesis`, route);
+  }
+  for (const route of offerPages) assert.ok(!clean(text(mainOf(built(route)))).includes('contact@poesis.cloud'), route);
+  for (const route of ['/legal/mentions-legales/', '/legal/privacy/']) {
+    assert.ok(elements(mainOf(built(route)), (node) => attr(node, 'href') === 'mailto:contact@poesis.cloud' && clean(text(node)) === 'contact@poesis.cloud').length >= 1, route);
+  }
+  // The organization of the structured data of every page.
+  assert.ok(read(distFile('/')).includes('"email":"contact@poesis.cloud"'));
+});
+
 builtTest('SAF news is a list kept by hand, described in the privacy policy', () => {
   const privacy = clean(text(mainOf(built('/legal/privacy/'))));
   for (const phrase of ['SAF news by email', 'no newsletter is sent from them', 'Legal basis: your consent', 'kept until you unsubscribe']) assert.ok(privacy.includes(phrase), phrase);
@@ -3362,6 +3622,8 @@ builtTest('the footer carries the name, the slogan, its columns and the copyrigh
     assert.deepEqual(elements(footer, (node) => node.tagName === 'h2').map((node) => clean(text(node))), ['SAF', 'Services', 'Docs', 'Knowledge', 'Insights', 'Privacy', 'Company'], route);
     // The offers indented under the page of the transformation (3 December 2026).
     assert.deepEqual(elements(footer, (node) => node.tagName === 'li' && hasClass(node, 'is-child')).map((node) => clean(text(node))), serviceOrder.map((key) => services[key].name), route);
+    // Aligned with the page above them, with no indentation (5 December 2026: "Remove completly the indentation of subpages").
+    assert.doesNotMatch(read('../src/styles/site.css'), /\.site-footer li\.is-child/, route);
     assert.equal(clean(text(elements(footer, (node) => hasClass(node, 'footer-tag'))[0])), slogan, route);
     assert.equal(elements(footer, (node) => hasClass(node, 'brand')).length, 1, route);
     assert.doesNotMatch(clean(text(footer)), /Founded by|trademark|@poesis\.cloud/, route);
@@ -3369,7 +3631,35 @@ builtTest('the footer carries the name, the slogan, its columns and the copyrigh
     assert.equal(elements(footer, (node) => hasAttr(node, 'data-cookie-settings')).length, 1, route);
     // The copyright names the company (Clément Cazaud, 1 December 2026: "in the copyright: Poesis SAS").
     assert.match(clean(text(elements(footer, (node) => hasClass(node, 'footer-legal'))[0])), /^© \d{4} Poesis SAS$/, route);
+    // One grid (Clément Cazaud, 5 December 2026: "The footer layout is poorly structured... Poesis logo and slogan is
+    // just thrown on top, and it miss overall consistency and harmony. Make it look nice."): the name and the slogan its
+    // first column, beside the groups of links, each group saying which it is.
+    const cells = elements(footer, (node) => hasClass(node, 'footer-grid'))[0].childNodes.filter((node) => node.tagName);
+    assert.ok(hasClass(cells[0], 'footer-brand'), route);
+    assert.deepEqual(cells.slice(1).map((node) => [node.tagName, attr(node, 'data-group')]), footerNavigation.map((group) => ['nav', group.label.toLowerCase()]), route);
   }
+  // Five equal columns, the name of Poesis the first, the groups of links in two rows, Knowledge the length of both;
+  // a column never narrower than its longest link. Two columns of links beside the name below 960px, two under it on a
+  // phone (a single column until then). The headings labels in the mono, as the headings of the tables of the solution;
+  // a link under the pointer in the teal of the site (white, which the light theme did not turn, until then).
+  const footerGrid = read('../src/styles/site.css');
+  assert.match(footerGrid, /\n\.footer-grid \{\n  display: grid;\n  grid-template-columns: minmax\(0, 1fr\) repeat\(4, minmax\(max-content, 1fr\)\);/);
+  assert.match(footerGrid, /\n\.footer-brand \{\n  grid-row: span 2;\n\}\n\n\.footer-grid \[data-group="knowledge"\] \{\n  grid-row: span 2;\n\}/);
+  assert.match(footerGrid, /\n@media \(max-width: 959px\) \{\n  \.footer-grid \{\n    grid-template-columns: minmax\(0, 1fr\) repeat\(2, minmax\(max-content, 1fr\)\);/);
+  assert.match(footerGrid, /\n@media \(max-width: 639px\) \{\n  \.footer-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.doesNotMatch(read('../src/styles/global.css'), /\.footer-grid \{\n    grid-template-columns: 1fr;/);
+  assert.match(footerGrid, /\n\.footer-grid h2 \{[^}]*font: 600 var\(--text-xs\)\/1\.3 var\(--font-mono\);\n  letter-spacing: \.08em;\n  text-transform: uppercase;\n  color: var\(--muted\);/);
+  assert.match(footerGrid, /\n\.site-footer li a:hover \{\n  color: var\(--accent-ink\);\n\}/);
+  assert.doesNotMatch(footerGrid.slice(footerGrid.indexOf('/* ---- footer'), footerGrid.indexOf('/* ---- motion preferences')), /#fff/);
+  // One line of the footer for its links, their headings and the name: a fingertip, or 2rem under a mouse.
+  assert.match(footerGrid, /\n\.site-footer \{\n  --footer-line: 44px;\n\}/);
+  assert.match(read('../src/styles/designs/compact.css'), /@media \(hover: hover\) and \(pointer: fine\) \{[^@]*:root\[data-design\] \.site-footer \{\n    --footer-line: 2rem;\n  \}/);
+  // It opens as a section does, on the sheet, the hairline as wide as the text at its top, the name and the headings
+  // sitting on it; the headings without the light of a title, grey in either theme.
+  const footerSkin = read('../src/styles/designs/instrument.css');
+  assert.match(footerSkin, /\n:root\[data-design="instrument"\] \.site-footer \{\n  padding-top: 0;\n  border-top: 0;\n  background: transparent;\n\}/);
+  assert.match(footerSkin, /\n:root\[data-design="instrument"\] \.site-footer > \.container \{\n  padding-top: 1\.25rem;\n  background: linear-gradient\(var\(--line-strong\), var\(--line-strong\)\) top center \/ calc\(100% - 2 \* var\(--rule-inset, var\(--gutter\)\)\) 1px no-repeat;\n\}/);
+  assert.match(footerSkin, /\n:root\[data-design="instrument"\] \.footer-grid h2 \{\n  font-stretch: 100%;\n  letter-spacing: \.08em;\n  text-shadow: none;\n  color: var\(--muted\);\n\}/);
   // The slogan and the copyright, white and lit as the name of the logo (the same day: "make it as white and glown as
   // the logo; same for the copyright").
   assert.match(read('../src/styles/designs/instrument.css'), /:root\[data-design="instrument"\] :is\(\.footer-tag, \.footer-legal\) \{\n  text-shadow: 0 0 2px var\(--glow-soft\), 0 0 14px var\(--glow\);/);

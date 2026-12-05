@@ -17,7 +17,8 @@
  * steps of the workflow, each with who acts at it, a person or agents, the current one lit. In the chat, each agent
  * beside the agent icon of the hero, every message but the person's in one form, what it carries in one card: the
  * experts' verdicts; at the gate the main artifact, which the visitor reviews in a panel, simplified, then accepts or
- * answers with feedback, which runs the workflow again. The harness shows itself where it acts, denying a write
+ * answers with feedback, which runs the workflow again: since 5 December 2026, reviewing is the gate's main button,
+ * accepting the other one, and the feedback waits in the input, ready to send; each step plays the session again from it. The harness shows itself where it acts, denying a write
  * (the evening of 4 December 2026: no note that it checked). The replay waits at the gate, and at the end of a session, for the visitor: going on to the next
  * workflow is theirs to choose ("it went too fast: it must go at the visitor's pace").
  *
@@ -97,12 +98,17 @@ const firstSession = sessionHtml(id, openingProfile, 0);
 
         <div class="prompt__screen" data-screen set:html={firstSession} />
 
-        {/* The person's message is typed here, then lands whole in the conversation (27 November 2026). */}
-        <div class="prompt__input" aria-hidden="true" data-prompt-input>
-          <span class="prompt__placeholder">Write to your agent…</span>
-          <span class="prompt__draft" data-prompt-draft></span>
-          <span class="prompt__caret"></span>
-          <span class="prompt__send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></span>
+        {/* The person's message is typed here, then lands whole in the conversation (27 November 2026). At the first
+            gate, the feedback written for the session waits here, ready to send: a button, written by the replay
+            (Clément Cazaud, 5 December 2026: "find some way to integrate an action in chat input for feedback"). */}
+        <div class="prompt__input" data-prompt-input>
+          <span class="prompt__compose" aria-hidden="true">
+            <span class="prompt__placeholder">Write to your agent…</span>
+            <span class="prompt__draft" data-prompt-draft></span>
+            <span class="prompt__caret"></span>
+            <span class="prompt__send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg></span>
+          </span>
+          <button type="button" class="prompt__suggest" data-prompt-feedback title="Send this feedback to your agent" hidden></button>
         </div>
       </div>
 
@@ -123,12 +129,14 @@ const firstSession = sessionHtml(id, openingProfile, 0);
 </script>
 <style is:global>
   .prompt {
-    /* The glyphs of the hero (PeerMirror.astro): an agent, a person; and the artifact, the harness's shield, the way on. */
+    /* The glyphs of the hero (PeerMirror.astro): an agent, a person; and the artifact, the harness's shield, the way on,
+       playing a step again. */
     --prompt-glyph-agent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v2.5'/%3E%3Crect x='5' y='6' width='14' height='11' rx='3.5'/%3E%3Cpath d='M9.5 11v1.5M14.5 11v1.5'/%3E%3Cpath d='M3 10.5v3M21 10.5v3'/%3E%3C/svg%3E");
     --prompt-glyph-person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6'/%3E%3C/svg%3E");
     --prompt-glyph-doc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E");
     --prompt-glyph-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z'/%3E%3Cpath d='M12 8.5v4M12 15.5v.01'/%3E%3C/svg%3E");
     --prompt-glyph-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+    --prompt-glyph-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M8 5.5v13l10-6.5z'/%3E%3C/svg%3E");
     --prompt-glyph-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
     margin: 0;
     display: grid;
@@ -527,13 +535,16 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     display: none;
   }
 
-  /* The steps of the workflow, each with who acts at it; the steps done, then the current one, lit. */
+  /* The steps of the workflow, each with who acts at it, as a trail (Clément Cazaud, 5 December 2026: "Make steps (being
+     like breadcrumb somehow) clickable / playable"): each a button that plays the session again from it, its glyph
+     turning into the one of playing under the pointer; the steps done, then the current one, lit; a step past a
+     decision the visitor has not taken yet waits, faded. Steps to look at only, until then. */
   .prompt__steps {
     display: flex;
     align-items: center;
-    gap: .3rem;
+    gap: 0;
     margin: 0;
-    padding: .5rem 1rem;
+    padding: .35rem .75rem;
     border-bottom: 1px solid var(--line);
     list-style: none;
     overflow-x: auto;
@@ -548,19 +559,32 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     display: inline-flex;
     flex: none;
     align-items: center;
+  }
+
+  /* Between two steps, the chevron of a trail. */
+  .prompt__step + .prompt__step::before {
+    content: '';
+    width: .34rem;
+    height: .34rem;
+    margin: 0 .4rem 0 .25rem;
+    border-top: 1.5px solid var(--line-strong);
+    border-right: 1.5px solid var(--line-strong);
+    transform: rotate(45deg);
+  }
+
+  .prompt__step-go {
+    display: inline-flex;
+    align-items: center;
     gap: .3rem;
+    min-height: 1.7rem;
+    padding: .2rem .5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: none;
     color: var(--muted);
     font: 500 .7rem/1.2 var(--font-mono);
     white-space: nowrap;
-    opacity: .55;
-  }
-
-  .prompt__step + .prompt__step::before {
-    content: '';
-    width: .85rem;
-    height: 1px;
-    margin-right: .05rem;
-    background: var(--line-strong);
+    cursor: pointer;
   }
 
   .prompt__step-icon {
@@ -576,19 +600,45 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     mask-image: var(--prompt-glyph-person);
   }
 
-  .prompt__step.is-done {
+  .prompt__step.is-done .prompt__step-go {
     color: var(--ink-soft);
-    opacity: 1;
   }
 
-  .prompt__step[aria-current='step'] {
+  .prompt__step-go:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .prompt__step .prompt__step-go:is(:hover, :focus-visible):not(:disabled) .prompt__step-icon {
+    -webkit-mask-image: var(--prompt-glyph-play);
+    mask-image: var(--prompt-glyph-play);
+  }
+
+  .prompt__step-go[aria-current='step'] {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--accent-soft);
     color: var(--accent-ink);
     font-weight: 700;
-    opacity: 1;
   }
 
-  .prompt__step[data-actor='person'][aria-current='step'] {
+  .prompt__step[data-actor='person'] .prompt__step-go[aria-current='step'] {
+    border-color: var(--gov-line);
+    background: var(--gov-soft);
     color: var(--gov);
+  }
+
+  .prompt__step-go:disabled {
+    cursor: default;
+    opacity: .45;
+  }
+
+  @media (pointer: coarse) {
+    .prompt__step-go {
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
 
   /* On a wide screen, with the script: the sidebar on the left of the chat, as tall as it, scrolling if it must; the
@@ -654,7 +704,7 @@ const firstSession = sessionHtml(id, openingProfile, 0);
       order: 4;
     }
 
-    .prompt__step:not([aria-current='step']) .prompt__step-name {
+    .prompt__step-go:not([aria-current='step']) .prompt__step-name {
       display: none;
     }
 
@@ -677,7 +727,8 @@ const firstSession = sessionHtml(id, openingProfile, 0);
   .prompt__control:focus-visible,
   .prompt__act:focus-visible,
   .prompt__continue:focus-visible,
-  .prompt__close:focus-visible {
+  .prompt__close:focus-visible,
+  .prompt__step-go:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -1048,10 +1099,16 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     }
   }
 
+  /* At the gate (Clément Cazaud, 5 December 2026: "Make a Review primary button, an accept secondary button"): while it
+     waits, reviewing the artifact is the main button, on the right, and accepting the other one, beside it; the feedback
+     is given in the input. Once decided, the review stays, quiet, and the choice made stays plain; the other fades. */
+  .prompt__line--gate .prompt__acts {
+    justify-content: flex-end;
+  }
+
   .prompt__act--review {
-    margin-right: auto;
-    padding-left: .6rem;
-    border-color: transparent;
+    padding-left: .75rem;
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     color: var(--accent-ink);
   }
 
@@ -1064,7 +1121,19 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     mask: var(--prompt-glyph-doc) center / contain no-repeat;
   }
 
-  .prompt__act--review:hover:not(:disabled) {
+  .prompt__act--review:hover:not(:disabled),
+  .prompt__act--accept:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .prompt__act--accept {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent-ink);
+  }
+
+  .prompt__act--accept.is-picked {
+    border-color: var(--accent);
     background: var(--accent-soft);
   }
 
@@ -1077,15 +1146,20 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     background: var(--gov-soft);
   }
 
-  .prompt__act--accept,
+  /* The main button: the review at the gate that waits, accepting in the panel of the artifact, where the review is
+     done, and the way on at the end of a session. */
+  .prompt__line--gate.is-waiting .prompt__act--review,
+  .prompt__panel-foot .prompt__act--accept,
   .prompt__continue {
     border-color: var(--accent);
     background: var(--accent);
     color: #04201d;
   }
 
-  .prompt__act--accept:hover:not(:disabled),
+  .prompt__line--gate.is-waiting .prompt__act--review:hover:not(:disabled),
+  .prompt__panel-foot .prompt__act--accept:hover:not(:disabled),
   .prompt__continue:hover {
+    background: var(--accent);
     filter: brightness(1.08);
   }
 
@@ -1133,11 +1207,18 @@ const firstSession = sessionHtml(id, openingProfile, 0);
   .prompt__input {
     display: flex;
     align-items: center;
-    gap: .4rem;
     margin: .5rem .8rem .8rem;
     padding: .6rem .9rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
+  }
+
+  .prompt__compose {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
   }
 
   .prompt__placeholder {
@@ -1191,6 +1272,86 @@ const firstSession = sessionHtml(id, openingProfile, 0);
   .prompt__input.is-drafting .prompt__send {
     background: var(--accent);
     color: #04201d;
+  }
+
+  /* At the first gate, the feedback written for the session, ready to send in the input (Clément Cazaud, 5 December
+     2026: "find some way to integrate an action in chat input for feedback"): its name in a tag, its words, and the
+     arrow that sends it, in the colour of governance; the whole input is the button. */
+  .prompt__input.is-suggesting {
+    padding: 0;
+    border-color: var(--gov-line);
+    background: var(--gov-soft);
+  }
+
+  .prompt__input.is-suggesting:hover {
+    border-color: var(--gov);
+  }
+
+  .prompt__input.is-suggesting .prompt__compose {
+    display: none;
+  }
+
+  .prompt__suggest {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+    padding: .45rem .45rem .45rem .6rem;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .prompt__suggest[hidden] {
+    display: none;
+  }
+
+  .prompt__suggest:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .prompt__suggest-tag {
+    flex: none;
+    padding: .08rem .55rem;
+    border: 1px solid var(--gov-line);
+    border-radius: 999px;
+    color: var(--gov);
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .prompt__suggest-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt__suggest-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--gov);
+    color: #141a3a;
+  }
+
+  .prompt__suggest-send svg {
+    width: .85rem;
+    height: .85rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* ---- the artifact under review: a panel over the chat, simplified (4 December 2026) ----------------------------- */
@@ -1385,7 +1546,8 @@ const firstSession = sessionHtml(id, openingProfile, 0);
     opacity: .35;
   }
 
-  .prompt[data-ready='none'] .prompt__sessions {
+  .prompt[data-ready='none'] .prompt__sessions,
+  .prompt[data-ready='none'] .prompt__steps {
     pointer-events: none;
   }
 
@@ -1454,11 +1616,9 @@ const firstSession = sessionHtml(id, openingProfile, 0);
       margin-left: 1.75rem !important;
     }
 
-    /* The choices on a phone: the review on a line of its own, then the decisions side by side, the width shared. */
-    .prompt__act--review {
-      flex-basis: 100%;
-    }
-
+    /* The choices on a phone side by side, the width shared: accepting and the review at the gate, the feedback and
+       accepting in the panel. */
+    .prompt__act--review,
     .prompt__act--feedback,
     .prompt__act--accept {
       flex: 1 1 0;

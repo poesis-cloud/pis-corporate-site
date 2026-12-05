@@ -49,7 +49,7 @@
   --surface-2: #0b1120;
   --card-bg: rgba(7, 10, 18, .72);
   --card-bg-hover: rgba(45, 212, 191, .07);
-  /* The ground of a value, the outcomes of the grounding (site.css): the teal of the site, faint. */
+  /* The ground of a value, the faces of what SAF delivers in the grounding (site.css): the teal of the site, faint. */
   --value-wash: rgba(45, 212, 191, .05);
   --card-border: var(--line-strong);
   --card-border-hover: var(--accent);
@@ -74,8 +74,9 @@
   --value-wash: rgba(45, 212, 191, .08);
 }
 
-/* Square, everywhere: a corner is a corner. Portraits keep their round. */
-:root[data-design="instrument"] *:not(.author-avatar, .ins-byline__avatar),
+/* Square, everywhere: a corner is a corner. Portraits keep their round, and the dots of a window theirs, as on a Mac
+   (Clément Cazaud, 5 December 2026: "Make Apple OS windows like buttons: circle, not square"). */
+:root[data-design="instrument"] *:not(.author-avatar, .ins-byline__avatar, .app-window__dots > i),
 :root[data-design="instrument"] *::before,
 :root[data-design="instrument"] *::after {
   border-radius: 2px !important;
@@ -118,6 +119,20 @@
 
 :root[data-design="instrument"] #main > :is(section, div) + :is(.band, .section, .closing) > .container {
   padding-top: .85rem;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) top center / calc(100% - 2 * var(--rule-inset, var(--gutter))) 1px no-repeat;
+}
+
+/* The footer opens as a section does (Clément Cazaud, 5 December 2026: "it miss overall consistency and harmony"): on
+   the sheet, the hairline as wide as the text at its top, the name of Poesis and the headings of its columns sitting on
+   it. A tone of its own and a line across the screen until then. */
+:root[data-design="instrument"] .site-footer {
+  padding-top: 0;
+  border-top: 0;
+  background: transparent;
+}
+
+:root[data-design="instrument"] .site-footer > .container {
+  padding-top: 1.25rem;
   background: linear-gradient(var(--line-strong), var(--line-strong)) top center / calc(100% - 2 * var(--rule-inset, var(--gutter))) 1px no-repeat;
 }
 
@@ -239,11 +254,12 @@
        heading in a band, then its rows from edge to edge, each behind a chevron: the constituents of the
        organization, the features of the harness, the context tools of the workspace, each with its artifacts under it;
        and, numbered in the order of a session, the hooks of the harness of the agent runtime, whose box is not SAF's and
-       has neither their coloured edge nor their marks. What a command invokes is lit as a row;
+       has not their marks; every box with the edge of every card of the site (5 December 2026: "Make all cards edges
+       consistent"), SAF's kept in teal by a light ground until then. What a command invokes is lit as a row;
      - a link: drawn over the boxes by src/scripts/solution-flow.ts; the plain lines below stand in for it without
        scripts.
    What the drawing shows and what the replay plays do not change. The room of a nesting, --frame-pad, is site.css's. */
-:root[data-design="instrument"] :is(.components--runtime, .grounding) {
+:root[data-design="instrument"] .components--runtime {
   --panel-pad: 1rem;
 }
 
@@ -265,16 +281,16 @@
    harness and its hooks stood in a box of their own until 2 December 2026. */
 
 /* A panel: no room of its own, its parts bring theirs, so that a band and a row reach its edges. */
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component {
+:root[data-design="instrument"] .components--runtime .component {
   gap: 0 .6rem;
   padding: 0;
 }
 
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component > svg {
+:root[data-design="instrument"] .components--runtime .component > svg {
   margin: .9rem 0 .9rem var(--panel-pad);
 }
 
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__product {
+:root[data-design="instrument"] .components--runtime .component .component__product {
   align-self: center;
   margin: .9rem var(--panel-pad) .9rem 0;
   font-size: var(--text-lg);
@@ -282,7 +298,7 @@
 }
 
 /* The heading of its table, in a band: "Features", "Artifacts". */
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__label {
+:root[data-design="instrument"] .components--runtime .component .component__label {
   margin: 0;
   padding: .5rem var(--panel-pad) .45rem;
   border-block: 1px solid var(--line-strong);
@@ -317,12 +333,12 @@
 }
 
 /* A feature: a row behind a chevron. */
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .component__features {
+:root[data-design="instrument"] .components--runtime .component .component__features {
   gap: 0;
   margin: 0;
 }
 
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp {
+:root[data-design="instrument"] .components--runtime .component .arch-comp {
   position: relative;
   padding: .36rem var(--panel-pad) .36rem calc(var(--panel-pad) + 1.3rem);
   border: 0;
@@ -331,11 +347,11 @@
   color: var(--ink-soft);
 }
 
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp:first-child {
+:root[data-design="instrument"] .components--runtime .component .arch-comp:first-child {
   border-top: 0;
 }
 
-:root[data-design="instrument"] :is(.components--runtime, .grounding) .component .arch-comp::before {
+:root[data-design="instrument"] .components--runtime .component .arch-comp::before {
   content: "";
   position: absolute;
   top: calc(.36rem + .7em - .4rem);
@@ -380,12 +396,8 @@
   mask: var(--chevron) center / contain no-repeat;
 }
 
-:root[data-design="instrument"] .components--runtime .tools__tool.is-written > .tools__row::before {
+:root[data-design="instrument"] .components--runtime .tools__tool:is(.is-written, .is-read) > .tools__row::before {
   background: var(--accent);
-}
-
-:root[data-design="instrument"] .components--runtime .tools__tool.is-read > .tools__row::before {
-  background: var(--accent-2);
 }
 
 :root[data-design="instrument"] .components--runtime .tools__artifacts {
@@ -399,48 +411,38 @@
   text-indent: -.65rem;
 }
 
-/* The grounding (site.css): its indicators as the rows of a box, from edge to edge, one hairline between two. The value
-   (Clément Cazaud, 5 December 2026: "expose it more than others"): on a ground of the colour of the site, as a lit row
-   is, its figures lit as the titles are, its quality beside its pace, a hairline between them. The context: its rows
-   closer, its figures unlit. */
-:root[data-design="instrument"] .grounding .grounding__figure {
-  padding: .75rem var(--panel-pad);
-  border-top: 1px solid var(--line);
-}
+/* On a phone, the URIs nearer their thread and the right edge of their card, so that each holds on its line (site.css,
+   5 December 2026). */
+@media (max-width: 479px) {
+  :root[data-design="instrument"] .components--runtime .tools__artifacts {
+    margin-right: calc(var(--panel-pad) / 2);
+  }
 
-:root[data-design="instrument"] .grounding .grounding__figure:first-child {
-  border-top: 0;
-}
-
-:root[data-design="instrument"] .grounding .grounding__context .grounding__figure {
-  padding-block: .6rem;
-}
-
-:root[data-design="instrument"] .grounding .grounding__outcomes {
-  background: var(--ticks), linear-gradient(var(--value-wash), var(--value-wash)), var(--card-bg);
-}
-
-:root[data-design="instrument"] .grounding .grounding__outcomes .grounding__figure:last-child {
-  border-top: 0;
-  border-left: 1px solid var(--line);
-}
-
-:root[data-design="instrument"] .grounding .grounding__outcomes .grounding__value {
-  text-shadow: 0 0 14px var(--glow-faint);
-}
-
-@media (max-width: 899px) {
-  :root[data-design="instrument"] .grounding .grounding__outcomes .grounding__figure:last-child {
-    border-top: 1px solid var(--line);
-    border-left: 0;
+  :root[data-design="instrument"] .components--runtime .tools__artifact {
+    padding-left: 1rem;
+    text-indent: -.5rem;
   }
 }
 
+/* The grounding, a deck since 5 December 2026 (site.css; Clément Cazaud: "Make the grounding section in format of
+   outcomes and open source sections"): its cards as every card of a deck is, their figures in the colour of the site
+   (that evening: "Make all indicators accent color like other card buttons contents"; those of the context on the
+   ground of a panel, their figures in ink, until then); the figures of the value lit as the titles are. On the table,
+   the face of a value on the ground of a value, its figure lit (earlier that day: "expose it more than others"). */
+:root[data-design="instrument"] :is(.deck__figure.is-value, .grounding__face--value .grounding__value) {
+  text-shadow: 0 0 14px var(--glow-faint);
+}
+
+:root[data-design="instrument"] .grounding__face--value {
+  background: var(--ticks), linear-gradient(var(--value-wash), var(--value-wash)), var(--card-bg);
+}
+
 /* The plain lines a page without scripts shows in place of the drawing (src/scripts/solution-flow.ts draws the flows as
-   the hero draws its own, Clément Cazaud, 30 November 2026): a thin plain line shading from the sky to the teal, no
-   arrowhead, no box around its name; with scripts they step aside. The verdict on a write colours them, red or green. */
+   the hero draws its own, Clément Cazaud, 30 November 2026): a thin plain line shading from a faint teal to the teal
+   (from the sky until 5 December 2026), no arrowhead, no box around its name; with scripts they step aside. The verdict
+   on a write colours them, red or green. */
 :root[data-design="instrument"] .components--runtime :is(.runtime__line, .components__line, .runtime__config-line) {
-  --dot-from: var(--accent-2);
+  --dot-from: color-mix(in srgb, var(--accent) 35%, transparent);
   --dot-to: var(--accent);
   --along: 180deg;
   --pulse: var(--accent-ink);
@@ -538,7 +540,7 @@
   filter: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1151px) {
   /* The parts of the agent runtime, its rows on a narrow screen (site.css): a line above each, its band a line at its
      right only. */
   :root[data-design="instrument"] .components--runtime .runtime__part {
@@ -649,6 +651,16 @@
 
 :root[data-design="instrument"][data-theme="light"] h3 {
   text-shadow: 0 0 12px var(--glow-ink-soft);
+}
+
+/* The headings of the footer are labels, not titles: none of the light of a title, the mono at its own width and
+   spacing, the quiet grey of a label in either theme, which the black of the titles of the light one does not take
+   (5 December 2026). */
+:root[data-design="instrument"] .footer-grid h2 {
+  font-stretch: 100%;
+  letter-spacing: .08em;
+  text-shadow: none;
+  color: var(--muted);
 }
 
 /* The main button: a halo around the key, brighter under the pointer. It overrides the flat rule above, which keeps

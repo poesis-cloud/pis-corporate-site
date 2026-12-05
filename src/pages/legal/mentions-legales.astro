@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { contactEmail } from '../../data/site.ts';
 ---
 
 <BaseLayout
@@ -27,7 +28,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <li>Publication director: Clément Cazaud</li>
         <li>
           Contact:
-          <a href="mailto:partner@poesis.cloud">partner@poesis.cloud</a>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </li>
       </ul>
 

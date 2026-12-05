@@ -139,15 +139,18 @@
     padding: .62rem 1.15rem;
   }
 
-  :root[data-design] .site-footer li a {
-    min-height: 2rem;
+  /* A line of the footer, its links, their headings and the name of Poesis (site.css, "footer"). */
+  :root[data-design] .site-footer {
+    --footer-line: 2rem;
   }
 }
 
-/* ---- the decks: the card on the table leaves its place empty in the hand, as in Deep Field -------------------- */
-:root[data-design] .deck__card:is(.is-out, .is-returning) {
-  border-style: dashed;
-  background: transparent;
-  box-shadow: none;
+/* ---- the decks: the card open on the table marked in the hand (site.css; Clément Cazaud, 5 December 2026: "Don't
+   make them dim, but you can mark them differently"), over the ground a skin gives every card; its place left empty,
+   as in Deep Field, until then. */
+:root[data-design] .deck .deck__card[aria-selected='true'],
+:root[data-design] .deck .deck__card[aria-selected='true']:hover {
+  border-color: var(--suit);
+  background: color-mix(in srgb, var(--suit) 16%, transparent);
   transform: none;
 }

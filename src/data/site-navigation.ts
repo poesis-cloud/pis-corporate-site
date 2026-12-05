@@ -115,10 +115,11 @@ export const homeSections: readonly { id: string; eyebrow: string }[] = [
   { id: 'concerns', eyebrow: 'The concerns' },
   { id: 'use-case', eyebrow: 'The use cases' },
   { id: 'solution', eyebrow: 'The solution' },
-  { id: 'open-source', eyebrow: 'The open source DNA' },
   // Poesis runs on Poesis (Clément Cazaud, 1 December 2026): where the paths landed, under them, until 4 December 2026;
-  // above them since ("then place the grounding above the paths").
+  // above them that day ("then place the grounding above the paths"); just below the solution since 5 December 2026
+  // ("move the grounding just below the solution section").
   { id: 'grounding', eyebrow: 'The grounding' },
+  { id: 'open-source', eyebrow: 'The open source DNA' },
   // "The paths" since 30 November 2026 (Clément Cazaud; it was "Get started"): named as the other sections are. "The
   // situations" for an hour the night of 2 December 2026, then "The paths" again (Clément Cazaud: "it stays your path:
   // the visitor selects their path from their starting point"; src/data/situations.ts). The button that leads to it

@@ -14,7 +14,7 @@
  * One instance per page: the field ids are fixed.
  */
 import Icon from './Icon.astro';
-import { contact, contactEmail } from '../data/site.ts';
+import { contact, contactEmail, supportEmail } from '../data/site.ts';
 import { contactFields, interestOptions, slotTimes } from '../scripts/contact-brief.ts';
 import { serviceOrder, services } from '../data/services.ts';
 
@@ -25,6 +25,10 @@ interface Props {
   offer?: string;
 }
 const { source, offer } = Astro.props;
+/** Where the email goes: support@ from the form of an offer of Poesis services, the five offers and the page of the
+ * transformation, whose form books the Discovery (Clément Cazaud, 5 December 2026: "Les pages offres de service:
+ * support."; the evening: "Les cinq offres"; the Support offer's alone for a few hours); contact@ from every other place. */
+const email = offer ? supportEmail : contactEmail;
 const limit = Object.fromEntries(contactFields.map((field) => [field.key, field.maxLength]));
 const posts = contact !== null;
 /**
@@ -42,11 +46,11 @@ const context = JSON.stringify({
     class="brief-form"
     data-contact-form
     data-endpoint={contact?.endpoint}
-    data-email={contactEmail}
+    data-email={email}
     data-source={source}
     data-context={context}
     data-offer={offer}
-    action={`mailto:${contactEmail}?subject=Message%20to%20Poesis`}
+    action={`mailto:${email}?subject=Message%20to%20Poesis`}
     method="post"
     enctype="text/plain"
   >
@@ -122,7 +126,7 @@ const context = JSON.stringify({
     {/* Posting, the page receives what the visitor types and says where it goes. Without scripts the form can only use
         its `mailto:` action, whatever the build: the wording follows what will really happen. */}
     {posts && <p class="brief-form__note js-only">Your message goes to the Poesis team. We use these details only to answer you. See the <a href="/legal/privacy/">privacy policy</a>.</p>}
-    {posts && <noscript><p class="brief-form__note">Scripts are off in your browser: this form will prepare an email in your own mail app, addressed to <strong>{contactEmail}</strong>, for you to send. See the <a href="/legal/privacy/">privacy policy</a>.</p></noscript>}
+    {posts && <noscript><p class="brief-form__note">Scripts are off in your browser: this form will prepare an email in your own mail app, addressed to <strong>{email}</strong>, for you to send. See the <a href="/legal/privacy/">privacy policy</a>.</p></noscript>}
   </form>
 
   <p class="brief-form__status" data-contact-status role="status" aria-live="polite"></p>
@@ -130,10 +134,10 @@ const context = JSON.stringify({
   {posts && (
     <>
       {/* Not tracked through `data-track`: once filled in, this link carries what the visitor typed. */}
-      <a class="btn btn-ghost" data-contact-fallback href={`mailto:${contactEmail}`} hidden><Icon name="mail" /> Send it by email instead</a>
+      <a class="btn btn-ghost" data-contact-fallback href={`mailto:${email}`} hidden><Icon name="mail" /> Send it by email instead</a>
       <div class="brief-form__done" data-contact-done tabindex="-1" hidden>
         <h3>Your message has reached Poesis.</h3>
-        <p>Thank you. We will reply to the address you gave. For anything urgent, write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+        <p>Thank you. We will reply to the address you gave. For anything urgent, write to <a href={`mailto:${email}`}>{email}</a>.</p>
       </div>
     </>
   )}

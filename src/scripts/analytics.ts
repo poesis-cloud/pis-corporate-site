@@ -24,6 +24,8 @@
  *   use_case_select      a profile or a workflow picked in the demo of the use cases
  *   use_case_review      the artifact at a gate of the demo, reviewed (src/scripts/agent-prompt.ts)
  *   use_case_decision    the visitor's decision at a gate of the demo: cta_id accept or feedback
+ *   use_case_step        a step of the workflow of the demo, played again from its start: cta_id its name, such as
+ *                        challenge (src/scripts/agent-prompt.ts)
  *   use_case_continue    the way on taken at the end of a session of the demo: cta_id hand-off, next-workflow or
  *                        next-profile, use_case the workflow it leads to
  *   domain_select        a domain chosen, for the use cases or the paths

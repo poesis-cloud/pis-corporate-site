@@ -5,8 +5,18 @@
  * organization. Nothing in this module is a product claim.
  */
 
-/** The only contact address published by Poesis (see the legal pages). */
-export const contactEmail = 'partner@poesis.cloud';
+/** The address of Poesis the site gives, wherever a visitor writes to Poesis: the contact form, its structured data,
+ * the legal notice and the privacy policy. contact@poesis.cloud since 5 December 2026, partner@poesis.cloud until then
+ * (Clément Cazaud: "intègre ... les adresses email suivantes: support@poesis.cloud, contact@poesis.cloud. Intègre l'une
+ * ou l'autre selon si c'est le plus approprié"): each place the site gave an address is one to write to Poesis, but the
+ * forms of the offers of Poesis services (supportEmail, below). */
+export const contactEmail = 'contact@poesis.cloud';
+
+/** The address for the offers of Poesis services: the contact form of each offer's page, and of the page of the
+ * transformation, which books the Discovery, prepares its email to it; no other place gives it (Clément Cazaud,
+ * 5 December 2026: "Les pages offres de service: support."; the evening: "Les cinq offres"; the Support offer's page
+ * alone for a few hours). On no page until then. */
+export const supportEmail = 'support@poesis.cloud';
 
 export const externalLinks = {
   github: 'https://github.com/poesis-cloud',
@@ -93,6 +103,8 @@ export const externalLinkAttributes = { target: '_blank', rel: 'noopener norefer
  *   use_case_select      a profile or a workflow picked in the demo of the use cases
  *   use_case_review      the artifact at a gate of the demo, reviewed
  *   use_case_decision    the decision at a gate of the demo (cta_id: accept, feedback)
+ *   use_case_step        a step of the workflow of the demo, played again from its start (cta_id: its name, such as
+ *                        challenge)
  *   use_case_continue    the way on at the end of a session of the demo (cta_id: hand-off, next-workflow,
  *                        next-profile)
  *   domain_select        a domain chosen
@@ -125,6 +137,7 @@ export type VisitEvent =
   | 'use_case_select'
   | 'use_case_review'
   | 'use_case_decision'
+  | 'use_case_step'
   | 'use_case_continue'
   | 'domain_select'
   | 'theme_change'

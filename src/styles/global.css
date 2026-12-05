@@ -1119,10 +1119,6 @@ a:hover {
     flex: 1 1 auto;
   }
 
-  .footer-grid {
-    grid-template-columns: 1fr;
-  }
-
   .footer-legal {
     flex-direction: column;
   }
