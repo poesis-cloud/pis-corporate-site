@@ -131,8 +131,8 @@ const noteFiles = () => readdirSync(here('../src/content/insights/')).filter((fi
 test('Knowledge content and catalog data are byte-identical to the published baseline, or to its recorded revision', () => {
   const manifest = JSON.parse(read('./fixtures/knowledge-manifest.json'));
   const entries = Object.entries(manifest.files);
-  assert.equal(entries.length, 34);
-  assert.equal(entries.filter(([path]) => path.startsWith('src/content/insights/')).length, 18);
+  assert.equal(entries.length, 35);
+  assert.equal(entries.filter(([path]) => path.startsWith('src/content/insights/')).length, 19);
   // A file revised or added by Poesis after the baseline is recorded with its revision, never silently: on 27 November
   // 2026, a SAF product dropped; on 29 November, the roadmaps as a resource of the catalog and "The THINK bottleneck",
   // a note made of the words and the diagrams the platform overview carried (Clément Cazaud); the same day the services
@@ -141,8 +141,9 @@ test('Knowledge content and catalog data are byte-identical to the published bas
   // Agentic Workspace no longer a product, the SAF Agentic Organization Manager a new one); on 4 December, how the harness
   // selects a model, by capability, the cheaper only between equals (Clément Cazaud, on the answer about AI costs); that
   // evening, the texts of the catalog, six insights and the comparisons said as done ("act as if it were done", then
-  // "yes, everywhere").
-  assert.deepEqual(manifest.revisions.map((revision) => revision.date), ['2026-11-27', '2026-11-29', '2026-12-01', '2026-12-02', '2026-12-04', '2026-12-04']);
+  // "yes, everywhere"); on 5 December, a note added, V2R, the organizational model of the autonomous enterprise
+  // (Clément Cazaud: an article on that model, named V2R for Vision, Relations, Regulation).
+  assert.deepEqual(manifest.revisions.map((revision) => revision.date), ['2026-11-27', '2026-11-29', '2026-12-01', '2026-12-02', '2026-12-04', '2026-12-04', '2026-12-05']);
   for (const revision of manifest.revisions) assert.deepEqual(revision.files.filter((path) => !(path in manifest.files)), [], revision.date);
   for (const revision of manifest.revisions) for (const path of revision.removed ?? []) {
     assert.ok(!(path in manifest.files), path);
@@ -155,7 +156,7 @@ test('Knowledge content and catalog data are byte-identical to the published bas
   }
   // Nothing was added to the corpus without being recorded: no rewritten or generated article.
   assert.deepEqual(noteFiles().filter((file) => !(`src/content/insights/${file}` in manifest.files)), []);
-  assert.equal(noteFiles().length, 18);
+  assert.equal(noteFiles().length, 19);
   // Three data modules changed, and only in how they derive a route: the menu, and two helpers that pointed at the
   // former homepage (a third, of the services, was deleted with them). They are listed, not hashed.
   assert.deepEqual(manifest.rerouted, ['src/data/poesis-platform.ts', 'src/data/site-navigation.ts', 'src/data/usage.ts']);

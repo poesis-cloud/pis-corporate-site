@@ -36,12 +36,12 @@ export const datedShort = (date: Date) => date.toLocaleDateString('en-US', { yea
  * former page of the research notes, /insights/research, which forwards to /insights/).
  */
 export const appliedIn: Record<string, string[]> = {
-  'as-probabilistic-as-human-intelligence': ['what-is-an-agentic-harness', 'agentic-safe'],
-  'governance-owns-the-concerns': ['agentic-ai-governance-that-executes'],
-  'definition-versus-description': ['the-governed-world-model', 'the-autonomous-enterprise', 'digital-twin-of-an-organization'],
+  'as-probabilistic-as-human-intelligence': ['what-is-an-agentic-harness', 'agentic-safe', 'v2r-vision-relations-regulation'],
+  'governance-owns-the-concerns': ['agentic-ai-governance-that-executes', 'v2r-vision-relations-regulation'],
+  'definition-versus-description': ['the-governed-world-model', 'the-autonomous-enterprise', 'digital-twin-of-an-organization', 'v2r-vision-relations-regulation'],
   'the-generative-inversion': ['spec-driven-development-without-spec-drift', 'digital-twin-of-an-organization'],
   'governed-context-versus-retrieval': ['agentic-ai-governance-that-executes'],
-  'governed-synthetic-autopoiesis': ['the-autonomous-enterprise', 'what-is-an-agentic-harness'],
+  'governed-synthetic-autopoiesis': ['the-autonomous-enterprise', 'what-is-an-agentic-harness', 'v2r-vision-relations-regulation'],
 };
 
 /** The premises an article applies: the inverse of `appliedIn`. */
