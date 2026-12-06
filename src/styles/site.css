@@ -1427,230 +1427,95 @@ h3.stack-gap {
 @keyframes masthead-agentic {
   30% { filter: brightness(1.35) drop-shadow(0 0 .45em rgba(94, 234, 212, .85)); }
 }
-/* ---- home: the components of SAF, one flow of artifacts --------------------------- */
+/* ---- home: the solution, the window of the AI assistant ---------------------------- */
+/* The window of the AI assistant, the plugin in it and the agent runtime under it (src/components/SolutionLevels.astro):
+   their frames here, what they hold and how it is laid out in solution-levels.css. The boxes of SAF side by side in the
+   plugin, the agent runtime one row under them, until 6 December 2026. */
 .components {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr) 6.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   margin-top: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
 }
 
-.component {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: .3rem .7rem;
-  align-content: start;
-  padding: 1.15rem 1.2rem 1.25rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--card-radius-lg);
-  background: rgba(11, 16, 29, .72);
-}
-
-.component svg {
-  align-self: center;
-  color: var(--flow-ink);
-}
-
-/* The product's name, beside its icon; everything else spans the card. */
-.component > :not(svg, .component__product) {
-  grid-column: 1 / -1;
-}
-
-.component .component__product {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--text-lg);
-  line-height: 1.3;
-  letter-spacing: -.01em;
-  color: var(--ink);
-}
-
-.component p {
-  margin: 0;
-  font-size: var(--text-md);
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-/* What the product is, technically. */
-
-.component .component__label {
-  margin-top: .45rem;
-  font: 500 .75rem/1.3 var(--font-mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--flow-ink);
-}
-
-/* A feature the command on its way invokes, lit during the replay (src/scripts/solution-flow.ts). */
-.component .component__features .arch-comp {
-  transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
-}
-
-.component .component__features .arch-comp.is-invoked {
-  border-left: 2px solid var(--flow);
-  border-radius: 0 6px 6px 0;
-  background: var(--accent-soft);
-  color: var(--flow-ink);
-}
-
-/* The features, drawn as on the platform map (.arch-comps), a little larger in a card. */
-.component .component__features {
-  margin: .2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.component .component__features .arch-comp {
-  font-size: var(--text-sm);
-}
-
-/* Between two components: the line an artifact travels along, with what it is; up, from the agent runtime to the
-   workspace above it (Clément Cazaud, 4 December 2026), its name at its right. */
-.components__flow {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.components__line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(0deg, var(--flow-ink), var(--accent));
-  opacity: .7;
-}
-
-.components__line::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  width: .4rem;
-  height: .4rem;
-  border-top: 1px solid var(--accent);
-  border-right: 1px solid var(--accent);
-  transform: translateX(-50%) rotate(-45deg);
-}
-
-/* The artifact itself, moving from one component to the next. */
-.components__line i {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: .6rem;
-  height: .6rem;
-  border-radius: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  transform: translate(-50%, -50%);
-  opacity: 0;
-}
-
-/* What passes, named small and light (Clément Cazaud, 2 December 2026: "artifact I/O"; "finer"), in the colour of the
-   names of the links, the commands' (the same day: "constituent declarations and artifact I/O in the colour of the
-   harness commands"). */
-.components__artifact {
-  position: relative;
-  margin: 0 0 0 calc(50% + 1rem);
-  font: 400 var(--link-name-size)/1.35 var(--font-mono);
-  letter-spacing: .02em;
-  color: var(--flow-ink);
-}
-
-/* The AI assistant: a frame holding one plugin, the organization's (Clément Cazaud, 29 November 2026), and under it its
-   agent runtime, one row as wide as the plugin (4 December 2026: "move agent runtime horizontally below saf plugin; keep
-   it single row"; a rail beside the plugin, as tall as it, from 2 to 4 December 2026, and under it until then). The
-   plugin embeds the organization, the harness and, since 4 December 2026, the SAF Agentic Workspace, side by side ("move
-   saf agentic workspace in saf plugin"; beside the window, as tall as the plugin, until then); the managers and the
-   adapter were drawn in it until 30 November 2026. The organization's constituents are declared to the harness. The
-   hooks of the agent runtime reach the harness as commands, up from the runtime; its tools read and write the context
-   tools of the workspace, their artifacts' I/O, up and down (the same day: "to fill its width, add next to hooks:
-   tools, interacting with the workspace part; hooks interact with the harness"). */
 .components--runtime {
-  /* The room between a box and the box it is nested in, everywhere in the drawing: the window and the plugin, the
-     plugin and its boxes, the window and the agent runtime (Clément Cazaud, 30 November 2026: "the same space as the
-     other nestings"). */
+  /* The room between a frame and the frame it is nested in, everywhere in the drawing (Clément Cazaud, 30 November
+     2026: "the same space as the other nestings"); narrower on a phone (below). */
   --frame-pad: 1.1rem;
-  /* The gaps between the boxes of the plugin, the gap of the declarations between the organization and the harness and
-     one as wide between the harness and the workspace: narrow, the name of the declarations written down (Clément
-     Cazaud, 2 December 2026: "reduce the space between the organization and the harness; vertical, coherent with the
-     harness commands"). */
-  --config-w: 2rem;
-  /* The gap between the plugin and the agent runtime, where the commands and the I/O go up and down, their names
-     beside them. */
-  --link-h: 2.6rem;
-  /* The ground of the frame of the window of the AI assistant, its bar (Clément Cazaud, 3 December 2026: "the ground of
-     SAF as plugin and of the agent runtime the colour of the frame of the window of the assistant; the ground of hooks,
-     constituents, features and your context tools the same"): one colour for the bar, the two frames and the bands. */
+  /* The ground of the bar of the window and of the plugin (3 December 2026: "the ground of SAF as plugin and of the
+     agent runtime the colour of the frame of the window of the assistant"). */
   --window-frame: #0f1420;
-  /* The size of the names of the links, the commands' included, one for all (Clément Cazaud, 2 December 2026: "reduce
-     their font a tiny bit more"; .66rem and .68rem until then; 4 December 2026: "make the link labels a little bit
-     smaller"; .62rem until then). */
-  --link-name-size: .58rem;
   position: relative;
-  /* The window alone, the workspace in its plugin (4 December 2026); beside the window, as wide as each box of the
-     plugin, from 30 November to 4 December 2026. */
-  grid-template-columns: minmax(0, 1fr);
 }
 
-/* The bar of the window, in the colour of its frame, the one of the frames and the bands inside it. */
+@media (max-width: 479px) {
+  .components--runtime {
+    --frame-pad: .7rem;
+  }
+}
+
+/* The window: its bar, then the plugin, then the agent runtime, as far from its edges as the room of a nesting. */
+.runtime {
+  display: grid;
+  margin-inline: 0;
+  padding: var(--frame-pad);
+  border: 1px dashed var(--line-strong);
+  border-radius: calc(var(--radius-lg) + 6px);
+  background: rgba(148, 197, 222, .03);
+}
+
+.runtime__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: var(--frame-pad);
+}
+
 .components--runtime .runtime__head {
   background: var(--window-frame);
 }
 
-/* The flows, drawn over the boxes as the hero draws its own (src/scripts/solution-flow.ts, src/components/PeerMirror.astro;
-   Clément Cazaud, 30 November 2026). A link: shading from a faint teal to the teal (from the sky until 5 December 2026:
-   "there are still some blue items in agent runtime tools!"); a read lit as a write. A branch: a thin solid
-   curve, as the hero's tree of agents. What passes: a capsule of light, while its route lights up and glows; the port
-   at its end swells as it arrives. The verdict on a write turns the route and the capsule red or green. Once they are
-   drawn, the plain lines of the styles, there for a page without scripts, step aside. */
-.flows,
-.flows__labels {
+/* The one plugin, on the window's columns (a subgrid): a hairline frame, the room of a nesting inside it, its name a
+   pill on its edge (solution-levels.css). */
+.plugin {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-block: var(--frame-pad);
+  border-radius: var(--radius-md);
+  background: var(--window-frame);
+}
+
+.plugin::before {
+  content: '';
   position: absolute;
   inset: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
   pointer-events: none;
 }
 
+/* The flows, drawn over the window by src/scripts/solution-levels.ts, as the hero draws its own (Clément Cazaud,
+   30 November 2026): while something passes, its route lights up and glows, a capsule of light along it. A write the
+   harness refuses turns both a soft coral (2 December 2026: "the checks and crosses, their colour in harmony with the
+   visual context"). */
 .flows {
+  position: absolute;
+  inset: 0;
   z-index: 1;
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
 }
 
-.flows__labels {
-  z-index: 2;
-}
-
-.flow__track,
 .flow__route,
 .flow__pulse {
   fill: none;
   stroke-linecap: round;
 }
 
-/* A link is a plain line, a hairline at rest (Clément Cazaud, 30 November 2026: "not dot links, but plain links, fatter
-   when it is active"; 2 December 2026: "coarse; more refined, finer"). */
-.flow--link .flow__track {
-  stroke-width: 1;
-  stroke-opacity: .8;
-}
-
-.flow__stop--from { stop-color: var(--accent); stop-opacity: .35; }
-.flow__stop--to { stop-color: var(--accent); }
-
-.flow--branch .flow__track {
-  stroke: var(--accent);
-  stroke-width: 1;
-  stroke-opacity: .45;
-}
-
-/* Active, it is a little fatter and lit: its route over it, the capsule along it. */
 .flow__route {
   stroke: var(--accent-ink);
   stroke-width: 1.6;
@@ -1665,631 +1530,15 @@ h3.stack-gap {
   filter: drop-shadow(0 0 4px var(--accent));
 }
 
-/* The answer of the harness, in the tones of the drawing (Clément Cazaud, 2 December 2026: "the checks and crosses,
-   their colour in harmony with the visual context"): a write let through in the teal of the links, a write refused in
-   a soft coral. */
 .flow.is-no :is(.flow__route, .flow__pulse) {
   stroke: var(--verdict-no);
   filter: drop-shadow(0 0 3px var(--verdict-no));
 }
 
-.flow.is-ok :is(.flow__route, .flow__pulse) {
-  stroke: var(--accent);
-  filter: drop-shadow(0 0 3px var(--accent));
-}
-
-.flow__port {
-  fill: var(--bg);
-  stroke: var(--accent);
-  stroke-width: 1;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* The constituents of the organization, declared to the harness (Clément Cazaud, 30 November 2026: "add a tip to the
-   declared relation from the organization to the harness; make it of closely spaced dots"): not a flow, nothing passes
-   along it; a line of fine round dots, one every 3 pixels, shading from a faint teal to the teal, an open tip at the harness
-   (2 December 2026: "the arrow between the organization and the harness is coarse; more refined, finer"). */
-.flow--declared .flow__track {
-  stroke-width: 1.1;
-  stroke-dasharray: 0 3;
-  stroke-opacity: .85;
-}
-
-.flow__tip {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* An arrowhead where a flow arrives, drawn as the tip of the declarations: hidden at rest, where the end is a dot; it
-   shows while something travels and turns back into the dot as it arrives (src/scripts/solution-flow.ts; Clément
-   Cazaud, 2 December 2026: "the arrow only when the flow starts"). */
-.flow__head {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.components--runtime.has-flows :is(.runtime__line, .components__line, .runtime__config-line) {
-  display: none;
-}
-
-/* The names of the flows, placed by the script beside their curves, free of where they stood in the plain drawing. */
-.components--runtime .flows__labels > * {
-  position: absolute;
-  inset: auto;
-  width: auto;
-  margin: 0;
-  transform: none;
-  white-space: nowrap;
-}
-
-/* A name may wrap where its room is short, between its words or at the hyphens of a command, never inside a word. The
-   names of the links are written, always, at the size of the commands' (Clément Cazaud, 3 December 2026: "show again the
-   labels of each link, at the current size of the label of the harness commands"); tooltips under the pointer from
-   2 to 3 December 2026. */
-.components--runtime .flows__labels :is(.runtime__label, .runtime__config-label, .components__artifact) {
-  white-space: normal;
-  overflow-wrap: normal;
-}
-
-/* On a wide screen the name of the declarations is written down their narrow gap (Clément Cazaud, 2 December 2026:
-   "vertical, coherent; it leaves room to scale the boxes"); since 4 December 2026 the commands and the I/O go up from
-   the agent runtime, their names written across, beside them, as on a narrow screen. */
-@media (min-width: 1152px) {
-  .components--runtime .flows__labels .runtime__config-label {
-    writing-mode: vertical-rl;
-  }
-}
-
-/* The window: the plugin, then the gap of the links, then the agent runtime, as far from its edges as the room of a
-   nesting. Its columns: a column of that room on each side, inside the plugin's frame, then the organization, the gap
-   of its declarations, the harness, a gap as wide and the workspace. The plugin and the agent runtime take them all
-   (each a subgrid; Clément Cazaud, 4 December 2026: "the width of the runtime must be the one of the plugin"; as wide
-   as the three cards for a few hours that day), the parts of the agent runtime on the columns of the cards ("align the
-   columns of the runtime harmoniously with the 3 cards above"): its name under the organization, its hooks under the
-   harness and its tools under the workspace, each starting where its card starts, and the links between them go
-   straight up.
-   Since 5 December 2026 the cards as narrow as their lines, none of which breaks (Clément Cazaud: "reduce the width of
-   solution cards. but lines of their content must never break (minimal width)"), and as wide as each other (later that
-   day: "min width or the cards are the same for all cards... coherence!"): the three columns of the cards one width,
-   that of the widest of what they hold, the parts of the agent runtime included, and the window as wide as its
-   columns, on the left of the section, where its title starts (the same day: "The mac window should be aligned to the
-   left"; in the middle for a few hours); each card as narrow as its own lines for a few hours, the three sharing the
-   width of the page until then. Side by side from 1152px, where they hold so (below); from 900px until 5 December 2026,
-   from 1024px for a few hours.
-   The prompts and tool calls of the organization's agents were drawn as a link down to the agent runtime until
-   30 November 2026 (Clément Cazaud: "remove the link prompts and tool calls"). */
-.runtime {
-  display: grid;
-  grid-template-columns: var(--frame-pad) 1fr var(--config-w) 1fr var(--config-w) 1fr var(--frame-pad);
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: 0;
-  grid-template-rows: auto auto var(--link-h) auto;
-  grid-template-areas:
-    "head head head head head head head"
-    "plugin plugin plugin plugin plugin plugin plugin"
-    ". . . commands . io ."
-    "host host host host host host host";
-  padding: var(--frame-pad);
-  border: 1px dashed var(--line-strong);
-  border-radius: calc(var(--radius-lg) + 6px);
-  background: rgba(148, 197, 222, .03);
-}
-
-/* Side by side, no line of a card breaks, nor a name in the agent runtime: the cards are as wide as the longest line. */
-@media (min-width: 1152px) {
-  .components--runtime :is(.component__product, .component__features > li, .tools__row, .tools__artifact, .runtime__name, .runtime__item-name) {
-    white-space: nowrap;
-  }
-}
-
-.runtime__head {
-  grid-area: head;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: var(--frame-pad);
-}
-
-/* On a desktop the solution holds in one screen (Clément Cazaud, 27 November 2026): the features
-   closer together, the links between the boxes shorter. */
-@media (min-width: 1152px) {
-  .components--runtime .component {
-    padding-block: 1rem 1.05rem;
-  }
-
-  .components--runtime .component__features {
-    gap: .3rem;
-  }
-}
-
-/* The SAF Agentic Workspace (30 November 2026): a box of SAF, its context tools listed as the features of the harness
-   are, each with its artifacts under it, the newest first. In the plugin since 4 December 2026, beside the harness (beside
-   the window until then); the tools of the agent runtime, under it, read its context tools and write into them. */
-.tools {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.tools .component {
-  flex: 1;
-}
-
-.tools__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tools__tool {
-  transition: background-color var(--duration) var(--ease);
-}
-
-/* A tool: its name, then how it is reached, under it when the box is narrow. */
-.tools__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 .75rem;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-  transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
-}
-
-.tools__kind {
-  flex: none;
-  font: 400 var(--text-xs)/1.3 var(--font-mono);
-  color: var(--muted);
-}
-
-/* Its artifacts, under it, along a thread from its mark. */
-.tools__artifacts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* An artifact: its URI, whole. Where its line is short it wraps after a slash, the rest of it set in under its start,
-   rather than lose its end, the part that names it. */
-.tools__artifact {
-  font: 400 var(--text-xs)/1.45 var(--font-mono);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-/* Its parts (src/pages/index.astro, uriParts): its scheme, then each segment of its path with its slash, each kept whole
-   unless it alone is longer than the line. */
-.tools__artifact > span {
-  display: inline-block;
-  text-indent: 0;
-}
-
-/* Written to, or read: the tool lit in the teal; the artifact written, lit as it lands. A read in the sky until
-   5 December 2026 (Clément Cazaud: "there are still some blue items in agent runtime tools!"). */
-.tools__tool:is(.is-written, .is-read) > .tools__row {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
-.tools__artifact.is-new {
-  color: var(--accent-ink);
-  animation: artifact-in .6s ease-out;
-}
-
+/* An artifact that appears in a context tool (solution-levels.css). */
 @keyframes artifact-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
-}
-
-
-.runtime__host { grid-area: host; }
-.runtime__link--commands { grid-area: commands; }
-.components__flow--land { grid-area: io; }
-
-/* The one plugin, on the window's columns (a subgrid), so that the commands below meet the harness at its middle and the
-   I/O the workspace at its; its name on the first row, the organization, the harness and the workspace side by side
-   under it. The two frames drawn alike, the
-   plugin's and the agent runtime's (Clément Cazaud, 30 November 2026: "agent runtime frame same as plugin"); since
-   2 December 2026 with what the rest of the site is drawn with ("present it in a much better way"): a hairline, the
-   room of a nesting inside it, and its name inside, in the words of the site's groups of cards. They were small close
-   dashes, their names in pills on their edge. */
-.plugin {
-  grid-area: plugin;
-  position: relative;
-  display: grid;
-  grid-template-columns: subgrid;
-  gap: .9rem 0;
-  padding-block: var(--frame-pad);
-  border-radius: var(--radius-md);
-  background: var(--window-frame);
-}
-
-/* Its name keeps its height: its boxes take the room, each as tall as the tallest. */
-@media (min-width: 1152px) {
-  .plugin {
-    grid-template-rows: auto 1fr;
-  }
-}
-
-.plugin::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  pointer-events: none;
-}
-
-.plugin__pill {
-  display: block;
-  margin: 0;
-  font: 500 .72rem/1.3 var(--font-mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--flow-ink);
-}
-
-.plugin > .plugin__pill {
-  grid-column: 2 / -2;
-}
-
-.runtime__org,
-.runtime__harness {
-  position: relative;
-  display: flex;
-}
-
-.runtime__org .component,
-.runtime__harness .component {
-  flex: 1;
-}
-
-.plugin .runtime__org { grid-column: 2; }
-.plugin .runtime__config { grid-column: 3; }
-.plugin .runtime__harness { grid-column: 4; }
-.plugin .tools { grid-column: 6; }
-
-/* The boxes have the edge of every card of the site (Clément Cazaud, 5 December 2026: "Make all cards edges
-   consistent... actually some don't have same edge color than others"): a coloured edge from 27 November 2026, which
-   the skin drew as a hairline on a dark ground but a light ground kept in teal. */
-
-/* Between the organization and the harness: its constituents, declared to the harness, a line with a tip at the
-   harness; its name under it, on two lines where the gap is short. */
-.runtime__config {
-  align-self: center;
-  display: grid;
-  justify-items: center;
-  padding-inline: .4rem;
-}
-
-.runtime__config-line {
-  position: relative;
-  width: 100%;
-  border-top: 1px dashed var(--line-strong);
-}
-
-.runtime__config-line::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: -1px;
-  width: .45rem;
-  height: .45rem;
-  border-top: 1px solid var(--line-strong);
-  border-right: 1px solid var(--line-strong);
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.runtime__config-label {
-  margin-top: .3rem;
-  font: 400 var(--link-name-size)/1.35 var(--font-mono);
-  letter-spacing: .02em;
-  color: var(--flow-ink);
-  text-align: center;
-}
-
-/* The agent runtime: one row under the plugin (Clément Cazaud, 4 December 2026: "move agent runtime horizontally below
-   saf plugin; keep it single row"), on the window's columns (a subgrid), as wide as the plugin (that night: "the width
-   of the runtime must be the one of the plugin"; as wide as its three cards for a few hours), its parts on the columns
-   of the cards (the same day: "align the columns of the runtime harmoniously with the 3 cards above"): its name under
-   the organization, its hooks under the harness, which they reach, and its tools under the workspace, whose context
-   tools they read and write ("to fill its width, add next to hooks: tools, interacting with the workspace part; hooks
-   interact with the harness"); the hooks and the tools starting where their card starts, each part reaching the next,
-   no gap between them (that night, arrows drawn to close them: "do you find this rendering normal?"; the gaps between
-   the cards crossed it for an hour). A card as the components of SAF are since 3 December 2026 ("frame the
-   agent runtime with a card rather than the hooks"), without an icon, its parts from edge to edge ("no space between
-   the edges of the agent runtime and the hooks"). A rail beside the plugin, written down its length, from 2 to
-   4 December 2026. */
-.components--runtime .runtime__host {
-  display: grid;
-  grid-template-columns: subgrid;
-  gap: 0;
-  align-items: stretch;
-  padding: 0;
-}
-
-/* Its name, bold and white at the size of its hooks, not a title (Clément Cazaud, 3 December 2026: "a font size adapted
-   to its content; just fat and white"), the room of a row of a card around it. */
-.components--runtime .runtime__host > .runtime__name {
-  grid-column: 1 / 4;
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: .36rem var(--panel-pad);
-  font: 700 var(--text-sm)/1.35 var(--font-sans);
-  color: var(--ink);
-}
-
-/* Its hooks, then its tools: each its band, then the one that acts. */
-.runtime__part {
-  display: flex;
-  min-width: 0;
-}
-
-.runtime__host > .runtime__part--hooks { grid-column: 4 / 6; }
-.runtime__host > .runtime__part--tools { grid-column: 6 / 8; }
-
-/* The band, its word across, in the middle of the row; a line on each side of it, as a card has one above and under
-   its band. */
-.components--runtime .runtime__part > .component__label {
-  display: flex;
-  flex: none;
-  align-items: center;
-  margin: 0;
-}
-
-/* The hook that fires, in the agent runtime, where the link that takes it to the SAF harness leaves (Clément Cazaud,
-   2 December 2026: "labels that change, a hook as the source, a command of the harness as the target"): its name alone
-   ("it describes itself; the grey moment adds noise"), its start fixed ("align the hooks at their start"). Since
-   3 December 2026 a row of the panel of the hooks, on the whole rest of its place: its name in the type of the items of
-   the cards, exactly ("the style of the name of the hooks is not at all the one of the names of the features and the
-   constituents"), its chevron at its start; lit over its whole fixed place while it fires ("the background of the
-   hook's name takes all its fixed place, beside the hooks"). Since 4 December 2026 the tool called, beside it, drawn
-   alike, where the link to the workspace leaves: lit in the teal while it writes or reads, as the context tool it writes
-   or reads; a read in the sky until 5 December 2026 ("there are still some blue items in agent runtime tools!"). */
-.runtime__item {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-
-.runtime__item-name {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-height: 2.1rem;
-  padding: .36rem var(--panel-pad) .36rem calc(var(--panel-pad) + 1.3rem);
-  color: var(--ink-soft);
-  font: 400 var(--text-sm)/1.35 var(--font-sans);
-  transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
-}
-
-.runtime__item-name::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: var(--panel-pad);
-  width: .8rem;
-  height: .8rem;
-  background: var(--muted);
-  -webkit-mask: var(--chevron) center / contain no-repeat;
-  mask: var(--chevron) center / contain no-repeat;
-  transform: translateY(-50%);
-}
-
-.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
-.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name::before {
-  background: var(--accent);
-}
-
-/* The link of the commands: up, from the agent runtime to the harness, a hairline in the middle of the gap, its name
-   at its right, the verdict at its left (Clément Cazaud, 4 December 2026: "hooks interact with the harness"; across the
-   gap from the rail to the plugin from 2 to 4 December 2026). Drawn by src/scripts/solution-flow.ts; this is the page
-   without scripts. */
-.runtime__link {
-  position: relative;
-}
-
-.runtime__line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(0deg, var(--flow-ink), var(--accent));
-  opacity: .7;
-}
-
-.runtime__line i {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  height: .5rem;
-  border-radius: 1px;
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent);
-  transform: translate(-50%, -50%);
-  opacity: 0;
-}
-
-/* Its name: the command, in the mono of the commands, small and light (2 December 2026: "the label, more refined,
-   finer"), at the right of the link: the name of a link comes after it, as one reads (the same day: "under them, in
-   other words on their right as one reads from left to right"). */
-.runtime__label {
-  position: absolute;
-  left: calc(50% + .8rem);
-  top: 50%;
-  transform: translateY(-50%);
-  font: 400 var(--link-name-size)/1.35 var(--font-mono);
-  letter-spacing: .02em;
-  color: var(--flow-ink);
-  white-space: nowrap;
-}
-
-.runtime__link.is-sending .runtime__line i {
-  animation: artifact-send-up .55s ease-in .3s forwards;
-}
-
-/* The verdict on a write, drawn as the hero draws a decision (src/components/PeerMirror.astro, a person's tick or cross;
-   Clément Cazaud, 30 November 2026: "the checks and crosses consistent with those of the animation in the hero"): a ring
-   on the ground of the page, its mark drawn with a fine line, the teal of the links for a write let through, a soft
-   coral for a write refused (2 December 2026: "the checks and crosses are coarse; make them prettier, their colour in
-   harmony with the visual context"; a disc filled in red or green until then). It comes in from a little smaller. */
-.components__verdict {
-  position: absolute;
-  right: calc(50% + .8rem);
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-}
-
-.components__verdict svg {
-  --tone: var(--accent);
-  grid-area: 1 / 1;
-  width: .95rem;
-  height: .95rem;
-  opacity: 0;
-  transform: scale(.6);
-  transition: opacity var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
-}
-
-.components__verdict .is-no {
-  --tone: var(--verdict-no);
-}
-
-.components__verdict circle {
-  fill: var(--bg);
-  stroke: var(--tone);
-  stroke-width: 1.2;
-}
-
-.components__verdict path {
-  fill: none;
-  stroke: var(--tone);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.components__verdict[data-verdict="no"] .is-no,
-.components__verdict[data-verdict="ok"] .is-ok,
-.runtime__link[data-verdict="no"] .is-no,
-.runtime__link[data-verdict="ok"] .is-ok {
-  opacity: 1;
-  transform: none;
-}
-
-.runtime__link[data-verdict="no"] .runtime__line { background: var(--verdict-no); opacity: .9; }
-.runtime__link[data-verdict="ok"] .runtime__line { background: var(--accent); opacity: .9; }
-.runtime__link[data-verdict="no"] .runtime__line i { background: var(--verdict-no); box-shadow: 0 0 6px var(--verdict-no); }
-.runtime__link[data-verdict="ok"] .runtime__line i { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-
-/* Out of the runtime, up into the workspace: the checked artifact, once the step is promoted. */
-.components__flow.is-landing .components__line i {
-  animation: artifact-land-up 1.1s ease-in-out forwards;
-}
-
-/* A route lit while something passes along it (the links of the solution in Instrument, drawn as the hero's). */
-@keyframes flow-route {
-  0% { opacity: 0; }
-  25% { opacity: .9; }
-  70% { opacity: .9; }
-  100% { opacity: 0; }
-}
-
-@keyframes artifact-send-down {
-  0% { top: 0; opacity: 0; }
-  15% { opacity: 1; }
-  100% { top: 100%; opacity: 1; }
-}
-
-/* On a narrow screen the boxes of the plugin stand one under the other, the organization, the harness, then the
-   workspace, and the agent runtime lies under the plugin, its name, its hooks and its tools one under the other, each
-   part its band at its start (Clément Cazaud, 2 December 2026: "on mobile, put the agent runtime horizontal, under SAF
-   as plugin"). The commands go up from it on the left, behind the workspace, to the harness; the I/O on the right, to
-   the workspace just above (src/scripts/solution-flow.ts). Below 1152px since 5 December 2026, where the three cards
-   side by side, as wide as each other, would break a line (899px until then, 1023px for a few hours); the window as
-   wide as its cards there too, the width of the page at most. */
-@media (max-width: 1151px) {
-  .components,
-  .components--runtime {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .runtime {
-    width: auto;
-    grid-template-columns: var(--frame-pad) minmax(0, 1fr) minmax(0, 1fr) var(--frame-pad);
-    grid-template-areas: "head head head head" "plugin plugin plugin plugin" ". commands io ." "host host host host";
-  }
-
-  .plugin .runtime__org,
-  .plugin .runtime__harness,
-  .plugin .tools {
-    grid-column: 2 / 4;
-  }
-
-  /* Room between the organization and the harness, one under the other, for the declarations going down from the one
-     to the other, their name beside them (Clément Cazaud, 2 December 2026: "on mobile too"). */
-  .plugin .runtime__harness {
-    margin-top: 2.6rem;
-  }
-
-  .runtime__config {
-    display: none;
-  }
-
-  /* The agent runtime: its name, then its hooks, then its tools, the rows of a card. */
-  .components--runtime .runtime__host > :is(.runtime__name, .runtime__part) {
-    grid-column: 1 / -1;
-  }
-
-  /* The two bands as wide, so that the hook and the tool start on one line. */
-  .components--runtime .runtime__part > .component__label {
-    width: 5.5rem;
-  }
-}
-
-/* On a phone too, no line of a card breaks, down to a screen 360px wide (Clément Cazaud, 5 December 2026: "lines of
-   their content must never break"): the room between the nested boxes narrower, and the URIs of the workspace a little
-   smaller where the screen is narrower than 390px, the longest of them 34 characters. Narrower still, a URI wraps after
-   a slash, and a name between its words. */
-@media (max-width: 479px) {
-  .components--runtime {
-    --frame-pad: .7rem;
-  }
-
-  .components--runtime .tools__artifact {
-    font-size: min(var(--text-xs), 3.2vw);
-  }
-}
-
-@keyframes artifact-send-up {
-  0% { top: 100%; opacity: 0; }
-  15% { opacity: 1; }
-  100% { top: 0; opacity: 1; }
-}
-
-@keyframes artifact-land-up {
-  0% { top: 100%; opacity: 0; }
-  12% { opacity: 1; }
-  85% { top: 0; opacity: 1; }
-  100% { top: 0; opacity: 0; }
 }
 
 /* The grounding (Clément Cazaud, 1 December 2026: "SAF builds and runs Poesis"): just below the solution since
@@ -3427,7 +2676,6 @@ h3.stack-gap {
 .ways .ways__poesis .ways__demo > .btn {
   min-height: var(--target);
 }
-
 
 /* The line between the two ways, "or" blended into it (Clément Cazaud, 3 December 2026): the line fades out on each side
    of the word. Across where the ways stand one under the other, down between them on a wide screen. */
@@ -4668,7 +3916,6 @@ h3.stack-gap {
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
-
 
 .brief-form input[type="text"],
 .brief-form input[type="email"],

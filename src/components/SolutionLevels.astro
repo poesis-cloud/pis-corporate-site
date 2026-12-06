@@ -1,0 +1,170 @@
+---
+/**
+ * The drawing of the solution on the home page (src/pages/index.astro, #solution): around the adapter, in the plugin,
+ * and the agent runtime under it. Drawn on branch lab/solution-ux, then put on the home page at Clément Cazaud's word
+ * (6 December 2026: « puis on intègre dans le site... »). Clément Cazaud, 6 December 2026, of the three levels drawn the day before (commit
+ * bef6b32): « trop large, volumineux essaye plutot de mettre l'org en horizontal avec le process harness, plus comme sur
+ * l'autre illustration dans cette page en capture, avec au milieu l'adaptateur. Une illustration plus fine, élégante. Ne
+ * fait qu'apparaitre temporairement les nouveaux statuts de fonctions. » (his capture: the graph of the drawing of the two
+ * processes, of 5 December 2026: the constituents of the organization one under the other, their dotted lines meeting at a point
+ * before the node of the harness, its features fanning out at its right, a line going down from the node). Then:
+ * « enleve l'idée des logs », and « quand la commande est appellé, elle laisse place à ce qu'elle fait puis enfin son
+ * statut, avent de se ré-afficher.... qq chose de plus compacte ». Then, of a first drawing on one line (the
+ * organization, the adapter, the commands, your context tools at the right), with the same capture: « le workspace au
+ * centre derrière l'adapter. rend les flows, comment ils se joignent, leur courbure, plus élégante comme sur la piece
+ * jointe. l'adapteur au centre du cadre plugin.... enleve les boucle du process agent runtime... ». Then, of the drawing
+ * that followed: « Très bien. Encore un peu de peaufinement... rend les points/nodes carrés. Rend les flow de l'org
+ * agentique et du workspace de la même forme que ceux de l'agentic harness, et supprime le point de join avant
+ * l'adapter. Enlève SAF en tant que prefix des 3 composants du plugin. Agent runtime et SAF as plugin: met les en
+ * pastille sur le bord de leur cadre respectif, ce qui permettra de gagner de l'espace. les commandes du harness sont
+ * auto descriptives, pas besoin de les alterner à l'interaction avec une description! seulement leur statut. » Then:
+ * « enlève les labels adapter et artifact i/o. rend l'adapter carré aussi. les flows du worspace se rejoignent trop tard, ce qui enlève de la finesse aux courbes. renomme artifacts schemas & templates: artifact schemas. Enlève le (ACL) à la suite de Access Control List. Renomme reference framework: ref framework. »
+ *
+ * What stays of his words of 5 December 2026: the process of the plugin is the sequence of the commands of the harness,
+ * driven by the hooks of the agent runtime; each command is linked to the constituents it takes from the organization
+ * (through a junction point, until he had it removed, above); the adapter joins every flow between the agent runtime
+ * and the harness; the tool of the agent runtime reaches your context tools the same way; no feature of the harness, no
+ * name on a link, the name of a command on its node, the name of the tool called on the node of the tool.
+ *
+ * - The adapter stands at the centre of the frame of the plugin. Four things reach it, each from its side.
+ * - At its left, the constituents of the organization, one under the other: a line from the adapter to each.
+ * - At its right, the harness, as the sequence of its commands (src/data/solution.ts): a line from the adapter to
+ *   each.
+ * - Behind it, read here as on its far side from the agent runtime, over it: your context tools, on one row, each with
+ *   its newest artifact under its name. The line of the tool goes on behind the disc of the adapter to reach them.
+ * - Those three fans have one shape: their lines leave the adapter as one line, and part. No point where they meet
+ *   before it.
+ * - Under it, the agent runtime: its hooks in the order they fire and the tool a call runs, on one line, without its
+ *   loops. Each goes up to one point on the edge of the plugin, and from there one line goes up to the adapter.
+ * - Every node is a square, the adapter too; you, a diamond. No name on the adapter, none on the lines.
+ * - A command has one place: its name; once it has answered, its status; then its name again.
+ * - The three products of the plugin are named without "SAF". The plugin and the agent runtime are named in a pill on
+ *   the edge of their frame, and no room is kept for their names inside.
+ *
+ * The styles (src/styles/solution-levels.css) place the names; the script (src/scripts/solution-levels.ts) draws
+ * the nodes and the lines, with the curves of the graph he gave as the model, and replays a request.
+ */
+import Icon from './Icon.astro';
+import '../styles/solution-levels.css';
+import { adapter, assistant, binding, callersOf, commands, contextTools, harness, organization, runtime, workspace } from '../data/solution.ts';
+
+const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0] ?? '');
+/** A product of the plugin, named without "SAF", its family apart: on a narrow screen its own name is enough. */
+const named = (product: string) => {
+  const [, family = '', own = product] = /^(?:SAF )?(Agentic )(.*)$/.exec(product) ?? [];
+  return { family, own, whole: `${family}${own}` };
+};
+/** An artifact by its own name: the last part of its URI. */
+const lastOf = (uri: string) => uri.replace(/\/+$/, '').split('/').pop() ?? uri;
+const hooks = runtime.nodes.filter((node) => node.kind === 'hook');
+const told = [
+  'The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime.',
+  `In the plugin, the adapter stands at the centre. At its left, the constituents of the ${named(organization.product).whole}: ${list(organization.features.map((feature) => feature.name))}; they are declared to it. At its right, the ${named(harness.product).whole}, as the sequence of its commands: ${list(commands.map((command) => command.slug))}. Behind it, the ${named(workspace.product).whole}: your context tools, ${list(contextTools.map((tool) => `${tool.name} (${tool.kind})`))}, each with its newest artifact.`,
+  `Under the plugin, the process of the agent runtime: you ask; its hooks fire in turn, ${list([...new Set(hooks.map((node) => node.name.join('')))])}, those of a tool call before and after each tool call of the agent and of its subagent; the tool a call runs; and the result comes back to you, who decide.`,
+  `Every hook reaches the adapter, which calls the commands bound to it: ${hooks.map((node) => `${node.name.join('')} calls ${list(binding[node.slug] ?? [])}`).join('; ')}. The hooks of a read call none.`,
+  `A command that has answered shows its status in the place of its name, then its name again. What each takes from the organization: ${commands.map((command) => `${command.slug} takes ${command.takes.length ? list(command.takes) : 'nothing'}`).join('; ')}. Their statuses when all is well: ${list([...new Set(commands.map((command) => command.status))])}.`,
+  'The tool of the agent runtime reads your context tools and writes into them, behind the adapter. The harness checks each write at the hooks, before it is made and after: a write that fails is reverted.',
+].join(' ');
+---
+<div class="components components--runtime lv" data-solution-levels>
+  <p class="sr-only">{told}</p>
+  <div class="runtime app-window app-window--behind">
+    <div class="runtime__head app-window__bar">
+      <span class="app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="app-window__title">{assistant.window}</span>
+    </div>
+    <div class="plugin">
+      <span class="lv__pill">SAF as plugin</span>
+      {/* The line of the plugin: the organization, the adapter, the harness; over the adapter, your context tools. */}
+      <div class="lv__line">
+        <div class="lv__part lv__part--org" data-part="organization">
+          <div class="lv__head">
+            <Icon name={organization.icon} size={18} />
+            <h3 class="lv__product"><span class="lv__family">{named(organization.product).family}</span>{named(organization.product).own}</h3>
+            <p class="lv__label">{organization.label}</p>
+          </div>
+          <ul class="lv__list lv__list--org" aria-label="The constituents of the organization">
+            {organization.features.map((feature) => (
+              <li class="lv__item" data-constituent={feature.name} title={feature.blurb}>
+                <span class="lv__name">{feature.name}</span>
+                <i class="lv__at" data-at></i>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* The adapter, at the centre: what the organization declares reaches it from the left, the hooks of the agent
+            runtime from under it, and it calls the commands at its right; your context tools are behind it. */}
+        <p class="lv__hub" data-hub title={adapter.hint}>
+          <span class="sr-only">{adapter.name}</span>
+          <span class="lv__hub-node" data-hub-at aria-hidden="true">
+            <svg class="lv__hub-ring" viewBox="-21 -21 42 42" focusable="false"><rect class="lv__hub-halo" x="-20" y="-20" width="40" height="40" rx="2.5" /><rect class="lv__hub-disc" x="-20" y="-20" width="40" height="40" rx="2.5" /></svg>
+            <svg class="lv__hub-icon" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5V7M6.5 16v-5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v5zM9.5 16v5.5M14.5 16v5.5" /></svg>
+          </span>
+        </p>
+        <div class="lv__part lv__part--harness" data-part="harness">
+          <div class="lv__head">
+            <Icon name={harness.icon} size={18} />
+            <h3 class="lv__product"><span class="lv__family">{named(harness.product).family}</span>{named(harness.product).own}</h3>
+            <p class="lv__label">Commands</p>
+          </div>
+          <ol class="lv__list lv__list--commands" data-commands aria-label="The commands of the harness, in the order of its specification">
+            {commands.map((command) => (
+              <li class="lv__command" data-command={command.slug} data-takes={command.takes.join('|')}
+                title={`${command.hint} Takes: ${command.takes.length ? command.takes.join(', ') : 'nothing'}. Called at: ${callersOf(command.slug).join(', ')}.`}>
+                <i class="lv__at" data-at></i>
+                {/* Its one place: its name; once it has answered, its status. */}
+                <span class="lv__slot">
+                  <code class="lv__command-name">{command.name.join('')}</code>
+                  <span class="lv__command-status" data-status aria-hidden="true"></span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="lv__part lv__part--workspace" data-part="workspace">
+          <div class="lv__head">
+            <Icon name={workspace.icon} size={18} />
+            <h3 class="lv__product"><span class="lv__family">{named(workspace.product).family}</span>{named(workspace.product).own}</h3>
+            <p class="lv__label">{workspace.label}</p>
+          </div>
+          <ul class="lv__list lv__list--tools" aria-label={`Your context tools, in the ${named(workspace.product).whole}`}>
+            {contextTools.map((tool) => (
+              <li class="lv__tool" data-tool={tool.slug} title={`${tool.name}: ${tool.kind}.`}>
+                <p class="lv__tool-name"><span class="lv__name">{tool.name}</span><span class="sr-only"> ({tool.kind})</span></p>
+                {/* Its newest artifact, by its own name: the one a read takes, the one a write replaces. */}
+                <ul class="lv__artifacts" data-artifacts aria-label={`The newest artifact in ${tool.name}`}>
+                  {tool.artifacts.slice(0, 1).map((artifact) => <li class="lv__artifact" data-uri={artifact} title={artifact}>{lastOf(artifact)}</li>)}
+                </ul>
+                <i class="lv__at" data-at></i>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+    {/* The room of the lines between the plugin and the agent runtime. */}
+    <div class="lv__gap" aria-hidden="true"></div>
+    <div class="lv__host" data-host>
+      <p class="lv__host-name lv__pill">{assistant.runtime}</p>
+      <ol class="lv__row lv__row--runtime" data-runtime aria-label="What the agent runtime does with a request, in order: its hooks, and the tool a call runs">
+        {runtime.nodes.map((node) => (
+          <li class={`lv__gate lv__gate--${node.kind}`} data-gate={node.slug} data-kind={node.kind} data-hook={node.kind === 'hook' ? node.name.join('') : undefined}
+            data-calls={(binding[node.slug] ?? []).join('|') || undefined} title={node.hint}>
+            <i class="lv__at lv__at--gate" data-at></i>
+            {node.kind === 'hook'
+              ? <code class="lv__gate-name">{node.name.map((part) => <span>{part}</span>)}</code>
+              : <span class="lv__gate-name" data-gate-name>{node.name.join('')}</span>}
+            {node.kind === 'you' && <span class="lv__gate-does">{runtime.you.map((line, index) => <span class="lv__does" data-does={index}>{line}</span>)}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  {/* On a narrow screen the nodes stand alone: what happens is said under the drawing. */}
+  <p class="lv__caption" data-caption aria-hidden="true">
+    <span class="lv__caption-line" data-caption-runtime></span>
+    <span class="lv__caption-line" data-caption-harness></span>
+    <span class="lv__caption-line" data-caption-takes></span>
+  </p>
+  <svg class="flows" data-flows aria-hidden="true" focusable="false"></svg>
+</div>

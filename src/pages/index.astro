@@ -94,7 +94,7 @@ import Icon from '../components/Icon.astro';
 import PathCta from '../components/PathCta.astro';
 import OutcomeDeck from '../components/OutcomeDeck.astro';
 import PeerMirror from '../components/PeerMirror.astro';
-import SolutionCard from '../components/SolutionCard.astro';
+import SolutionLevels from '../components/SolutionLevels.astro';
 import { faqLd, homeFaq } from '../data/faq.ts';
 import { eyebrowOf } from '../data/site-navigation.ts';
 import { heroStory } from '../data/hero-story.ts';
@@ -102,7 +102,6 @@ import { aiAssistants, discussionsIn, harness, installOneLiner, newDiscussionIn,
 import { serviceName, services } from '../data/services.ts';
 import { channels, contactEmail, externalLinkAttributes } from '../data/site.ts';
 import { entryOf, poesisOn, situations } from '../data/situations.ts';
-import { platformSolutions, type DeliveryState, type Feature } from '../data/poesis-platform.ts';
 import { builds, delivery, runs, type Indicator } from '../data/grounding.ts';
 
 /** The title of the page and its H1: what Poesis offers, with the category a buyer searches for (Clément Cazaud,
@@ -112,162 +111,9 @@ const heroTitle = 'Become an agentic organization';
  * 4 December 2026, the title with SAF, then the slogan as it stands, "by AI" included (Clément Cazaud: "Yes, this one"). */
 const description = 'Become an agentic organization with SAF, the open source agentic framework of Poesis: expertise, encoded and executed by AI, under your deterministic control.';
 
-/**
- * The solution: the three products of SAF, in the order an artifact goes through them (Clément
- * Cazaud, 26 November 2026), each said for what it is technically, then listed by its features as
- * the platform map has them (src/data/catalog/poesis-platform.json), with their delivery state.
- *   - Organizations are extensions of the harness, installed as plugins; the box says only their
- *     features (Clément Cazaud, 26 November 2026).
- * The features are drawn as the platform map of the catalog drew them until 29 November 2026 (a line
- * per feature, its delivery state at the right), without links. Each product's name is a heading, for its
- * keyword; the workspace's says "shared memory", a keyword too.
- *   - The harness is a deterministic CLI (saf-agentic-harness: `harness.py <function>`), portable:
- *     its core knows no host, and an adapter plugs it into the harness of each AI assistant.
- *   - The workspace is a Git repository: artifacts in Git, journals beside them. Here, Git is
- *     named on purpose: this section says what the products are.
- */
-const saf = platformSolutions.find((solution) => solution.slug === 'saf')!;
-const productOf = (slug: string) => saf.products.find((product) => product.slug === slug)!;
-/**
- * The features are named without their delivery state: the home page lists what each product does
- * (Clément Cazaud, 26 November 2026); the states stay on the platform map.
- * Features the home page shows beyond the platform map, added by Clément Cazaud (26 November
- * 2026) and written into the roadmap register (poesis/strategy/roadmap.md); the Knowledge catalog
- * stays at its published baseline until he decides to update it. States checked in the repositories:
- * the ACL and the workspace are declared in saf-agentic-organization/conf
- * (access-control-list.conf.yaml, workspace.conf.yaml).
- */
-interface ShownFeature { name: string; blurb: string; state: DeliveryState }
-/** Names the home page shows in place of the catalog's (Clément Cazaud, 26 and 27 November 2026); the catalog keeps its own. */
-const shownNames: { [slug: string]: string } = {
-  artifacts: 'Artifact schemas & templates',
-  'skills-instructions-prompt-injection': 'Skill & instruction injection',
-};
-/** Descriptions the home page shows in place of the catalog's, in the words of the SAF specifications (Clément Cazaud,
- * 1 December 2026: "reuse as much as possible Poesis terms; see the specs"): an artifact, not a deliverable, its schema
- * validated at every write and its template the file a worker starts from (saf-agentic-harness/def/core/spec.md,
- * saf-agentic-organization/instructions/shared/step-contract.instructions.md); orchestrators, SAFe roles and experts
- * (saf-agentic-organization/docs/catalog.md). The catalog keeps its own. */
-const shownBlurbs: { [slug: string]: string } = {
-  agents: 'Declare the agents of the organization: orchestrators, which drive its workflows; SAFe roles, which own its artifacts; experts, which challenge them.',
-  artifacts: 'Declare each artifact kind: its schema, against which every write is validated, and its template, from which a worker starts.',
-};
-const fromCatalog = (feature: Feature): ShownFeature => ({ name: shownNames[feature.slug] ?? feature.name, blurb: shownBlurbs[feature.slug] ?? feature.blurb, state: feature.delivery.state });
-/* The target the SAF work items set (Clément Cazaud, 29 November 2026: "integrate the target defined more or less by
-   these work items"), beside what the catalog lists: the intelligence models an organization integrates (poesis#64,
-   R3), planned. The organization's workspace, named "Workspace structure" until 30 November 2026, is "Workspace". The
-   same day Clément Cazaud took off the organization its context tools and its auto development workflow, and off the
-   harness its semantic validation, its artifact transaction and its organization contracts: the harness shows what
-   the platform map lists. */
-const added: { [product: string]: { after: string; features: ShownFeature[] }[] } = {
-  'safe-agentic-organization': [{
-    after: 'artifacts',
-    features: [
-      { name: 'Access Control List (ACL)', blurb: 'Declare roles, each granting the creation, update or deletion of artifact kinds, and the agents that hold them; the harness checks these grants at every write.', state: 'delivered' },
-      { name: 'Workspace', blurb: 'Declare the workspace: where every artifact kind lives, with its template and cardinality.', state: 'delivered' },
-      { name: 'Cognition', blurb: 'Integrate the intelligence models your organization allows, each rated on the capabilities the harness defines, as Cognify sets them; the harness resolves one for each step.', state: 'planned' },
-    ],
-  }],
-};
-/** The order the home page shows a box's rows in, where it is not the catalog's (Clément Cazaud, 2 December 2026:
- * "workflows under the ACL; more logical, structured, consistent"): what an organization's agents are and know, the
- * kinds of artifacts and the grants on them, the workflows that use both, then where it works and what it thinks with.
- * Its intelligence models are named Cognition the same day, as Cognify integrates them and as the workspace holds the
- * context tools ("it is not clear what intelligence models are"). */
-const shownOrder: { [product: string]: string[] } = {
-  'safe-agentic-organization': ['Agents', 'Skills', 'Instructions', 'Artifact schemas & templates', 'Access Control List (ACL)', 'Workflows', 'Workspace', 'Cognition'],
-};
-const featuresOf = (slug: string) => {
-  const features = productOf(slug).features.flatMap((feature) => [
-    fromCatalog(feature),
-    ...(added[slug] ?? []).filter((insert) => insert.after === feature.slug).flatMap((insert) => insert.features),
-  ]);
-  const order = shownOrder[slug];
-  return order ? [...features].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)) : features;
-};
-/** The SAF components, named with their prefix (Clément Cazaud, 27 November 2026). */
-const solutionParts = [
-  { icon: 'org-agents', product: 'SAF Agentic Organization', label: 'Constituents', features: featuresOf('safe-agentic-organization') },
-  { icon: 'shield-check', product: 'SAF Agentic Harness', features: featuresOf('agentic-harness') },
-];
-/**
- * One plugin (Clément Cazaud, 29 November 2026: "one plugin only, embedding the agentic organization, the
- * harness"), the organization's: named "Agentic Org Plugin" on 30 November 2026, then "SAF as plugin" (1 December 2026). Since 30 November 2026 the drawing shows
- * those two alone in it: the two managers and the host adapter were taken off it (Clément Cazaud: "from the solution,
- * remove manager and the adapter").
- */
-
-/**
- * The AI assistant (Clément Cazaud, 27 November 2026): GitHub Copilot today, Claude and other AI
- * assistants next; Claude Code joined GitHub Copilot on 4 December 2026. It holds one SAF plugin (29 November 2026), embedding the organization and the harness, and its agent
- * runtime, apart from them. The runtime holds only its own harness, whose hooks fire at each
- * boundary of a session; each reaches ours as one of the twelve commands of its host-agnostic core
- * (saf-agentic-harness/def: harness.sd.puml). The core reads the organization's validated configuration.
- * The agent runtime reads and writes the context tools of the workspace through its tools, each write
- * checked by our harness at the hook before it is made (30 November 2026, saf#19). Since 4 December 2026
- * the workspace is drawn in the plugin, and the agent runtime one row under it, its hooks under the
- * harness and its tools under the workspace (Clément Cazaud: "move saf agentic workspace in saf plugin;
- * move agent runtime horizontally below saf plugin; keep it single row; to fill its width, add next to
- * hooks: tools, interacting with the workspace part; hooks interact with the harness"). The drawing
- * replays one step in that order, the hook lit in the runtime and the command on its way to our
- * harness, the tool called beside the hook, a write refused once then let through into a context tool
- * (src/scripts/solution-flow.ts). The agent runtime is named
- * by what it brings to the drawing, its hooks (Clément Cazaud, 2 December 2026: "add hooks, plural, to the title of the
- * agent runtime; clearer"), on every screen; since 3 December 2026 its hooks are a panel of their own, as the features
- * and the constituents ("detach hooks"), and its title is its name alone.
- */
 /** The demo, asked for on the form of the Discovery, its option chosen (src/scripts/contact-form.ts, ?first=demo; Clément
  * Cazaud, 3 December 2026: "beside your domain, a CTA book a demo"). */
 const demoRequest = `${services.discovery.href}?first=demo#contact`;
-const assistant = { window: 'Your AI Assistant augmented by the Poesis SAF plugin', runtime: 'Agent Runtime' };
-/**
- * The SAF Agentic Workspace (Clément Cazaud, 30 November 2026: "no more specifically a Git repo as workspace; a workspace
- * is a group of context tools used by the agent and human organization; it is the agent runtime that writes in these
- * tools; the SAF harness just controls its writing at the hook"; then "SAF Agentic Workspace", "artefacts under their
- * respective context tools", "the flow is bidirectional between context tools and the assistant: read/write"; saf#19
- * Harnessed Context Tools, rules R14 to R17 of poesis#64). Its tools, in this order (Clément Cazaud, 30 November 2026:
- * "backlog, reference framework, code, documents, remove the rest"; pull requests and a wiki were drawn until then): the
- * payments team at Acme of the example registry of the Agentic Organization Manager (saf#13), its tracker in Jira, its
- * reference framework (saf#10: it lives in the workspace) and its code in files under Git, its documents in Microsoft
- * 365 (below). Under each tool, the artifacts it holds, the newest first, each named by a URI with its scheme (the same
- * day: "reference artefacts as URIs, with protocols"). Since 2 December 2026 each is the artifact's own address, as the
- * tool gives it (Clément Cazaud: "a real URI, technically conformant to the standards"): MCP names a resource by any URI
- * of RFC 3986, with no scheme of its own, and the MCP servers of Atlassian and Microsoft serve tools that take an issue
- * by its key or a file in a library, not resources of a scheme of theirs; so an issue is its https address in Jira, a
- * file in Microsoft 365 its https address in SharePoint, here in a document library named Docs, and a file under Git
- * its file: URI. jira:// and sharepoint:// stood for them for a day, schemes no server defines. The replay writes one at
- * each write
- * it lets through, and reads others (src/scripts/solution-flow.ts). Each tool shows its last two (three until
- * 2 December 2026, when the workspace was set as tall as the plugin beside it). Until 27 November
- * 2026 a managed Git repository shown by its commits; then, for a day, the tools above a list of the checked writes.
- *
- * They are the visitor's own, the tools they chose to integrate into their workspace, neither imposed nor hosted by
- * Poesis (Clément Cazaud, 2 December 2026: "the user must not read the context tools as the ones we impose or carry; they
- * are the context tools they will have chosen to integrate into the agentic workspace… keep it consistent and simple"):
- * "Your context tools", as the window is "Your AI Assistant". The same day, the reference framework in files under Git,
- * as Poesis recommends it ("not an MCP server; files and Git"): its rules are artifacts of the workspace, managed by
- * workflows (saf#10); and the documents in Microsoft 365, reached through an MCP server ("PowerPoint, XLS…, with
- * SharePoint"): each an artifact kind of the SAF Agentic Organization in the Office format a
- * team would keep it in, PI objectives in Excel, a product roadmap in PowerPoint, and the features and their challenges
- * the replay writes in Word. Confluence held the
- * reference framework, and files under Git the documents, until then. The documents left the drawing on 3 December 2026
- * (Clément Cazaud: "delete the context tool documents"): three tools, the backlog, the reference framework and the code;
- * the address of an issue shortened the same day ("you can shorten it: https://acme.atlassian.net/PAY-151"), without
- * the /browse/ of Jira. Since 5 December 2026 the files are named Files, as how they are reached (Clément Cazaud: "call
- * files instead than files and Git"), and the cards are as narrow as their lines, none of which breaks.
- */
-/** A URI in its parts: its scheme with its slashes, then each segment of its path with the slash after it. Where its
- * line is short, a URI wraps between two parts only, after a slash (src/styles/site.css, .tools__artifact); the replay
- * cuts the URIs it writes the same way (src/scripts/solution-flow.ts). */
-const uriParts = (uri: string) => {
-  const [, scheme = '', path = uri] = /^([a-z][a-z0-9+.-]*:\/*)(.*)$/.exec(uri) ?? [];
-  return [scheme, ...path.split(/(?<=\/)/)].filter(Boolean);
-};
-const contextTools = [
-  { slug: 'backlog', name: 'Backlog', kind: 'MCP server', artifacts: ['https://acme.atlassian.net/PAY-142', 'https://acme.atlassian.net/PAY-97'] },
-  { slug: 'reference-framework', name: 'Reference framework', kind: 'Files', artifacts: ['file:///reference/api-rules.md', 'file:///reference/secure-coding.md'] },
-  { slug: 'code', name: 'Code', kind: 'Files', artifacts: ['file:///src/cart/save-cart.ts', 'file:///src/cart/cart.test.ts'] },
-];
 /**
  * The grounding (Clément Cazaud, 1 December 2026: "The grounding, or landing, double semantic: target of the path, and
  * grounded, proved by real industrial usage"; then "SAF builds and runs Poesis; give indicators, see at the repos; we
@@ -502,98 +348,11 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
         <p class="eyebrow">{eyebrowOf('solution')}</p>
         <h2 id="solution-title">The SAF agentic framework at runtime.</h2>
       </div>
-      <div class="components components--runtime" data-solution-flow>
-        <p class="sr-only">The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime, with its hooks and its tools. The plugin embeds the SAF Agentic Organization, made of its constituents, the SAF Agentic Harness, made of its features, and the SAF Agentic Workspace, made of your context tools; the constituents of the organization are declared to the harness. As the organization's agents work, the agent runtime fires its hooks, when a prompt is sent and when the agent finishes, when a subagent starts and stops, before and after a tool call; each hook reaches the SAF Agentic Harness as one of its commands. Your context tools are the ones you choose to integrate into the workspace, which your agentic and your human organization both use, each holding its artifacts, each named by a URI; here, a reference framework and code in files, a backlog in Jira, reached through an MCP server. The tools of the agent runtime read your context tools and write into them; the SAF Agentic Harness checks each write at the hook before it is made, and refuses one that fails its checks.</p>
-        {/* The window of the AI assistant of the use cases, seen from behind (Clément Cazaud, 30 November 2026): the
-            same frame and the same bar, its dots and its title, mirrored by the styles as one sees a window from its
-            back, to show what happens behind the scene (2 December 2026: "as we had done before, the other way round");
-            the letters stay in their order here, for whoever reads them without the drawing. */}
-        <div class="runtime app-window app-window--behind">
-          <div class="runtime__head app-window__bar">
-            <span class="app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="app-window__title">{assistant.window}</span>
-          </div>
-          {/* One plugin, the organization's, embedding the organization and the harness (Clément Cazaud, 29 November
-              2026), and since 4 December 2026 the SAF Agentic Workspace, beside the harness ("move saf agentic workspace
-              in saf plugin"; beside the window until then); the managers and the adapter are no longer drawn
-              (30 November 2026). Its frame a hairline, its name inside, as far from its boxes and from the window as
-              every box nested in another is. The constituents of the organization are declared to the harness: a line
-              of close dots, its tip at the harness. */}
-          <div class="plugin">
-            <span class="plugin__pill">SAF as plugin</span>
-            <div class="runtime__org"><SolutionCard {...solutionParts[0]} /></div>
-            <div class="runtime__config" aria-hidden="true"><span class="runtime__config-line"></span><span class="runtime__config-label">constituent declarations</span></div>
-            <div class="runtime__harness"><SolutionCard {...solutionParts[1]} /></div>
-            {/* The SAF Agentic Workspace, your context tools, which the tools of the agent runtime read and write, the I/O
-                of their artifacts (Clément Cazaud, 2 December 2026: "rather artifact I/O"). As tall as the organization
-                and the harness beside it (30 November 2026: "put the workspace at the height of the two other SAF
-                products"). */}
-            <div class="tools">
-              <SolutionCard icon="database" product="SAF Agentic Workspace" features={[]}>
-                <p class="component__label">Your context tools</p>
-                <ul class="tools__list" aria-label="Your context tools, in the SAF Agentic Workspace">
-                  {contextTools.map((tool) => (
-                    <li class="tools__tool" data-tool={tool.slug}>
-                      <p class="tools__row"><span class="tools__name">{tool.name}</span> <span class="tools__kind">{tool.kind}</span></p>
-                      <ul class="tools__artifacts" data-artifacts aria-label={`Artifacts in ${tool.name}, the newest first`}>
-                        {tool.artifacts.map((artifact) => <li class="tools__artifact">{uriParts(artifact).map((part) => <span>{part}</span>)}</li>)}
-                      </ul>
-                    </li>
-                  ))}
-                </ul>
-              </SolutionCard>
-            </div>
-          </div>
-          {/* Up from the agent runtime: its hooks to the SAF harness, as its commands, the name of the one on its way at the
-              right of the link, and the verdict on a write at its left, drawn as the hero draws a decision
-              (src/components/PeerMirror.astro; Clément Cazaud, 30 November 2026): a ring, a cross for a write refused, a
-              tick for a write let through, finely drawn in the tones of the drawing (2 December 2026). Beside it, its
-              tools to the workspace and back, both ways: they read its context tools and write into them, each write
-              checked at the hook first; their artifacts' I/O (Clément Cazaud, 4 December 2026: "add next to hooks:
-              tools, interacting with the workspace part; hooks interact with the harness"). */}
-          <div class="runtime__link runtime__link--commands" aria-hidden="true">
-            <span class="runtime__line"><i></i></span>
-            <span class="runtime__label" data-command>harness commands</span>
-            <span class="components__verdict">
-              <svg class="is-no" viewBox="-10 -10 20 20" focusable="false"><circle r="8.5" /><path d="M-3-3 3 3M3-3-3 3" /></svg>
-              <svg class="is-ok" viewBox="-10 -10 20 20" focusable="false"><circle r="8.5" /><path d="M-3.6.3-1.2 2.7 3.6-2.4" /></svg>
-            </span>
-          </div>
-          <div class="components__flow components__flow--land" aria-hidden="true">
-            <span class="components__line"><i></i></span>
-            <span class="components__artifact">artifact I/O</span>
-          </div>
-          {/* The agent runtime, a card as the components of SAF are, its name their title without an icon (Clément
-              Cazaud, 3 December 2026: "frame the agent runtime with a card rather than the hooks; no space between its
-              edges and the hooks; the agent runtime in white, in the style of the SAF components, without an icon").
-              Since 4 December 2026 one row under the plugin, as wide as it ("move agent runtime horizontally below saf
-              plugin; keep it single row"): its name, then its hooks under the harness, then its tools under the
-              workspace ("to fill its width, add next to hooks: tools"); a rail beside the plugin, written down its
-              length, from 2 to 4 December 2026, and under the plugin until then. Each part shown as the features and the
-              constituents are (3 December 2026: "detach hooks"): its band, then the one that acts, its name in the type
-              of the items, lit over the whole of its fixed place: the hook that fires, the tool called. Never empty
-              (Clément Cazaud, 4 December 2026: "the tool item is sometimes completely absent"): at first, at rest and
-              without scripts, the first hook of a session and the first tool that reads the workspace, unlit; then the
-              last ones, unlit until the next (src/scripts/solution-flow.ts). Its name is not a title: bold and white, at the size
-              of what it holds (3 December 2026: "a font size adapted to its content; it should not be a title; just fat
-              and white"). Its harness, its hooks in their pairs, stood in a box of their own from 30 November to
-              2 December 2026. */}
-          <div class="component runtime__host">
-            <p class="runtime__name">{assistant.runtime}</p>
-            <div class="runtime__part runtime__part--hooks">
-              <p class="component__label">Hooks</p>
-              <p class="runtime__item" data-hook-label><span class="runtime__item-name" data-hook-name>userPromptSubmitted</span></p>
-            </div>
-            <div class="runtime__part runtime__part--tools">
-              <p class="component__label">Tools</p>
-              <p class="runtime__item" data-tool-label><span class="runtime__item-name" data-tool-name>getJiraIssue</span></p>
-            </div>
-          </div>
-        </div>
-        {/* The flows, drawn over the boxes by src/scripts/solution-flow.ts as the hero draws its own, and their names. */}
-        <svg class="flows" data-flows aria-hidden="true" focusable="false"></svg>
-        <div class="flows__labels" data-flow-labels aria-hidden="true"></div>
-      </div>
+      {/* The SAF agentic framework at runtime, around the adapter (src/components/SolutionLevels.astro), drawn and replayed
+          by src/scripts/solution-levels.ts. Clément Cazaud reviewed it on branch lab/solution-ux from 5 to 6 December 2026,
+          then had it put here (« puis on intègre dans le site... »); until then the boxes of SAF, side by side in the
+          plugin, the agent runtime one row under them. */}
+      <SolutionLevels />
       <PathCta source="solution" direction="down" next={nextOf('solution')} />
     </div>
   </section>
@@ -813,7 +572,7 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
 </BaseLayout>
 
 <script>
-  import '../scripts/solution-flow.ts';
+  import '../scripts/solution-levels.ts';
   import '../scripts/outcome-deck.ts';
   import '../scripts/path-tree.ts';
 </script>

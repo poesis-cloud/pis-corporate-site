@@ -1,0 +1,724 @@
+/* The drawing of the solution on the home page, around the adapter (src/components/SolutionLevels.astro). In the plugin: the adapter at the centre, the organization at its left, the
+   commands of the harness at its right, your context tools over it; under the plugin, the agent runtime. The window of
+   the AI assistant, the frame of the plugin and the flows are the home page's (site.css); here, the lists of nodes and
+   their names. The script draws the nodes and the lines over them (src/scripts/solution-levels.ts). Sizes are in
+   em: on a wide screen the whole drawing follows the width of the page. */
+
+.lv {
+  /* A node; the disc of the adapter; the height of the row of a command; from a context tool to the next. */
+  --lv-node: .5em;
+  --lv-hub: 2.1em;
+  --lv-row: .85em;
+  --lv-tool: 2.4em;
+  font-size: 1rem;
+}
+
+/* The window: one column of content between the two rooms of the plugin's frame; its parts one under the other. On a
+   narrow screen it takes the width, up to where its nodes would stand too far apart. */
+.lv .runtime {
+  grid-template-areas: none;
+  grid-template-rows: none;
+  grid-template-columns: [frame-start] var(--frame-pad) [content-start] minmax(0, 1fr) [content-end] var(--frame-pad) [frame-end];
+  width: 100%;
+  max-width: 34rem;
+}
+
+.lv .runtime > * {
+  grid-area: auto / frame-start / auto / frame-end;
+}
+
+.lv .runtime > .plugin {
+  grid-template-columns: subgrid;
+  grid-template-rows: none;
+  gap: 0;
+  padding-bottom: calc(var(--frame-pad) + .2em);
+}
+
+.lv .plugin > .lv__line {
+  grid-column: content-start / content-end;
+  min-width: 0;
+}
+
+/* The name of a frame, the plugin's and the agent runtime's: a pill on its top edge, at its left, its words over
+   where what the frame holds starts. No room is kept for it inside the frame. */
+.lv :is(.plugin, .lv__host) > .lv__pill {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--frame-pad) - .55em - 1px);
+  grid-column: frame-start / frame-end;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: .2em .55em;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font: 500 max(.62em, 9px)/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--flow-ink);
+}
+
+/* On a narrow screen every line of a hook crosses the top edge of the agent runtime: its name is on its bottom edge. */
+.lv .lv__host > .lv__pill {
+  top: auto;
+  bottom: 0;
+  transform: translateY(50%);
+}
+
+/* The line of the plugin: the organization, the room of its declarations, the adapter, the room of the calls, the
+   commands of the harness. The two rooms are as wide, and so are the two lists: the adapter stands at the centre of the
+   frame. Over the adapter, your context tools; over each part, its name. */
+.lv__line {
+  display: grid;
+  grid-template-columns: auto minmax(3em, 1fr) auto minmax(3em, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  row-gap: .9em;
+  margin-top: .45em;
+}
+
+.lv__part {
+  display: contents;
+}
+
+/* The name of a part: its product, and what its nodes are. The organization at the left, the harness at the right,
+   the workspace over the adapter. */
+.lv__head {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 .45em;
+  min-width: 0;
+  margin: 0;
+}
+
+.lv__part--org > .lv__head {
+  grid-column: 1 / 3;
+  justify-self: start;
+}
+
+.lv__part--workspace > .lv__head {
+  grid-column: 2 / 5;
+  justify-self: center;
+}
+
+.lv__part--harness > .lv__head {
+  grid-column: 4 / 6;
+  justify-self: end;
+}
+
+.lv__head > svg {
+  display: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--flow-ink);
+}
+
+.lv .lv__product {
+  margin: 0;
+  font: 600 .74em/1.25 var(--font-display);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.lv .lv__label {
+  grid-column: 2;
+  margin: .2em 0 0;
+  font: 600 max(.58em, 9px)/1.3 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A list of nodes. The constituents and the commands, one under the other: each node at the end of its row where its
+   line leaves, its words beside it; the constituents are spread over the height of the commands, the adapter level
+   with the middle of both. */
+.lv .lv__list {
+  grid-row: 2;
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv .lv__list > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.lv__list--org {
+  grid-column: 1;
+  justify-self: end;
+  align-self: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.lv__list--commands {
+  grid-column: 5;
+  justify-self: start;
+  grid-auto-rows: var(--lv-row);
+}
+
+/* Your context tools, on one row over the adapter, the one in the middle straight over it. */
+.lv .lv__list--tools {
+  grid-column: 2 / 5;
+  justify-self: center;
+  align-self: start;
+  grid-template-columns: repeat(3, var(--lv-tool));
+  margin-top: .3em;
+}
+
+.lv .lv__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .55em;
+}
+
+.lv .lv__command {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+}
+
+/* A context tool: its name, its newest artifact, and under them its node, where its line arrives from below. Its
+   column is as wide as its place in the row, whatever its words: they stand centred over its node. */
+.lv .lv__tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: end;
+  text-align: center;
+}
+
+/* Where the script draws a node, a square; a plain outline without it. */
+.lv__at {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--lv-node);
+  height: var(--lv-node);
+  border: 1px solid var(--accent);
+  border-radius: 1px;
+}
+
+.lv__at--gate {
+  margin-block: .22em;
+}
+
+.has-lv-flows .lv__at {
+  border-color: transparent;
+}
+
+/* You: a diamond, as the script draws it. */
+.lv:not(.has-lv-flows) .lv__gate--you .lv__at {
+  transform: rotate(45deg) scale(.85);
+}
+
+/* On a narrow screen the nodes stand alone: a product by its own name, what happens said under the drawing. */
+.lv :is(.lv__family, .lv__label, .lv__name, .lv__tool-name, .lv__artifacts, .lv__slot, .lv__gate-name, .lv__gate-does) {
+  display: none;
+}
+
+/* The adapter, at the centre of the plugin: a square, as every node, its plug on it, no name. Over the lines the script
+   draws: what passes behind it is not seen. */
+.lv .lv__hub {
+  position: relative;
+  z-index: 2;
+  grid-column: 3;
+  grid-row: 2;
+  align-self: center;
+  width: var(--lv-hub);
+  height: var(--lv-hub);
+  margin: 0;
+}
+
+.lv__hub-node {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.lv__hub-node > * {
+  grid-area: 1 / 1;
+}
+
+.lv__hub-ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px var(--glow-soft));
+  transition: filter var(--duration) var(--ease);
+}
+
+.lv__hub-disc {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+  transition: stroke var(--duration) var(--ease);
+}
+
+.lv__hub-halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Its plug over the disc, whose glow would otherwise paint it above. */
+.lv__hub-icon {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  height: 46%;
+  color: var(--accent-ink);
+}
+
+.lv__hub-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* While a hook of the agent runtime has it call the harness. */
+.lv__hub.is-on .lv__hub-ring {
+  filter: drop-shadow(0 0 9px var(--glow));
+}
+
+.lv__hub.is-on .lv__hub-disc {
+  stroke: var(--accent-ink);
+}
+
+.lv__hub.is-on .lv__hub-halo {
+  animation: lv-hub-calls 1.3s ease-out infinite;
+}
+
+@keyframes lv-hub-calls {
+  0% { opacity: .55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* The room of the lines between the plugin and the agent runtime. */
+.lv__gap {
+  height: 2.2em;
+}
+
+/* The agent runtime: its box under the plugin, its process in it, on one line. */
+.lv__host {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding: 1.1em 0 1.15em;
+  border: 1px solid var(--line-strong);
+  background: var(--card-bg);
+}
+
+.lv .lv__host > .lv__row {
+  grid-column: content-start / content-end;
+  margin: 0;
+}
+
+/* Its row of nodes: each node in its column, its words under it, centred on it whatever their width. */
+.lv .lv__row {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv .lv__row > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* What happens, said under the drawing where the nodes have no names. Its room is kept for its three lines: what
+   follows the drawing does not move as the replay goes. */
+.lv .lv__caption {
+  display: grid;
+  align-content: start;
+  gap: .1em;
+  min-height: 4.4em;
+  margin: 1em 0 0;
+  font: 400 var(--text-xs)/1.4 var(--font-sans);
+  color: var(--ink-soft);
+}
+
+.lv__caption-line:first-child {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.lv__caption-line:nth-child(2) {
+  font-family: var(--font-mono);
+  color: var(--accent-ink);
+}
+
+.lv__caption.is-no .lv__caption-line:nth-child(2) {
+  color: var(--verdict-no);
+}
+
+/* What the script draws. A line between two nodes: a hairline at rest, as the hero's and as the graph he gave as the
+   model; lit while what it joins takes part. The three fans of the adapter have one shape. */
+.lv-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-opacity: .42;
+  stroke-linecap: round;
+}
+
+/* The one line between the agent runtime and the adapter, which every hook takes: plainer, as the line that goes down
+   from the node of the model. */
+.lv-line--trunk {
+  stroke-opacity: .8;
+}
+
+
+.lv .flow--travel .flow__route {
+  transition: opacity .25s var(--ease);
+}
+
+.lv .flow--travel.is-lit .flow__route {
+  opacity: .8;
+}
+
+/* A node, a square: hollow at rest, full while its item takes part; coral where the harness refuses. */
+.lv-node {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--duration) var(--ease), stroke var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+.lv-node.is-on {
+  fill: var(--accent);
+  transform: scale(1.25);
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.lv-node.is-no {
+  fill: var(--verdict-no);
+  stroke: var(--verdict-no);
+  filter: drop-shadow(0 0 4px var(--verdict-no));
+}
+
+/* The point where the lines of the agent runtime meet, on the edge of the plugin: a smaller square; full while
+   something passes. */
+.lv-joint {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+.lv-joint.is-on {
+  fill: var(--accent);
+  transform: scale(1.3);
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+/* You: a diamond, lit while the agent runtime works for you, full once the result has come back to you. While it
+   waits for you, it calls. */
+.lv-step {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lv-step__gate {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transition: fill .3s var(--ease);
+}
+
+.lv-step.is-home .lv-step__gate {
+  fill: var(--accent);
+}
+
+.lv-step__call {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lv-step.is-home .lv-step__call {
+  animation: lv-you-called 1.7s ease-out infinite;
+}
+
+@keyframes lv-you-called {
+  0% { opacity: .7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+
+/* The line of the process of the agent runtime, from node to node. */
+.lv-lane {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-opacity: .42;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-step.is-home .lv-step__call,
+  .lv__hub.is-on .lv__hub-halo {
+    animation: none;
+  }
+}
+
+/* From the width where the whole drawing has room: the names, the artifacts. The window is as wide as what it holds,
+   as the home page's; the whole drawing follows the width of the page up to 1280px, where it has its full size. */
+@media (min-width: 960px) {
+  .lv {
+    --lv-hub: 2.6em;
+    --lv-row: 1.2em;
+    --lv-tool: 5.2em;
+    font-size: clamp(14.4px, 1.25vw, 16px);
+  }
+
+  .lv .runtime {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  /* The two lists take the same width: the adapter is at the centre. The room of the lines, at each side of it, is
+     narrower than the lists are high, as on the graph he gave as the model: the lines leave steeply and meet close to
+     the adapter. Between the names of the parts and the lists, the room of your context tools. */
+  .lv__line {
+    grid-template-columns: minmax(0, 1fr) 9em auto 9em minmax(0, 1fr);
+    row-gap: 3.4em;
+    margin-top: .1em;
+  }
+
+  .lv :is(.lv__family, .lv__name, .lv__gate-does) {
+    display: inline;
+  }
+
+  .lv :is(.lv__label, .lv__tool-name, .lv__artifacts, .lv__head > svg) {
+    display: block;
+  }
+
+  .lv :is(.lv__slot, .lv__gate-name) {
+    display: grid;
+  }
+
+  .lv .lv__caption {
+    display: none;
+  }
+
+  /* The name of the harness over its commands, at their left. */
+  .lv__part--harness > .lv__head {
+    grid-column: 5;
+    justify-self: start;
+  }
+
+  .lv .lv__product {
+    font-size: .92em;
+  }
+
+  /* A constituent: its name, then its node, where its declaration leaves. */
+  .lv .lv__item > .lv__name {
+    font: 500 .78em/1.2 var(--font-sans);
+    white-space: nowrap;
+    color: var(--ink-soft);
+    transition: color var(--duration) var(--ease), text-shadow var(--duration) var(--ease);
+  }
+
+  .lv .lv__item.is-on > .lv__name,
+  .lv .lv__tool.is-on .lv__tool-name > .lv__name {
+    color: var(--accent-ink);
+    text-shadow: 0 0 12px var(--glow-soft);
+  }
+
+  /* A command: its node, where the adapter calls it, then its one place. There its name; once it has answered, its
+     status; then its name again. Each comes up into the place, and leaves it upwards. */
+  .lv__slot {
+    align-items: center;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .lv__slot > * {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: opacity .22s var(--ease), transform .22s var(--ease), color var(--duration) var(--ease);
+  }
+
+  .lv .lv__command-name {
+    padding: 0;
+    background: none;
+    font: 500 .66em/1.2 var(--font-mono);
+    letter-spacing: 0;
+    color: var(--ink-soft);
+  }
+
+  .lv .lv__command.is-on .lv__command-name {
+    color: var(--ink);
+  }
+
+  .lv__command-status {
+    font: 600 .66em/1.2 var(--font-mono);
+    color: var(--accent-ink);
+    text-shadow: 0 0 12px var(--glow-soft);
+    opacity: 0;
+    transform: translateY(.35em);
+  }
+
+  .lv .lv__command.is-told .lv__command-name {
+    opacity: 0;
+    transform: translateY(-.35em);
+  }
+
+  .lv .lv__command.is-told .lv__command-status {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lv .lv__command.is-no .lv__command-status {
+    color: var(--verdict-no);
+    text-shadow: none;
+  }
+
+  /* A context tool: its name, its newest artifact by its own name, then its node. They stand in the room over the
+     lists, their nodes just over the first rows: the lines of the lists pass under them. */
+  .lv .lv__list--tools {
+    margin-top: -2.9em;
+  }
+
+  .lv .lv__tool-name {
+    margin: 0;
+    font: 500 .78em/1.25 var(--font-sans);
+    white-space: nowrap;
+    color: var(--ink-soft);
+  }
+
+  .lv .lv__tool-name > .lv__name {
+    transition: color var(--duration) var(--ease), text-shadow var(--duration) var(--ease);
+  }
+
+  .lv .lv__artifacts {
+    margin: .1em 0 .4em;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lv .lv__artifact {
+    margin: 0;
+    font: 400 max(.6em, 9px)/1.3 var(--font-mono);
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color var(--duration) var(--ease);
+  }
+
+  /* A write on its way: there, and not yet kept. Kept: lit. Read: lit while it is read. */
+  .lv .lv__artifact.is-staged {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .lv .lv__artifact:is(.is-new, .is-read) {
+    color: var(--accent-ink);
+  }
+
+  /* A write the harness reverted: struck, before the artifact it replaced is back. */
+  .lv .lv__artifact.is-no {
+    color: var(--verdict-no);
+    text-decoration: line-through;
+  }
+
+  .lv .lv__artifact:is(.is-new, .is-staged) {
+    animation: artifact-in .5s ease-out;
+  }
+
+  .lv__gap {
+    height: 2.9em;
+  }
+
+  /* The agent runtime: its name on its top edge, at its left, where no line passes; each hook named as the agent
+     runtime names it, on two lines. */
+  .lv__host {
+    padding: 1.35em 0 .7em;
+  }
+
+  .lv .lv__host > .lv__pill {
+    top: 0;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  /* The row is as wide as the plugin over it, whatever its words: the name of the tool called changes as the replay
+     goes, the window does not. It keeps the room of the names of its hooks, side by side. */
+  .lv .lv__row {
+    contain: inline-size;
+    min-width: 49.5em;
+  }
+
+  .lv .lv__gate-name {
+    margin-top: .3em;
+    padding: 0;
+    background: none;
+    font: 400 .64em/1.3 var(--font-mono);
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--ink-soft);
+    transition: color var(--duration) var(--ease), text-shadow var(--duration) var(--ease);
+  }
+
+  .lv .lv__gate--you .lv__gate-name {
+    font: 600 .72em/1.3 var(--font-sans);
+    color: var(--ink);
+  }
+
+  /* What you do: you ask; the result back with you, you decide. One line, the one that holds; where no script runs,
+     both, one under the other. */
+  .lv__gate-does {
+    font: 400 .66em/1.4 var(--font-sans);
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .lv__does {
+    display: block;
+  }
+
+  .has-lv-flows .lv__does:not(.is-shown) {
+    display: none;
+  }
+
+  /* The node the agent runtime is at. */
+  .lv .lv__gate.is-on .lv__gate-name,
+  .lv__does.is-on {
+    color: var(--accent-ink);
+    text-shadow: 0 0 12px var(--glow-soft);
+  }
+
+  .lv .lv__gate.is-no .lv__gate-name {
+    color: var(--verdict-no);
+    text-shadow: none;
+  }
+}

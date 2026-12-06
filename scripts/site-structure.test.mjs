@@ -912,36 +912,21 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.equal(elements(finderSection, (node) => hasAttr(node, 'data-path-cta') || hasAttr(node, 'data-next-cta')).length, 0);
   // Where adoption stalls is said on the Build and Run pages, each for its side, not on the home page (26 November 2026).
   assert.equal(elements(main, (node) => attr(node, 'id') === 'stalls').length, 0);
-  // The solution: the three products, in the order an artifact goes through them, each said for what it is technically,
-  // then by its features as the platform map lists them (Clément Cazaud, 26 November 2026).
+  // The solution: the SAF agentic framework at runtime, around the adapter (src/components/SolutionLevels.astro, drawn
+  // and replayed by src/scripts/solution-levels.ts). Clément Cazaud reviewed it on branch lab/solution-ux from 5 to
+  // 6 December 2026, then had it put here (« puis on intègre dans le site... »). The boxes of SAF side by side in the
+  // plugin, the agent runtime one row under them, until then.
   const solution = elements(main, (node) => attr(node, 'id') === 'solution')[0];
   assert.equal(clean(text(elements(solution, (node) => hasClass(node, 'eyebrow'))[0])), 'The solution');
-  // The SAF components carry their prefix (27 November 2026); the SAF Agentic Context was drawn, then dropped.
-  // One plugin (29 November 2026), embedding the organization and the harness. The two managers and the host adapter
-  // were drawn in it for a day, then taken off (Clément Cazaud, 30 November 2026: "from the solution, remove manager
-  // and the adapter"): nothing of the section names them any more, the words read to a screen reader included.
-  // The boxes of SAF, and no other: the harness of the agent runtime had a box of the same form until 2 December 2026.
-  // The agent runtime a card since 3 December 2026, its name not a title (the same day: "just fat and white").
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component__product')).map((node) => clean(text(node))), ['SAF Agentic Organization', 'SAF Agentic Harness', 'SAF Agentic Workspace']);
-  assert.equal(elements(solution, (node) => hasClass(node, 'component--host')).length, 0);
-  assert.doesNotMatch(clean(text(solution)), /\bManager\b|\bAdapter\b|\badapter\b/);
-  assert.equal(elements(solution, (node) => hasClass(node, 'component--compact') || hasClass(node, 'component__steps') || hasClass(node, 'plugin__part')).length, 0);
   // Its title says what the drawing shows: the framework at runtime, SAF's (Clément Cazaud, 29 November 2026); without
   // its verb since 5 December 2026.
   assert.equal(clean(text(first(solution, 'h2'))), 'The SAF agentic framework at runtime.');
-  // As it was (Clément Cazaud, 28 November 2026): no steps over the products, no third action.
-  assert.equal(elements(solution, (node) => hasClass(node, 'component__step') || hasClass(node, 'btn-quiet')).length, 0);
-  for (const heading of elements(solution, (node) => hasClass(node, 'component__product'))) assert.equal(heading.tagName, 'h3');
-  // No description: the titles, the pills and the drawing say it all (26 November 2026).
-  assert.equal(elements(solution, (node) => hasClass(node, 'component__kind') || hasClass(node, 'runtime__hosts')).length, 0);
+  // No description: the titles, the pills and the drawing say it all (26 November 2026); no third action (28 November).
   assert.equal(elements(elements(solution, (node) => hasClass(node, 'band-head'))[0], (node) => node.tagName === 'p' && !hasClass(node, 'eyebrow')).length, 0);
-  // What each is delivered as: one plugin for all of SAF's parts in the assistant, a managed Git repository.
-  // The plugin is named (Clément Cazaud, 30 November 2026: "plugin: Agentic Org Plugin"; 1 December 2026: "plugin
-  // name: SAF as plugin").
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component__pill') || hasClass(node, 'plugin__pill')).map((node) => clean(text(node))), ['SAF as plugin']);
-  // The AI assistant holds the plugin and, apart from it, its agent runtime, which holds only its own harness, with
-  // its hooks, each reaching ours as a command (saf-agentic-harness/def).
-  const runtimeFrame = elements(solution, (node) => hasClass(node, 'runtime'))[0];
+  assert.equal(elements(solution, (node) => hasClass(node, 'btn-quiet')).length, 0);
+  const levels = elements(solution, (node) => hasAttr(node, 'data-solution-levels'));
+  assert.equal(levels.length, 1);
+  const runtimeFrame = elements(levels[0], (node) => hasClass(node, 'runtime'))[0];
   // The AI assistant is the window of the use cases seen from behind (Clément Cazaud, 30 November 2026; again on
   // 2 December 2026: "as we had done before, the other way round, to show that we are behind the scene"): the same
   // window, bar and title, the bar mirrored by the styles, the letters of the title in their order in the page.
@@ -949,440 +934,130 @@ builtTest('the home page states the offer with its category, opens on getting st
   const behind = elements(runtimeFrame, (node) => hasClass(node, 'app-window__bar'))[0];
   assert.equal(elements(behind, (node) => hasClass(node, 'app-window__dots')).length, 1);
   assert.equal(clean(text(elements(behind, (node) => hasClass(node, 'app-window__title'))[0])), 'Your AI Assistant augmented by the Poesis SAF plugin');
-  assert.match(read('../src/styles/site.css'), /\n\.app-window--behind > \.app-window__bar \{\n  transform: scaleX\(-1\);\n\}/);
-  // The SAF Agentic Workspace (Clément Cazaud, 30 November 2026: "no more specifically a Git repo as workspace; a
-  // workspace is a group of context tools used by the agent and human organization; it is the agent runtime that writes
-  // in these tools; the SAF harness just controls its writing at the hook"; then "SAF Agentic Workspace", "artefacts
-  // under their respective context tools"): a box of SAF, its context tools, a folder of files under Git being one of
-  // them, each with its artifacts under it. No Git server, no managed repository, no separate list of writes.
-  const tools = elements(solution, (node) => hasClass(node, 'tools'))[0];
-  const workspaceCard = elements(tools, (node) => hasClass(node, 'component'))[0];
-  assert.ok(workspaceCard && !hasClass(workspaceCard, 'component--host'));
-  assert.equal(clean(text(first(workspaceCard, 'h3'))), 'SAF Agentic Workspace');
-  // The visitor's own tools, the ones they chose to integrate, neither imposed nor hosted by Poesis (Clément Cazaud,
-  // 2 December 2026): "Your context tools", as the window is "Your AI Assistant".
-  assert.deepEqual(elements(workspaceCard, (node) => hasClass(node, 'component__label')).map((node) => clean(text(node))), ['Your context tools']);
-  const toolItems = elements(workspaceCard, (node) => hasAttr(node, 'data-tool'));
-  // Its tools in this order, no others (Clément Cazaud, 30 November 2026: "backlog, reference framework, code,
-  // documents, remove the rest"); each artifact named by a URI with its scheme ("reference artefacts as URIs, with
-  // protocols"); since 2 December 2026 the artifact's own address ("a real URI, technically conformant to the
-  // standards"): https in Jira or SharePoint, whose MCP servers serve tools, not resources of a scheme of theirs; file:
-  // for a file under Git. jira:// and sharepoint:// stood for them for a day. The reference
-  // framework in files under Git, as Poesis recommends it, and the documents in Microsoft 365 through an MCP server, in
-  // Word, Excel and PowerPoint (2 December 2026: "not an MCP server; files and Git"; "PowerPoint, XLS…, with
-  // SharePoint"); Confluence held the reference framework until then.
-  // The documents in Microsoft 365 left on 3 December 2026 ("delete the context tool documents"): three tools. The files
-  // named Files since 5 December 2026 ("call files instead than files and Git").
-  assert.deepEqual(toolItems.map((node) => attr(node, 'data-tool')), ['backlog', 'reference-framework', 'code']);
-  assert.deepEqual(toolItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'tools__name'))[0]))), ['Backlog', 'Reference framework', 'Code']);
-  // The address of an issue shortened, without the /browse/ of Jira (3 December 2026: "you can shorten it").
-  const schemes = { backlog: 'https://acme.atlassian.net/PAY-', 'reference-framework': 'file:///', code: 'file:///' };
-  assert.doesNotMatch(read('../src/pages/index.astro') + read('../src/scripts/solution-flow.ts'), /'(jira|sharepoint|confluence):\/\//);
-  assert.deepEqual(toolItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'tools__kind'))[0]))), ['MCP server', 'Files', 'Files']);
-  assert.doesNotMatch(read('../src/pages/index.astro') + read('../src/scripts/solution-flow.ts'), /sharepoint\.com|'documents'/);
-  for (const item of toolItems) {
-    assert.equal(elements(item, (node) => hasClass(node, 'tools__row')).length, 1, attr(item, 'data-tool'));
-    const uris = elements(item, (node) => hasClass(node, 'tools__artifact')).map((node) => clean(text(node)));
-    // Its last two (three until 2 December 2026, when the workspace was set as tall as the plugin beside it).
-    assert.equal(uris.length, 2, attr(item, 'data-tool'));
-    for (const uri of uris) assert.ok(uri.startsWith(schemes[attr(item, 'data-tool')]), uri);
-  }
-  assert.doesNotMatch(clean(text(solution)), /Git server|Managed Git|commit|Checked writes/i);
-  assert.equal(elements(solution, (node) => hasClass(node, 'gitlog') || hasAttr(node, 'data-git-log') || hasAttr(node, 'data-writes')).length, 0);
-  // The replay reads and writes these tools only: a write lands on top of the artifacts of its tool, three kept; a read
-  // goes back from the tool to the agent runtime (Clément Cazaud: "the flow is bidirectional between context tools and the
-  // assistant: read/write").
-  const toolSlugs = new Set(toolItems.map((node) => attr(node, 'data-tool')));
-  const replay = read('../src/scripts/solution-flow.ts');
-  assert.ok(replay.includes("{ tool: 'backlog', resource: 'https://acme.atlassian.net/PAY-152' }"));
-  assert.doesNotMatch(read('../src/pages/index.astro') + replay, /atlassian\.net\/browse\//);
-  assert.ok(replay.includes('const kept = 2;'));
-  for (const match of replay.slice(replay.indexOf('const writes'), replay.indexOf('const kept')).matchAll(/tool: '([^']+)', resource: '([^']+)'/g)) assert.ok(match[2].startsWith(schemes[match[1]]), match[2]);
-  for (const match of replay.slice(replay.indexOf('const writes'), replay.indexOf('const kept')).matchAll(/tool: '([^']+)'/g)) assert.ok(toolSlugs.has(match[1]), match[1]);
-  for (const match of replay.slice(replay.indexOf('const session'), replay.indexOf('const writes')).matchAll(/read: '([^']+)'/g)) assert.ok(toolSlugs.has(match[1]), match[1]);
-  for (const part of ["tools.forEach((item) => item.classList.toggle('is-written', item === target));", 'list.prepend(line);', 'while (list.children.length > kept)', 'send(item, 900, true);']) assert.ok(replay.includes(part), part);
-  // The boxes read alike (Clément Cazaud, 30 November 2026): the organization has constituents, the harness features,
-  // the harness of the agent runtime hooks, the workspace context tools.
-  // The hooks of the agent runtime a band of their own since 3 December 2026 ("detach hooks, to present it as features and
-  // constituents are presented"), and its tools beside them since 4 December 2026 ("add next to hooks: tools").
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component__label')).map((node) => clean(text(node))), ['Constituents', 'Features', 'Your context tools', 'Hooks', 'Tools']);
-  assert.equal(elements(solution, (node) => hasClass(node, 'runtime--git')).length, 0);
-  const plugin = elements(runtimeFrame, (node) => hasClass(node, 'plugin'));
-  assert.equal(plugin.length, 1);
-  // The workspace in the plugin, beside the harness, since 4 December 2026 ("move saf agentic workspace in saf plugin");
-  // beside the window until then.
-  assert.deepEqual(elements(plugin[0], (node) => hasClass(node, 'component__product')).map((node) => clean(text(node))), ['SAF Agentic Organization', 'SAF Agentic Harness', 'SAF Agentic Workspace']);
-  assert.equal(elements(plugin[0], (node) => hasClass(node, 'tools')).length, 1);
-  const host = elements(runtimeFrame, (node) => hasClass(node, 'runtime__host'))[0];
-  // Its frame and its name drawn as the plugin's (Clément Cazaud, 30 November 2026: "agent runtime frame same as plugin"):
-  // a hairline, its name inside, at the top (2 December 2026; a pill on its edge until then). It holds no box any more
-  // (2 December 2026: "no need to show a box for the harness of the assistant and its hooks; labels that change, a hook
-  // as the source and a command of the harness as the target"): the hook that fires, named by the replay, the hooks in
-  // general without it; the command at the other end of the link. Its harness stood in a box of its own, its hooks in
-  // three pairs, from 30 November to 2 December 2026.
-  // Named by its hooks, on every screen (Clément Cazaud, 2 December 2026: "add hooks, plural, to its title; clearer").
-  // Since 3 December 2026 a card itself, as the components of SAF are (Clément Cazaud: "frame the agent runtime with a
-  // card rather than the hooks; no space between its edges and the hooks; the agent runtime in white, in the style of the
-  // SAF components, without an icon"): its name their title, then its hooks shown as the features and the constituents
-  // are ("detach hooks"), its band, then the row of the hook that fires, from edge to edge; no list, no icon, no pill.
-  // Since 4 December 2026 its tools beside its hooks, drawn alike, their band, then the tool called ("to fill its width,
-  // add next to hooks: tools, interacting with the workspace part").
-  assert.ok(hasClass(host, 'component'));
-  // Its name not a title, bold and white at the size of its hooks (the same day: "a font size adapted to its content; it
-  // should not be a title; just fat and white").
-  assert.deepEqual(host.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, attr(node, 'class')]), [['p', 'runtime__name'], ['div', 'runtime__part runtime__part--hooks'], ['div', 'runtime__part runtime__part--tools']]);
-  for (const part of elements(host, (node) => hasClass(node, 'runtime__part'))) {
-    assert.deepEqual(part.childNodes.filter((node) => node.tagName).map((node) => [node.tagName, attr(node, 'class')]), [['p', 'component__label'], ['p', 'runtime__item']]);
-  }
-  assert.equal(clean(text(elements(host, (node) => hasClass(node, 'runtime__name'))[0])), 'Agent Runtime');
-  assert.equal(elements(host, (node) => /^h[1-6]$/.test(node.tagName ?? '')).length, 0);
-  assert.match(read('../src/styles/site.css'), /\n\.components--runtime \.runtime__host > \.runtime__name \{[^}]*font: 700 var\(--text-sm\)\/1\.35 var\(--font-sans\);\n  color: var\(--ink\);/);
-  assert.equal(elements(host, (node) => node.tagName === 'svg' || hasAttr(node, 'data-hook') || node.tagName === 'ul' || hasClass(node, 'runtime__pill') || hasClass(node, 'runtime__hooks')).length, 0);
-  const hookLabel = elements(host, (node) => hasAttr(node, 'data-hook-label'))[0];
-  // The hook by its name alone (Clément Cazaud, 2 December 2026: "no need to add in grey 'before a tool call'; the hook's
-  // name describes itself"); its start fixed ("align the hooks at their start"). The tool called beside it, named as
-  // the hook is. Never empty (4 December 2026: "the tool item is sometimes completely absent"): at first, at rest and
-  // without scripts, the first hook of a session and the first tool that reads the workspace; then the last ones,
-  // unlit until the next.
-  const flowScript = read('../src/scripts/solution-flow.ts');
-  assert.equal(clean(text(hookLabel)), 'userPromptSubmitted');
-  assert.ok(flowScript.includes("{ hook: 'userPromptSubmitted', command: 'start-session'"));
-  assert.equal(elements(hookLabel, (node) => hasAttr(node, 'data-hook-name')).length, 1);
-  assert.equal(elements(hookLabel, (node) => hasAttr(node, 'data-hook-moment')).length, 0);
-  const toolLabel = elements(host, (node) => hasAttr(node, 'data-tool-label'))[0];
-  assert.equal(clean(text(toolLabel)), 'getJiraIssue');
-  assert.ok(flowScript.includes("backlog: { read: 'getJiraIssue', write: 'createJiraIssue' }"));
-  assert.equal(elements(toolLabel, (node) => hasAttr(node, 'data-tool-name')).length, 1);
-  assert.ok(flowScript.includes('if (hook) hookName.textContent = hook;'));
-  assert.ok(flowScript.includes('if (name) toolName.textContent = name;'));
-  assert.doesNotMatch(flowScript, /(hookName|toolName)\.textContent = \w+ \?\? ''/);
-  // Each step as the GitHub Copilot adapter of the harness maps it (saf-agentic-harness, the boundary map of its
-  // adapter): no tool at a prompt, nor at the start or the stop of a session; the shell through which the orchestrator
-  // asks for its step, the dispatch of the subagent, the writes; then the subagent's reads, through its own tools, which
-  // reach no command. Until 4 December 2026 the reads hung on commands of the harness, a tool named where none was called
-  // (Clément Cazaud: "do you find this rendering normal?", getJiraIssue circled beside userPromptSubmitted).
-  const steps = [...flowScript.slice(flowScript.indexOf('const session'), flowScript.indexOf('const writes')).matchAll(/\{ hook: '([^']+)'(?:, command: '([^']+)')?(?:, tool: '([^']+)')?(?:, verdict: '[^']+')?(?:, read: '([^']+)')?(?:, write: (true))?/g)].map(([, hook, command = '', tool = '', read = '', write = '']) => [hook, command, tool || (read ? `read ${read}` : write ? 'write' : '')]);
-  assert.deepEqual(steps, [
-    ['userPromptSubmitted', 'start-session', ''],
-    ['userPromptSubmitted', 'resolve-workflow-instructions', ''],
-    ['preToolUse', 'resolve-step', 'bash'],
-    ['preToolUse', 'resolve-step-model', 'bash'],
-    ['preToolUse', 'check-step-preconditions', 'task'],
-    ['subagentStart', 'start-session', ''],
-    ['subagentStart', 'resolve-step-instructions', ''],
-    ['preToolUse', '', 'read backlog'],
-    ['preToolUse', '', 'read reference-framework'],
-    ['preToolUse', 'check-step-authorization', 'write'],
-    ['postToolUse', 'check-step-artifact', 'write'],
-    ['preToolUse', 'check-step-authorization', 'write'],
-    ['postToolUse', 'check-step-artifact', 'write'],
-    ['subagentStop', 'end-session', ''],
-    ['postToolUse', 'check-step-postconditions', 'task'],
-    ['agentStop', 'end-session', ''],
-  ]);
-  assert.ok(flowScript.includes("label.textContent = step.command ?? '';"));
-  // Its row takes its whole fixed place in the panel: nothing places it any more (3 December 2026).
-  assert.ok(!read('../src/scripts/solution-flow.ts').includes('hookLabel.style.top'));
-  assert.ok(!read('../src/scripts/solution-flow.ts').includes('MOMENTS'));
-  assert.match(read('../src/pages/index.astro'), /\{ icon: 'org-agents', product: 'SAF Agentic Organization'[^}]*\},\n  \{ icon: 'shield-check', product: 'SAF Agentic Harness'/);
-  assert.doesNotMatch(read('../src/styles/site.css'), /component--side|component--host|@container hooks/);
-  // One row under the plugin, on the window's columns (Clément Cazaud, 4 December 2026: "move agent runtime horizontally
-  // below saf plugin; keep it single row; to fill its width, add next to hooks: tools, interacting with the workspace
-  // part; hooks interact with the harness"): its name under the organization, its hooks under the harness, its tools
-  // under the workspace, nothing written down; as wide as the plugin (that night: "the width of the runtime must be the
-  // one of the plugin"; as wide as its three cards for a few hours), the hooks and the tools starting where their card
-  // starts ("align the columns of the runtime harmoniously with the 3 cards above").
-  // A rail beside the plugin, written down its length, from 2 to 4 December 2026 ("vertical, the reading turned by
-  // 90 degrees"); under the plugin until then.
-  // Since 5 December 2026 each card as narrow as its lines, none of which breaks, and the window as wide as its cards, in
-  // the middle (Clément Cazaud: "reduce the width of solution cards. but lines of their content must never break
-  // (minimal width)"); the three as wide as each other the same day, the widest one's lines setting it ("min width or
-  // the cards are the same for all cards... coherence!"); side by side from 1152px, where they hold so (900px until
-  // then, 1024px for a few hours).
-  const rowStyles = read('../src/styles/site.css');
-  // On the left of the section, where its title starts (5 December 2026: "The mac window should be aligned to the left";
-  // in the middle for a few hours).
-  assert.match(rowStyles, /\n\.runtime \{\n  display: grid;\n  grid-template-columns: var\(--frame-pad\) 1fr var\(--config-w\) 1fr var\(--config-w\) 1fr var\(--frame-pad\);\n  width: fit-content;\n  max-width: 100%;\n  margin-inline: 0;\n  grid-template-rows: auto auto var\(--link-h\) auto;\n  grid-template-areas:\n    "head head head head head head head"\n    "plugin plugin plugin plugin plugin plugin plugin"\n    "\. \. \. commands \. io \."\n    "host host host host host host host";/);
-  // The dots of its bar, as of every window, round in the skin too, as on a Mac (5 December 2026: "Make Apple OS windows
-  // like buttons: circle, not square"); square there until then.
-  assert.match(rowStyles, /\n\.app-window__dots i \{\n  width: \.55rem;\n  height: \.55rem;\n  border-radius: 50%;/);
-  assert.match(read('../src/styles/designs/instrument.css'), /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i\),\n/);
-  assert.match(rowStyles, /\n@media \(min-width: 1152px\) \{\n  \.components--runtime :is\(\.component__product, \.component__features > li, \.tools__row, \.tools__artifact, \.runtime__name, \.runtime__item-name\) \{\n    white-space: nowrap;/);
-  assert.match(rowStyles, /\n@media \(max-width: 1151px\) \{\n  \.components,\n  \.components--runtime \{[^}]*\}\n\n  \.runtime \{\n    width: auto;/);
-  assert.ok(read('../src/scripts/solution-flow.ts').includes("const wide = matchMedia('(min-width: 1152px)');"));
-  // On a phone too, down to 360px: the room between the nested boxes narrower, the URIs nearer their thread and a little
-  // smaller under 390px, the longest of them 34 characters.
-  assert.match(rowStyles, /\n@media \(max-width: 479px\) \{\n  \.components--runtime \{\n    --frame-pad: \.7rem;\n  \}\n\n  \.components--runtime \.tools__artifact \{\n    font-size: min\(var\(--text-xs\), 3\.2vw\);\n  \}\n\}/);
-  assert.match(read('../src/styles/designs/instrument.css'), /\n@media \(max-width: 479px\) \{\n  :root\[data-design="instrument"\] \.components--runtime \.tools__artifacts \{\n    margin-right: calc\(var\(--panel-pad\) \/ 2\);\n  \}\n\n  :root\[data-design="instrument"\] \.components--runtime \.tools__artifact \{\n    padding-left: 1rem;\n    text-indent: -\.5rem;\n  \}\n\}/);
-  assert.equal(Math.max(...[...read('../src/pages/index.astro').matchAll(/'((?:https|file):\/\/[^']+)'/g)].map((match) => match[1].length)), 34);
-  assert.match(rowStyles, /\n\.components--runtime \.runtime__host \{\n  display: grid;\n  grid-template-columns: subgrid;\n  gap: 0;/);
-  assert.match(rowStyles, /\n\.components--runtime \.runtime__host > \.runtime__name \{\n  grid-column: 1 \/ 4;/);
-  // Placed over the rule that spans every part of a card across it (.component > :not(svg, .component__product)).
-  assert.match(rowStyles, /\n\.runtime__host > \.runtime__part--hooks \{ grid-column: 4 \/ 6; \}\n\.runtime__host > \.runtime__part--tools \{ grid-column: 6 \/ 8; \}\n/);
-  assert.match(rowStyles, /\n\.plugin \.runtime__harness \{ grid-column: 4; \}\n\.plugin \.tools \{ grid-column: 6; \}\n/);
-  assert.match(rowStyles, /\n\.runtime__host \{ grid-area: host; \}\n\.runtime__link--commands \{ grid-area: commands; \}\n\.components__flow--land \{ grid-area: io; \}\n/);
-  for (const rule of ['.components--runtime .runtime__host > .runtime__name {', '.components--runtime .runtime__part > .component__label {', '.runtime__item {', '.runtime__item-name {', '.runtime__label {']) {
-    const at = rowStyles.indexOf(`\n${rule}`);
-    assert.ok(at > 0, rule);
-    assert.doesNotMatch(rowStyles.slice(at, rowStyles.indexOf('}', at)), /writing-mode/, rule);
-  }
-  assert.doesNotMatch(rowStyles, /\.runtime__hook\b|\.runtime__hook-name|--rail-w|--link-w/);
-  // On a narrow screen the boxes of the plugin stand one under the other, the workspace last, and the agent runtime lies
-  // under the plugin, its name, its hooks and its tools one under the other (Clément Cazaud, 2 December 2026: "on mobile,
-  // put the agent runtime horizontal, under SAF as plugin"); the commands go up on the left, behind the workspace, to
-  // the harness, and the I/O on the right, to the workspace.
-  const narrow = rowStyles.slice(rowStyles.indexOf('/* On a narrow screen the boxes of the plugin stand one under the other'), rowStyles.indexOf('@keyframes artifact-send-up {'));
-  assert.match(narrow, /grid-template-areas: "head head head head" "plugin plugin plugin plugin" "\. commands io \." "host host host host";/);
-  assert.match(narrow, /\n  \.plugin \.runtime__org,\n  \.plugin \.runtime__harness,\n  \.plugin \.tools \{\n    grid-column: 2 \/ 4;/);
-  assert.match(narrow, /\n  \.components--runtime \.runtime__host > :is\(\.runtime__name, \.runtime__part\) \{\n    grid-column: 1 \/ -1;/);
-  assert.ok(read('../src/scripts/solution-flow.ts').includes("const link = flow(vertical(start, target), 'link', start, target, 'command', terminal(target, 'up'));"));
-  assert.ok(read('../src/scripts/solution-flow.ts').includes('if (workspace.t > harness.b && workspace.l < commandsX && commandsX < workspace.r) behind(link, workspace);'));
-  // No adapter label (27 November 2026).
-  assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'runtime__adapter')).length, 0);
-  // The links are named for what passes along them (Clément Cazaud, 30 November 2026: "relabel: constituent
-  // declarations, artifact reads / writes"); the prompts and tool calls are no longer drawn ("remove the link prompts
-  // and tool calls").
-  assert.equal(clean(text(elements(runtimeFrame, (node) => hasClass(node, 'runtime__config-label'))[0])), 'constituent declarations');
-  assert.deepEqual(elements(runtimeFrame, (node) => hasClass(node, 'runtime__label')).map((node) => clean(text(node))), ['harness commands']);
-  assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'runtime__link--actions')).length, 0);
-  assert.doesNotMatch(clean(text(solution)), /prompts and tool calls/);
-  // The verdict on a write is drawn as the hero draws a decision (Clément Cazaud, 30 November 2026: "the checks and
-  // crosses consistent with those of the animation in the hero"): since 2 December 2026 as a person's tick or cross in
-  // the hero, a ring on the ground of the page and its mark finely drawn, in the tones of the drawing ("coarse; their
-  // colour in harmony with the visual context"); a disc filled in red or green until then. No glyph.
-  const verdictMarks = elements(runtimeFrame, (node) => hasClass(node, 'components__verdict'))[0];
-  assert.deepEqual(elements(verdictMarks, (node) => node.tagName === 'path').map((node) => attr(node, 'd')), ['M-3-3 3 3M3-3-3 3', 'M-3.6.3-1.2 2.7 3.6-2.4']);
-  assert.deepEqual(elements(verdictMarks, (node) => node.tagName === 'circle').map((node) => attr(node, 'r')), ['8.5', '8.5']);
-  const verdictStyles = read('../src/styles/site.css');
-  assert.match(verdictStyles, /\n\.components__verdict circle \{\n  fill: var\(--bg\);\n  stroke: var\(--tone\);\n  stroke-width: 1\.2;\n\}/);
-  assert.match(verdictStyles, /\n\.components__verdict \.is-no \{\n  --tone: var\(--verdict-no\);\n\}/);
-  assert.doesNotMatch(clean(text(verdictMarks)), /[✓✗]/);
-  // The hero's tick and cross, the same marks at the size of its other marks since 1 December 2026: the icon set's check
-  // and x, drawn as its thumbs are.
-  const heroMarks = read('../src/components/PeerMirror.astro');
-  assert.ok(heroMarks.includes('d="M20 6 9 17l-5-5"') && heroMarks.includes('d="M18 6 6 18M6 6l12 12"'));
-  // The replay lights the features each command invokes: every name it lights is a feature on a card (26 November 2026).
-  const shown = new Set(elements(solution, (node) => hasAttr(node, 'data-feature')).map((node) => attr(node, 'data-feature')));
-  const flow = read('../src/scripts/solution-flow.ts');
-  const lit = [...flow.slice(flow.indexOf('const ORG'), flow.indexOf('const session')).matchAll(/: '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(lit.length >= 10);
-  for (const name of lit) assert.ok(shown.has(name), name);
-  const safCatalog = JSON.parse(readFileSync('src/data/catalog/poesis-platform.json', 'utf8')).solutions.find((entry) => entry.slug === 'saf');
-  // The platform map's features, with those added on the home page (26 November 2026) and the target of the SAF work
-  // items (29 November 2026: intelligence models), in place. On 30 November 2026 Clément Cazaud took off the
-  // organization its context tools and its auto development workflow, renamed its workspace structure "Workspace", and
-  // took off the harness its semantic validation, its artifact transaction and its organization contracts.
-  const homeAdded = {
-    'safe-agentic-organization': { artifacts: ['Access Control List (ACL)', 'Workspace', 'Cognition'] },
-  };
-  // The organization's rows in the home page's own order (Clément Cazaud, 2 December 2026: "workflows under the ACL"),
-  // its intelligence models named Cognition ("it is not clear what intelligence models are"; Cognify integrates them).
-  const homeOrder = ['Agents', 'Skills', 'Instructions', 'Artifact schemas & templates', 'Access Control List (ACL)', 'Workflows', 'Workspace', 'Cognition'];
-  assert.doesNotMatch(clean(text(solution)), /Workspace structure|Auto development workflow|Semantic validation|Artifact transaction|Organization contracts/);
-  const featuresOf = (slug) => safCatalog.products.find((product) => product.slug === slug).features.flatMap((feature) => [({ artifacts: 'Artifact schemas & templates', 'skills-instructions-prompt-injection': 'Skill & instruction injection' })[feature.slug] ?? feature.name, ...(homeAdded[slug]?.[feature.slug] ?? [])]);
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'component')).map((card) => elements(card, (node) => hasClass(node, 'arch-comp')).map((node) => clean(node.childNodes.filter((child) => child.nodeName === '#text').map((child) => child.value).join('')))),
-    // The panel of the hooks of the agent runtime lists no feature: its row is the hook that fires (3 December 2026).
-    [[...featuresOf('safe-agentic-organization')].sort((a, b) => homeOrder.indexOf(a) - homeOrder.indexOf(b)), featuresOf('agentic-harness'), [], []]);
-  assert.ok(!clean(text(solution)).includes('Intelligence models'));
-  // Drawn as on the platform map, each with its delivery state; no link out of the boxes.
-  assert.equal(elements(solution, (node) => hasClass(node, 'component') ).flatMap((card) => elements(card, (node) => node.tagName === 'a')).length, 0);
-  // Named without their delivery state (26 November 2026, restored on 28 November).
-  assert.equal(elements(solution, (node) => hasAttr(node, 'data-delivery-status') || hasClass(node, 'component__state')).length, 0);
-  // What passes between the agent runtime and the workspace (Clément Cazaud, 2 December 2026: "rather artifact I/O").
-  assert.deepEqual(elements(solution, (node) => hasClass(node, 'components__artifact')).map((node) => clean(text(node))), ['artifact I/O']);
-  // As the harness's architecture has it (saf-agentic-harness/def): hooks reach the harness as commands; the core reads the organization's configuration.
-  // Drawn with what the rest of the site is drawn with (Clément Cazaud, 30 November 2026: "make the style of elements in
-  // this section match the design system"), in the design of the site: a frame for what is not SAF's, solid, its name
-  // in a band; a panel for what is SAF's, holding the table of an outcome (a heading in a band, rows behind a chevron,
-  // one hairline between two rows, the feature invoked lit as a row); a link as a hairline. No dashed edge is left.
-  const drawn = read('../src/styles/designs/instrument.css');
-  const solutionStyles = drawn.slice(drawn.indexOf('/* The solution, drawn with'), drawn.indexOf('/* The glow'));
-  assert.ok(solutionStyles.length > 2000);
-  assert.doesNotMatch(solutionStyles.replace(/\/\*[\s\S]*?\*\//g, ''), /dashed|box-shadow|#[0-9a-f]{3,6}\b|rgba?\(/);
-  assert.match(solutionStyles, /\.components--runtime \.runtime \{\n  border: 1px solid var\(--line-strong\);\n\}/);
-  // The ground of the plugin and of the agent runtime, the colour of the frame of the window (Clément Cazaud, 3 December
-  // 2026), and the bands of the drawing too.
-  assert.match(solutionStyles, /\.components--runtime \.runtime__part > \.component__label \{\n  padding: 0 \.75rem;\n  border-block: 0;\n  border-left: 1px solid var\(--line-strong\);\n  border-right: 1px solid var\(--line-strong\);/);
-  // The parts of the agent runtime on the columns of the cards (Clément Cazaud, 4 December 2026: "align the columns of
-  // the runtime harmoniously with the 3 cards above"): no room between the columns of its row, which the card's room
-  // between an icon and its name had put there, leaving a strip unlit between the hook and the tools ("the column of the
-  // hook is not full of the colour of its item to the end"); each part starting where its card starts and reaching the
-  // next, no gap between them (that night, arrows drawn to close them).
-  assert.match(solutionStyles, /\n:root\[data-design="instrument"\] \.components--runtime \.component\.runtime__host \{\n  gap: 0;\n\}/);
-  assert.doesNotMatch(drawn, /runtime__host > :is\(\.runtime__name, \.runtime__part\) \{|:is\(\.runtime__name, \.runtime__part--hooks\)/);
-  assert.match(solutionStyles, /\.components--runtime \.component \.component__label \{\n  background: var\(--window-frame\);\n\}/);
-  // The harness of the agent runtime: the form and the frame of a box of SAF, its edge and its marks included.
-  assert.doesNotMatch(solutionStyles, /\.component--host \{/);
-  assert.doesNotMatch(read('../src/styles/site.css'), /:not\(\.component--host\)/);
-  // A tool of the workspace: a row behind a chevron, as a feature; its artifacts under it, along a thread.
-  assert.match(solutionStyles, /\.components--runtime \.tools__row::before \{[^}]*mask: var\(--chevron\) center \/ contain no-repeat;/);
-  assert.match(solutionStyles, /\.components--runtime \.tools__artifacts \{[^}]*border-left: 1px solid var\(--line\);/);
-  assert.match(solutionStyles, /\.component \.component__label \{[^}]*background: var\(--band\);\n  font: 600 var\(--text-xs\)\/1\.3 var\(--font-mono\);/);
-  assert.match(solutionStyles, /\.component \.arch-comp \{[^}]*border: 0;\n  border-top: 1px solid var\(--line\);/);
-  assert.match(solutionStyles, /\.component \.arch-comp::before \{[^}]*mask: var\(--chevron\) center \/ contain no-repeat;/);
-  assert.match(solutionStyles, /\.arch-comp\.is-invoked \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);/);
-  // The flows are an SVG drawing over the boxes, as the hero's are (Clément Cazaud, 30 November 2026: "still ugly"):
-  // curves computed from where the boxes are, leaving and arriving straight; links of fine dots shading from a faint
-  // teal to the teal (from the sky until 5 December 2026); the six hooks converging on the SAF harness as the people of the hero converge on their orchestrator; the
-  // agent runtime branching out to each tool of the workspace; a capsule of light passing while its route lights up;
-  // a port where a flow meets a box. The names of the flows are moved beside their curves; the plain lines of the
-  // styles stay for a page without scripts.
-  assert.equal(elements(solution, (node) => node.tagName === 'svg' && hasAttr(node, 'data-flows') && attr(node, 'aria-hidden') === 'true').length, 1);
-  assert.equal(elements(solution, (node) => hasAttr(node, 'data-flow-labels') && attr(node, 'aria-hidden') === 'true').length, 1);
-  for (const part of [
-    "const vertical = (a: Point, b: Point)",
-    "for (const step of session) flows.commands.set(step.hook, link);",
-    // The hook that fires, and beside it the tool called (Clément Cazaud, 4 December 2026): a read lit in the teal of a
-    // write (in the sky until 5 December 2026); the last ones kept, unlit, until the next ("the tool item is sometimes
-    // completely absent").
-    'if (hook) hookName.textContent = hook;',
-    'if (name) toolName.textContent = name;',
-    "toolLabel.classList.toggle('is-read', Boolean(name) && mode === 'read');",
-    "if (step.read) call(calls[step.read].read, 'read');",
-    "backlog: { read: 'getJiraIssue', write: 'createJiraIssue' },",
-    "code: { read: 'view', write: 'create' },",
-    // The name of a link after it, as one reads (Clément Cazaud, 2 December 2026: "under them, in other words on their
-    // right as one reads from left to right"); the verdict on the other side.
-    "after(label, commandsAt, false);",
-    "place(verdict, commandsAt.x - 12, commandsAt.y, 'right', 'middle');",
-    "after(declaredLabel, { x: (from.x + to.x) / 2, y: line }, true);",
-    "after(writesLabel, { x: ioX, y: middle }, false);",
-    // Each name starts at a fixed place beside its link, its first line or column on it ("let their start stick at a
-    // fixed position, beside the link").
-    "? place(element, point.x + lineOf(element) / 2, point.y + 8, 'right', 'top')",
-    ": place(element, point.x + 12, point.y - lineOf(element) / 2, 'left', 'top'));",
-    "for (const tool of tools) flows.tools.set(tool.dataset.tool ?? '', single);",
-    "layer.append(declaredLabel, label, verdict, writesLabel);",
-    "root.classList.add('has-flows');",
-    'new ResizeObserver(redraw).observe(root);',
-  ]) assert.ok(replay.includes(part), part);
   const system = read('../src/styles/site.css');
-  // The SAF Agentic Workspace stands level with the two other boxes of SAF (Clément Cazaud, 30 November 2026: "put the
-  // workspace at the height of the two other SAF products"; 3 December 2026: "make it the same size as the other SAF
-  // cards"): since 4 December 2026 in the plugin, a box of its row, as wide and as tall as the others; the window alone in
-  // the drawing.
-  assert.match(system, /\n  position: relative;\n  \/\*[^*]*\*\/\n  grid-template-columns: minmax\(0, 1fr\);\n\}/);
-  assert.doesNotMatch(system, /\.components--runtime > \.(runtime|tools|components__flow) \{/);
-  // One link up from the tools of the agent runtime to the workspace, both ways, an arrowhead at each end ("an arrowhead
-  // on both sides, since the flow is bidirectional"); a fan from the rail to every tool from 2 to 4 December 2026 ("from
-  // one point of the agent runtime to several points of the workspace, prettier").
-  assert.ok(replay.includes('const from = { x: ioX, y: host.t };'));
-  assert.ok(replay.includes("const single = flow(vertical(from, to), 'link', from, to, 'tool', terminal(to, 'up'), terminal(from, 'down'));"));
-  assert.ok(!replay.includes('const across') && !replay.includes('rail'.concat('.r')));
-  // The commands end at an arrowhead toward the harness (the same day: "an arrow towards the harness, its head swelling a
-  // little as the flow passes"), and what a flow reaches swells, at either end.
-  assert.ok(replay.includes("return make('path', { class: 'flow__tip flow__head', d }, ports);"));
-  // Each end is a dot at rest, its arrowhead hidden on it: the head shows while something travels toward that end, and
-  // turns back into the dot as it arrives, which swells (the same day: "the arrow only when the flow starts; at its
-  // destination the head turns into a dot, like the one on the other side").
-  assert.ok(replay.includes("const terminal = (point: Point, toward: 'left' | 'right' | 'up' | 'down'): Stop => ({ port: port(point), head: head(point, toward) });"));
-  assert.ok(replay.includes('const reached = back ? item.start : item.end;'));
-  assert.ok(replay.includes("reached.port.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)', offset: .5 }, { transform: 'scale(1)' }]"));
-  assert.match(read('../src/styles/site.css'), /\n\.flow__head \{\n  opacity: 0;\n  transform-box: fill-box;\n  transform-origin: center;\n\}/);
-  // The name of the declarations written down their narrow gap on a wide screen ("vertical, coherent; it leaves room to
-  // scale the boxes"); the commands and the I/O go up since 4 December 2026, their names written across, and the verdict
-  // no longer turns with them ("the checks and crosses vertical too when the label is", from 2 to 4 December 2026).
-  assert.ok(!replay.includes('is-turned') && !replay.includes('sideways'));
-  const solutionSystem = read('../src/styles/site.css');
-  assert.doesNotMatch(solutionSystem, /is-turned|--turn/);
-  assert.match(solutionSystem, /@media \(min-width: 1152px\) \{\n  \.components--runtime \.flows__labels \.runtime__config-label \{\n    writing-mode: vertical-rl;/);
-  assert.match(solutionSystem, /\n  --config-w: 2rem;\n/);
-  // One size for the names of the links, the commands' included, a little smaller (2 December 2026: "reduce their font a
-  // tiny bit more"; 4 December 2026: "make the link labels a little bit smaller").
-  assert.match(solutionSystem, /\n  --link-name-size: \.58rem;\n/);
-  for (const rule of ['.components__artifact {', '.runtime__config-label {', '.runtime__label {']) {
-    const at = solutionSystem.indexOf(`\n${rule}`);
-    assert.match(solutionSystem.slice(at, solutionSystem.indexOf('}', at)), /font: 400 var\(--link-name-size\)\/1\.35 var\(--font-mono\);/, rule);
+  assert.match(system, /\n\.app-window--behind > \.app-window__bar \{\n  transform: scaleX\(-1\);\n\}/);
+  // The dots of its bar, as of every window, round in the skin too, as on a Mac (5 December 2026: "Make Apple OS windows
+  // like buttons: circle, not square").
+  assert.match(system, /\n\.app-window__dots i \{\n  width: \.55rem;\n  height: \.55rem;\n  border-radius: 50%;/);
+  const drawn = read('../src/styles/designs/instrument.css');
+  assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i\),\n/);
+  // One plugin, its name and the agent runtime's in pills on the edge of their frames (Clément Cazaud, 6 December 2026:
+  // "Agent runtime et SAF as plugin: met les en pastille sur le bord de leur cadre respectif").
+  assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'plugin')).length, 1);
+  assert.deepEqual(elements(runtimeFrame, (node) => hasClass(node, 'lv__pill')).map((node) => clean(text(node))), ['SAF as plugin', 'Agent Runtime']);
+  // The three products of SAF, without their prefix (the same day: "Enlève SAF en tant que prefix des 3 composants du
+  // plugin"), each a title, each with what it shows of itself.
+  const products = elements(runtimeFrame, (node) => hasClass(node, 'lv__product'));
+  assert.deepEqual(products.map((node) => clean(text(node))), ['Agentic Organization', 'Agentic Harness', 'Agentic Workspace']);
+  for (const heading of products) assert.equal(heading.tagName, 'h3');
+  assert.deepEqual(elements(runtimeFrame, (node) => hasClass(node, 'lv__label')).map((node) => clean(text(node))), ['Constituents', 'Commands', 'Your context tools']);
+  // What the visitor sees: no manager, no word on the adapter nor on what passes along a line (the same day: "enlève les
+  // labels adapter et artifact i/o"). The adapter keeps its name for a screen reader.
+  const visible = (node) => (node.nodeName === '#text' ? node.value : hasClass(node, 'sr-only') ? '' : (node.childNodes ?? []).map(visible).join(''));
+  assert.doesNotMatch(clean(visible(solution)), /\bManager\b|\badapter\b|artifact I\/O|Git server|Managed Git|Checked writes/i);
+  const hub = elements(runtimeFrame, (node) => hasAttr(node, 'data-hub'))[0];
+  assert.equal(clean(text(elements(hub, (node) => hasClass(node, 'sr-only'))[0])), 'Adapter');
+  // A square, as every node (the same day: "rend l'adapter carré aussi"; "rend les points/nodes carrés").
+  assert.equal(elements(hub, (node) => node.tagName === 'circle').length, 0);
+  assert.equal(elements(hub, (node) => node.tagName === 'rect').length, 2);
+  // The constituents of the organization: the platform map's features, with those added on the home page, in the home
+  // page's own order (Clément Cazaud, 2 December 2026: "workflows under the ACL"), its intelligence models named
+  // Cognition ("it is not clear what intelligence models are"); its artifacts named "Artifact schemas" and its access
+  // control list without its acronym since 6 December 2026 ("renomme artifacts schemas & templates: artifact schemas.
+  // Enlève le (ACL) à la suite de Access Control List").
+  const safCatalog = JSON.parse(readFileSync('src/data/catalog/poesis-platform.json', 'utf8')).solutions.find((entry) => entry.slug === 'saf');
+  const homeOrder = ['Agents', 'Skills', 'Instructions', 'Artifact schemas', 'Access Control List', 'Workflows', 'Workspace', 'Cognition'];
+  const constituents = safCatalog.products.find((product) => product.slug === 'safe-agentic-organization').features
+    .flatMap((feature) => [feature.slug === 'artifacts' ? 'Artifact schemas' : feature.name, ...(feature.slug === 'artifacts' ? ['Access Control List', 'Workspace', 'Cognition'] : [])])
+    .sort((a, b) => homeOrder.indexOf(a) - homeOrder.indexOf(b));
+  assert.deepEqual(elements(runtimeFrame, (node) => hasAttr(node, 'data-constituent')).map((node) => clean(text(node))), constituents);
+  assert.deepEqual(constituents, homeOrder);
+  assert.doesNotMatch(clean(text(solution)), /Workspace structure|Auto development workflow|Semantic validation|Artifact transaction|Organization contracts|Intelligence models|\(ACL\)|& templates/);
+  // The harness as the sequence of its commands, in the order of its specification (saf-agentic-harness, def/core/spec.md),
+  // each by its name alone: once it has answered, its status in its place (6 December 2026: "les commandes du harness
+  // sont auto descriptives, pas besoin de les alterner à l'interaction avec une description! seulement leur statut").
+  const commandItems = elements(runtimeFrame, (node) => hasAttr(node, 'data-command'));
+  const commandNames = ['start-session', 'resolve-workflow-instructions', 'resolve-workflow-skills', 'resolve-step', 'resolve-step-model', 'check-step-preconditions', 'resolve-step-instructions', 'resolve-step-skills', 'check-step-authorization', 'check-step-artifact', 'check-step-postconditions', 'end-session'];
+  assert.deepEqual(commandItems.map((node) => attr(node, 'data-command')), commandNames);
+  assert.deepEqual(commandItems.map((node) => clean(text(elements(node, (child) => hasClass(child, 'lv__command-name'))[0]))), commandNames);
+  for (const item of commandItems) {
+    assert.deepEqual(elements(item, (child) => hasAttr(child, 'data-status')).map((child) => clean(text(child))), [''], attr(item, 'data-command'));
+    for (const taken of (attr(item, 'data-takes') ?? '').split('|').filter(Boolean)) assert.ok(homeOrder.includes(taken), taken);
   }
-  // The names of the links written, always, at the size of the commands' (Clément Cazaud, 3 December 2026: "show again
-  // the labels of each link, at the current size of the label of the harness commands"); tooltips under the pointer
-  // from 2 to 3 December 2026. Quiet words, each link's alike: no box.
-  assert.ok(!replay.includes('flow__hit') && !replay.includes('is-shown'));
-  assert.doesNotMatch(solutionSystem, /\.flow__hit|@media \(hover: hover\) \{\n  \.components--runtime \.flows__labels/);
-  assert.match(drawn, /\.components--runtime :is\(\.runtime__label, \.runtime__config-label, \.components__artifact\) \{\n  padding: 0;\n  border: 0;\n  background: transparent;/);
-  // The hook that fires, drawn as a lit item of the cards (the same day: "render the hook the way you render the features
-  // and the constituents"): the soft teal of a lit item, its chevron at its start.
-  // Its name in the type of the items of the cards, exactly (3 December 2026: "the style of the name of the hooks is not
-  // at all the one of the names of the features and the constituents"), lit over its whole fixed place while it fires.
-  // The tool called drawn alike (4 December 2026), lit in the teal, as the context tool it writes or reads; a read in
-  // the sky until 5 December 2026 (Clément Cazaud: "there are still some blue items in agent runtime tools!").
-  const hookName = solutionSystem.slice(solutionSystem.indexOf('\n.runtime__item-name {'), solutionSystem.indexOf('\n.runtime__item:is(.is-firing, .is-written, .is-called, .is-read) .runtime__item-name {'));
-  for (const part of ['flex: 1;', 'color: var(--ink-soft);', 'font: 400 var(--text-sm)/1.35 var(--font-sans);', 'background: var(--muted);', 'mask: var(--chevron) center / contain no-repeat;']) assert.ok(hookName.includes(part), part);
-  // A tool called for something else than a context tool, the shell or the dispatch of a subagent, in the teal of the
-  // hook (the same night).
-  assert.match(solutionSystem, /\n\.runtime__item:is\(\.is-firing, \.is-written, \.is-called, \.is-read\) \.runtime__item-name \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
-  assert.match(solutionSystem, /\n\.tools__tool:is\(\.is-written, \.is-read\) > \.tools__row \{\n  background: var\(--accent-soft\);\n  color: var\(--accent-ink\);\n\}/);
-  // No sky for a read, nor along a link, in the styles or in the skin.
-  for (const styles of [solutionSystem, drawn]) {
-    assert.doesNotMatch(styles, /\.is-read[^{}]*\{[^}]*(accent-2|56, 189, 248)/);
-    assert.doesNotMatch(styles, /(\.flow__stop[^{}]*\{[^}]*|--dot-(from|to): [^;]*)accent-2/);
+  assert.equal(elements(solution, (node) => hasAttr(node, 'data-delivery-status') || node.tagName === 'a' && !hasClass(node, 'btn')).length, 0);
+  // Your context tools, behind the adapter (the visitor's own, as the window is "Your AI Assistant"; 2 December 2026),
+  // three since 3 December 2026, the reference framework "Ref framework" since 6 December 2026; each with its newest
+  // artifact, by its own name, its address a real URI (2 December 2026: "a real URI, technically conformant to the
+  // standards"), an issue's shortened (3 December 2026: "you can shorten it").
+  const toolItems = elements(runtimeFrame, (node) => hasAttr(node, 'data-tool'));
+  assert.deepEqual(toolItems.map((node) => attr(node, 'data-tool')), ['backlog', 'reference-framework', 'code']);
+  assert.deepEqual(toolItems.map((node) => clean(visible(elements(node, (child) => hasClass(child, 'lv__tool-name'))[0]))), ['Backlog', 'Ref framework', 'Code']);
+  assert.deepEqual(toolItems.map((node) => elements(node, (child) => hasClass(child, 'lv__artifact')).map((child) => clean(text(child)))), [['PAY-142'], ['api-rules.md'], ['save-cart.ts']]);
+  const schemes = { backlog: 'https://acme.atlassian.net/PAY-', 'reference-framework': 'file:///', code: 'file:///' };
+  for (const item of toolItems) {
+    for (const artifact of elements(item, (child) => hasClass(child, 'lv__artifact'))) assert.ok(attr(artifact, 'data-uri').startsWith(schemes[attr(item, 'data-tool')]), attr(artifact, 'data-uri'));
   }
-  // The agent runtime one row, as tall as a row of the cards (3 December 2026: "it should be the height of the items of
-  // features or constituents"), the gap of its links under the plugin.
-  assert.match(solutionSystem, /\n  --link-h: 2\.6rem;\n/);
-  // One room between a box and the box it is nested in, everywhere in the drawing (Clément Cazaud, 30 November 2026:
-  // "the same space as the other nestings"): the window and the plugin, the plugin and its boxes, the window and the
-  // agent runtime. The plugin is on the window's columns, a column of that room on each side inside its frame, its
-  // frame in small close dashes at its edge. Narrower on a phone, as one room still (5 December 2026: "lines of their
-  // content must never break").
+  const replay = read('../src/scripts/solution-levels.ts');
+  const data = read('../src/data/solution.ts');
+  assert.doesNotMatch(data + replay, /'(jira|sharepoint|confluence):\/\/|atlassian\.net\/browse\/|sharepoint\.com/);
+  for (const match of replay.slice(replay.indexOf('const WRITES'), replay.indexOf('const TOOLS')).matchAll(/tool: '([^']+)', resource: '([^']+)'/g)) assert.ok(match[2].startsWith(schemes[match[1]]), match[2]);
+  // The process of the agent runtime under the plugin, on one line, without its loops (6 December 2026: « enleve les
+  // boucle du process agent runtime »): you, its hooks in the order they fire, as the adapter's specification observes
+  // them, and the tool a call runs.
+  const runtimeGates = elements(runtimeFrame, (node) => hasAttr(node, 'data-gate'));
+  assert.deepEqual(runtimeGates.map((node) => [attr(node, 'data-kind'), clean(text(elements(node, (child) => hasClass(child, 'lv__gate-name'))[0]))]), [
+    ['you', 'You'], ['hook', 'userPromptSubmitted'], ['hook', 'userPromptTransformed'], ['hook', 'preToolUse'], ['hook', 'subagentStart'],
+    ['hook', 'preToolUse'], ['tool', 'tool'], ['hook', 'postToolUse'], ['hook', 'subagentStop'], ['hook', 'postToolUse'], ['hook', 'agentStop'],
+  ]);
+  // Every hook reaches the adapter, which calls the commands bound to it (def/adapter/github-copilot/spec.md, "Hook →
+  // boundary binding"); every command is called by one.
+  const called = runtimeGates.flatMap((node) => (attr(node, 'data-calls') ?? '').split('|').filter(Boolean));
+  for (const name of commandNames) assert.ok(called.includes(name), name);
+  for (const name of called) assert.ok(commandNames.includes(name), name);
+  // The flows are an SVG drawing over the window, as the hero's are (30 November 2026), out of reach of a screen reader:
+  // what they show is said in words. No label is laid over them any more.
+  assert.equal(elements(solution, (node) => node.tagName === 'svg' && hasAttr(node, 'data-flows') && attr(node, 'aria-hidden') === 'true').length, 1);
+  assert.equal(elements(solution, (node) => hasAttr(node, 'data-flow-labels')).length, 0);
+  assert.ok(clean(text(elements(levels[0], (node) => hasClass(node, 'sr-only'))[0])).startsWith('The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime.'));
+  assert.ok(read('../src/pages/index.astro').includes("import '../scripts/solution-levels.ts';"));
+  // The lines of your context tools keep together longer from the adapter (6 December 2026: "les flows du workspace se
+  // rejoignent trop tard, ce qui enlève de la finesse aux courbes"); a refused write turns its line coral, and is reverted.
+  assert.ok(replay.includes('const JOIN = [.85, .42] as const;'));
+  assert.ok(replay.includes("{ command: 'check-step-artifact', status: 'reverted', refused: true }"));
+  assert.ok(replay.includes("wire.group.classList.toggle('is-no', refused);"));
+  // The drawing lives on the home page alone: no lab page, no former drawing.
+  for (const gone of ['../src/pages/lab', '../src/components/lab', '../src/scripts/lab', '../src/styles/lab', '../src/scripts/solution-flow.ts', '../src/components/SolutionCard.astro']) assert.ok(!existsSync(here(gone)), gone);
+  // The window drawn with what the rest of the site is drawn with (Clément Cazaud, 30 November 2026: "make the style of
+  // elements in this section match the design system"): one solid hairline in the skin, its bar from edge to edge, no
+  // colour of its own.
+  const solutionStyles = drawn.slice(drawn.indexOf('/* The window of the solution in the skin'), drawn.indexOf('/* The grounding, a deck'));
+  assert.ok(solutionStyles.length > 300);
+  assert.doesNotMatch(solutionStyles.replace(/\/\*[\s\S]*?\*\//g, ''), /dashed|box-shadow|#[0-9a-f]{3,6}\b|rgba?\(/);
+  assert.match(solutionStyles, /\.components--runtime \.runtime \{\n  padding: 0 var\(--frame-pad\) var\(--frame-pad\);\n  border: 1px solid var\(--line-strong\);\n\}/);
+  assert.match(solutionStyles, /\.runtime__head \{\n  margin: 0 calc\(-1 \* var\(--frame-pad\)\) var\(--frame-pad\);/);
+  // One room between a frame and the frame it is nested in, everywhere in the drawing (30 November 2026: "the same
+  // space as the other nestings"), narrower on a phone; one ground for the bar of the window and the plugin
+  // (3 December 2026).
   assert.deepEqual([...system.matchAll(/--frame-pad: ([^;]+);/g)].map((match) => match[1]), ['1.1rem', '.7rem']);
   assert.doesNotMatch(drawn, /--frame-pad: /);
-  assert.match(system, /\n  padding: var\(--frame-pad\);\n  border: 1px dashed var\(--line-strong\);/);
-  assert.match(system, /\n\.plugin \{[^}]*grid-template-columns: subgrid;\n  gap: \.9rem 0;\n  padding-block: var\(--frame-pad\);\n  border-radius: var\(--radius-md\);\n  background: var\(--window-frame\);\n\}/);
-  // The two frames drawn alike, the plugin's and the agent runtime's (Clément Cazaud, 30 November 2026: "agent runtime
-  // like plugin frame"): since 2 December 2026 a hairline, their names inside, in the words of the site's groups of
-  // cards ("present it in a much better way"); small close dashes, their names in pills on their edge, until then.
-  // The agent runtime a card since 3 December 2026: the plugin's frame alone.
-  assert.match(system, /\n\.plugin::before \{[^}]*inset: 0;\n  border: 1px solid var\(--line-strong\);/);
-  assert.doesNotMatch(system, /runtime__host\)?::before|\.runtime__pill/);
-  assert.equal([...system.matchAll(/--frame-dash/g)].length, 0);
-  assert.match(system, /\n\.plugin__pill \{\n  display: block;\n  margin: 0;\n  font: 500 \.72rem\/1\.3 var\(--font-mono\);\n  letter-spacing: \.08em;\n  text-transform: uppercase;/);
-  assert.match(system, /\n\.plugin \{[^}]*border-radius: var\(--radius-md\);\n  background: var\(--window-frame\);\n\}/);
-  assert.match(system, /\n\.components--runtime \.runtime__head \{\n  background: var\(--window-frame\);\n\}/);
   assert.equal([...system.matchAll(/--window-frame: /g)].length, 1);
-  assert.match(drawn, /\.runtime__head \{\n  margin: 0 calc\(-1 \* var\(--frame-pad\)\) var\(--frame-pad\);/);
-  // The constituents declared to the harness: close round dots with a tip at the harness; no flow passes along them. Finer
-  // since 2 December 2026 ("the arrow between the organization and the harness is coarse"): fine dots, an open tip.
-  assert.match(system, /\n\.flow--declared \.flow__track \{\n  stroke-width: 1\.1;\n  stroke-dasharray: 0 3;/);
-  assert.match(system, /\n\.flow__tip \{\n  fill: none;\n  stroke: var\(--accent\);\n  stroke-width: 1\.1;/);
-  assert.ok(replay.includes("make('path', { class: 'flow__tip',"));
-  // The verdict red or green (Clément Cazaud, 30 November 2026: "red and green color of cross and check"); in the
-  // solution since 2 December 2026, the teal of its links for a write let through, the coral for a write refused.
-  assert.match(system, /\n  --verdict-no: #f08f87;\n  --verdict-ok: #93e09e;/);
-  // In the register of the drawings, one pair for the whole page (1 December 2026: "the red and green are very ugly in
-  // the context of the animation; find adapted and coherent colours"): the concerns take it too, and the light theme
-  // has mid-tones of its own.
-  assert.match(system, /:root\[data-theme="light"\] \{\n  --verdict-no: #b84d49;\n  --verdict-ok: #3b874a;\n\}/);
-  assert.doesNotMatch(system, /#f87171|#34d399|248, 113, 113|52, 211, 153/);
-  // A link is a plain line, thin at rest, fatter and lit while active (Clément Cazaud, 30 November 2026: "not dot links,
-  // but plain links, fatter when it's active/animated").
-  // Hairlines since 2 December 2026 ("coarse; more refined, finer").
-  assert.match(system, /\n\.flow--link \.flow__track \{\n  stroke-width: 1;\n  stroke-opacity: \.8;\n\}/);
-  assert.doesNotMatch(system.slice(system.indexOf('.flow__track,'), system.indexOf('.flow__port {')), /stroke-dasharray/);
-  assert.match(system, /\n\.flow__stop--from \{ stop-color: var\(--accent\); stop-opacity: \.35; \}\n\.flow__stop--to \{ stop-color: var\(--accent\); \}/);
+  assert.match(system, /\n\.plugin \{[^}]*grid-template-columns: subgrid;[^}]*background: var\(--window-frame\);\n\}/);
+  assert.match(system, /\n\.plugin::before \{[^}]*inset: 0;\n  border: 1px solid var\(--line-strong\);/);
+  assert.match(system, /\n\.components--runtime \.runtime__head \{\n  background: var\(--window-frame\);\n\}/);
+  // The route of a flow lit while something passes, a capsule of light along it; refused, both coral.
   assert.match(system, /\n\.flow__route \{[^}]*stroke-width: 1\.6;\n  opacity: 0;\n  filter: drop-shadow\(0 0 3px var\(--accent\)\);/);
   assert.match(system, /\n\.flow__pulse \{[^}]*stroke-width: 3;\n  opacity: 0;/);
-  assert.match(system, /\n\.flow\.is-ok :is\(\.flow__route, \.flow__pulse\) \{\n  stroke: var\(--accent\);/);
-  // Reads come back from the tools lit as writes, in the teal (in the sky until 5 December 2026); the hooks are no
-  // sequence: no port carries a number.
-  assert.doesNotMatch(system, /\.flow\.is-read/);
-  assert.ok(!replay.includes('flow__number') && !system.includes('.flow__number'));
-  assert.match(system, /\n\.components--runtime\.has-flows :is\(\.runtime__line, \.components__line, \.runtime__config-line\) \{\n  display: none;\n\}/);
-  // The links are drawn as those of the hero (Clément Cazaud, 30 November 2026: "they absolutely don't look like the
-  // flow in the hero animation"): fine round dots, one every 7px, shading from a faint teal to the teal (from the sky
-  // until 5 December 2026); no arrowhead and no
-  // box around a link's name; a capsule of light passing along it while the route lights up, solid and glowing.
-  assert.match(solutionStyles, /:is\(\.runtime__line, \.components__line, \.runtime__config-line\)::before \{[^}]*background: linear-gradient\(var\(--along\), var\(--dot-from\), var\(--dot-to\)\);\n  opacity: \.75;\n\}/);
-  assert.doesNotMatch(solutionStyles, /radial-gradient/);
-  assert.match(solutionStyles, /:is\(\.runtime__line, \.components__line, \.runtime__config-line\)::after \{[^}]*border: 0;\n  background: var\(--route\);\n  opacity: 0;/);
-  assert.match(solutionStyles, /:is\(\.runtime__line, \.components__line\) i \{\n  width: 3px;\n  height: 10px;\n  background: var\(--pulse\);/);
-  assert.match(solutionStyles, /\.runtime__link\.is-sending \.runtime__line::after \{\n  animation: flow-route/);
-  assert.match(solutionStyles, /\.runtime__link\[data-verdict="no"\] \.runtime__line \{\n  --dot-from: var\(--verdict-no\);/);
-  assert.match(solutionStyles, /:is\(\.runtime__label, \.runtime__config-label, \.components__artifact\) \{\n  padding: 0;\n  border: 0;\n  background: transparent;/);
-  // The plugin's frame in small close dashes (Clément Cazaud, 30 November 2026), three pixels on, two off, drawn by
-  // site.css; the skin no longer turns it solid.
-  assert.doesNotMatch(solutionStyles, /\.plugin::before/);
-  // The band and the chevron are the site's, one of each, shared with the face of an outcome.
+  assert.match(system, /\n\.flow\.is-no :is\(\.flow__route, \.flow__pulse\) \{\n  stroke: var\(--verdict-no\);/);
+  // No rule of the former drawing is left, in the styles or in the skin.
+  for (const styles of [system, drawn]) assert.doesNotMatch(styles, /\.(component__|components__|tools__|runtime__(host|link|line|label|config|org|harness|part|item|name)|flows__labels|flow__track|flow__tip|flow__head|flow--declared|flow--link|has-flows|plugin__pill)/);
+  assert.doesNotMatch(system, /@keyframes (flow-route|artifact-send-up|artifact-send-down|artifact-land-up)\b/);
+  // The verdict red or green (Clément Cazaud, 30 November 2026), in the register of the drawings, one pair for the whole
+  // page (1 December 2026: "find adapted and coherent colours"): the concerns take it too, and the light theme has
+  // mid-tones of its own.
+  assert.match(system, /\n  --verdict-no: #f08f87;\n  --verdict-ok: #93e09e;/);
+  assert.match(system, /:root\[data-theme="light"\] \{\n  --verdict-no: #b84d49;\n  --verdict-ok: #3b874a;\n\}/);
+  assert.doesNotMatch(system, /#f87171|#34d399|248, 113, 113|52, 211, 153/);
+  // The band and the chevron are the site's, one of each.
   assert.match(system, /\n  --band: rgba\(255, 255, 255, \.04\);\n  --chevron: url\(/);
   assert.equal([...system.matchAll(/--band: /g)].length, 1);
   // The glow (Clément Cazaud, 30 November 2026): the logo, the titles and the main button, a halo in the teal of the
@@ -1503,7 +1178,7 @@ builtTest('the home page states the offer with its category, opens on getting st
   // No SAF in action (28 November 2026): the solution's replay plays the same scene, a write refused, then checked and
   // committed; the outcomes say each control without and with Poesis.
   assert.equal(elements(main, (node) => attr(node, 'id') === 'in-action' || hasAttr(node, 'data-scenarios')).length, 0);
-  assert.ok(read('../src/scripts/solution-flow.ts').includes("verdict: 'no'"));
+  assert.ok(read('../src/scripts/solution-levels.ts').includes("status: 'reverted', refused: true"));
   // The widgets of the home page are one kind of app window, each with its bar and its title (27 November 2026).
   const windows = elements(main, (node) => hasClass(node, 'app-window'));
   // The path guide is gone (28 November 2026).
@@ -1898,12 +1573,14 @@ builtTest('the home page states the offer with its category, opens on getting st
   const html = read('../dist/index.html');
   assert.ok(html.includes("fetch('/knowledge/platform/')"));
   assert.ok(html.includes("location.replace('/knowledge/platform/#' + hash)"));
-  // The home page stays light: 145 kB since each face of the grounding says more, what it counts and what it holds
+  // The home page stays light: 155 kB since the solution is drawn around the adapter, each command, hook and constituent
+  // with its hint and the whole said in words to a screen reader (6 December 2026; 154.3 kB then, 143.1 kB before);
+  // 145 kB since each face of the grounding says more, what it counts and what it holds
   // (Clément Cazaud, the evening of 5 December 2026: "Add more content (pertinent content, think) in the full cards of
   // all grounding indicators"; 141.8 kB that evening); 140 kB since the grounding became a deck, each indicator a card
   // and a face, three more among them (5 December 2026); 135 kB since the concerns took their indicators and the outcomes the roadmap plans (4
   // December 2026); 125 kB since the pre-sale joined it, above the guide (2 December 2026); 120 kB until then.
-  assert.ok(statSync(here('../dist/index.html')).size < 145_000);
+  assert.ok(statSync(here('../dist/index.html')).size < 155_000);
 });
 
 builtTest('the home page replays every human profile of the organization, each with its own workflows, connected by hand-offs, the visitor deciding at each gate, and no other page repeats it', () => {
