@@ -1,19 +1,32 @@
 ---
-/** Questions as native disclosures: they open without JavaScript and are keyboard-operable by default. */
+/**
+ * Questions as native disclosures: they open without JavaScript and are keyboard-operable by default.
+ *
+ * `wide`: the questions take the full width of their section, in two columns from a wide screen, the first half of
+ * the questions in the first, so that each answer keeps the measure of reading and opening one moves only its column
+ * (the home page's, Clément Cazaud, 6 December 2026: "maybe make full width solution and FAQ sections content?"). On
+ * a narrow screen, one list, in the same order.
+ */
 import type { FaqItem } from '../data/faq.ts';
 
 interface Props {
   items: FaqItem[];
+  wide?: boolean;
 }
-const { items } = Astro.props;
+const { items, wide = false } = Astro.props;
+const half = Math.ceil(items.length / 2);
+const columns = wide ? [items.slice(0, half), items.slice(half)] : [items];
 ---
-<div class="faq">
-  {items.map((item) => (
-    <details>
-      <summary><h3>{item.question}</h3></summary>
-      <div class="faq__answer">
-        {item.answer.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-    </details>
-  ))}
+<div class:list={['faq', { 'faq--wide': wide }]}>
+  {columns.map((column) => {
+    const questions = column.map((item) => (
+      <details>
+        <summary><h3>{item.question}</h3></summary>
+        <div class="faq__answer">
+          {item.answer.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </details>
+    ));
+    return wide ? <div class="faq__column">{questions}</div> : questions;
+  })}
 </div>

@@ -1045,6 +1045,13 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.ok(replay.includes("plugIn('port', port, tenth(radius * PORT));"));
   assert.ok(replay.includes('const PORT = .4;'));
   assert.doesNotMatch(levelStyles + replay, /lv-joint|lv__hub-icon/);
+  // The window takes the full width of the section on a wide screen, as the use case's (6 December 2026: "maybe make
+  // full width solution and FAQ sections content?"), each part's name over its nodes.
+  assert.match(levelStyles, /\n  \.lv \.runtime \{\n    width: 100%;\n    max-width: none;\n  \}/);
+  assert.match(levelStyles, /\n  \.lv__part--org > \.lv__head \{\n    grid-column: 1;\n    justify-self: end;\n  \}/);
+  // The organization and the harness further out, up to a width (« étend un peu l'org et le harness sur les côté, à un
+  // certain width. Veille à garder la forme éventail des flows. »): the room of the lines grows from 9em to 15em.
+  assert.match(levelStyles, /\n    grid-template-columns: minmax\(0, 1fr\) minmax\(9em, 15em\) auto minmax\(9em, 15em\) minmax\(0, 1fr\);/);
   // The drawing lives on the home page alone: no lab page, no former drawing.
   for (const gone of ['../src/pages/lab', '../src/components/lab', '../src/scripts/lab', '../src/styles/lab', '../src/scripts/solution-flow.ts', '../src/components/SolutionCard.astro']) assert.ok(!existsSync(here(gone)), gone);
   // The window drawn with what the rest of the site is drawn with (Clément Cazaud, 30 November 2026: "make the style of
@@ -1580,6 +1587,16 @@ builtTest('the home page states the offer with its category, opens on getting st
   // under its eyebrow, "The FAQ" (5 December 2026; "Find your answers." from 29 November 2026).
   assert.equal(attr(sections.at(-1), 'id'), 'questions');
   assert.equal(clean(text(first(sections.at(-1), 'h2'))), 'Your questions & answers.');
+  // Its questions take the full width of the section, in two columns on a wide screen, the first half in the first, so
+  // that the order stays the questions' (Clément Cazaud, 6 December 2026: "maybe make full width solution and FAQ
+  // sections content?"); the other pages keep one column of 50rem.
+  const faqOf = elements(sections.at(-1), (node) => hasClass(node, 'faq'))[0];
+  assert.ok(hasClass(faqOf, 'faq--wide'));
+  const faqColumns = elements(faqOf, (node) => hasClass(node, 'faq__column'));
+  assert.deepEqual(faqColumns.map((column) => elements(column, (node) => node.tagName === 'h3').map((node) => clean(text(node)))), [homeFaq.slice(0, 6).map((item) => item.question), homeFaq.slice(6).map((item) => item.question)]);
+  const faqStyles = read('../src/styles/site.css');
+  assert.match(faqStyles, /\n\.faq \{\n  max-width: 50rem;/);
+  assert.match(faqStyles, /\n  \.faq--wide \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   // The words: no former positioning, no Git, no defensive absence, nothing no check can back.
   const copy = clean(text(main));
   for (const phrase of ['Organizational Intelligence Platform', 'OIP', 'Partnership', 'SaaS', 'No case is published', 'hosts nothing', 'For developers', 'For Developers', 'For organizations', 'For enterprises', 'For Enterprises', 'your Git', 'checks every write']) assert.ok(!copy.includes(phrase), phrase);

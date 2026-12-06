@@ -509,8 +509,10 @@
   }
 }
 
-/* From the width where the whole drawing has room: the names, the artifacts. The window is as wide as what it holds,
-   as the home page's; the whole drawing follows the width of the page up to 1280px, where it has its full size. */
+/* From the width where the whole drawing has room: the names, the artifacts. The window takes the full width of the
+   section, as the use case's (Clément Cazaud, 6 December 2026: "maybe make full width solution and FAQ sections
+   content?"; as wide as what it held until then); the whole drawing follows the width of the page up to 1280px, where
+   it has its full size. */
 @media (min-width: 960px) {
   .lv {
     --lv-hub: 2.6em;
@@ -520,15 +522,18 @@
   }
 
   .lv .runtime {
-    width: fit-content;
-    max-width: 100%;
+    width: 100%;
+    max-width: none;
   }
 
-  /* The two lists take the same width: the adapter is at the centre. The room of the lines, at each side of it, is
-     narrower than the lists are high, as on the graph he gave as the model: the lines leave steeply and meet close to
-     the adapter. Between the names of the parts and the lists, the room of your context tools. */
+  /* The two lists take the same width: the adapter is at the centre. The room of the lines, at each side of it, grows
+     with the window, from 9em up to 15em (Clément Cazaud, 6 December 2026, of the window as wide as the section: « trop
+     d'espace vide sur les côté... étend un peu l'org et le harness sur les côté, à un certain width. Veille à garder la
+     forme éventail des flows. »; 9em until then): at most about as wide as the lists are high, as on the graph he gave as the
+     model, so that the lines still leave the adapter as a fan. Between the names of the parts and the lists, the room
+     of your context tools. */
   .lv__line {
-    grid-template-columns: minmax(0, 1fr) 9em auto 9em minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(9em, 15em) auto minmax(9em, 15em) minmax(0, 1fr);
     row-gap: 3.4em;
     margin-top: .1em;
   }
@@ -549,10 +554,16 @@
     display: none;
   }
 
-  /* The name of the harness over its commands, at their left. */
+  /* The name of the harness over its commands, at their left; the organization's over its constituents, at their
+     right, so that in the window as wide as the section each name stays over its nodes. */
   .lv__part--harness > .lv__head {
     grid-column: 5;
     justify-self: start;
+  }
+
+  .lv__part--org > .lv__head {
+    grid-column: 1;
+    justify-self: end;
   }
 
   .lv .lv__product {
