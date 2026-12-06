@@ -19,6 +19,7 @@
  * pastille sur le bord de leur cadre respectif, ce qui permettra de gagner de l'espace. les commandes du harness sont
  * auto descriptives, pas besoin de les alterner à l'interaction avec une description! seulement leur statut. » Then:
  * « enlève les labels adapter et artifact i/o. rend l'adapter carré aussi. les flows du worspace se rejoignent trop tard, ce qui enlève de la finesse aux courbes. renomme artifacts schemas & templates: artifact schemas. Enlève le (ACL) à la suite de Access Control List. Renomme reference framework: ref framework. »
+ * And, the evening of the same day: « au bord du cadre de plugin, là ou ce trouve le carré "port" des flows entre le runtime et le plugin, intègre lui l'icone de la prise du carré au centre actuellement des flows du plugin. dans ce carré au centre, à la place de l'icone de prise, intègre lui l'icone de Poesis. Agrandit un peu le carré du port, pas trop, pas tant que celui du l'icone du logo Poesis »
  *
  * What stays of his words of 5 December 2026: the process of the plugin is the sequence of the commands of the harness,
  * driven by the hooks of the agent runtime; each command is linked to the constituents it takes from the organization
@@ -36,7 +37,9 @@
  *   before it.
  * - Under it, the agent runtime: its hooks in the order they fire and the tool a call runs, on one line, without its
  *   loops. Each goes up to one point on the edge of the plugin, and from there one line goes up to the adapter.
- * - Every node is a square, the adapter too; you, a diamond. No name on the adapter, none on the lines.
+ * - Every node is a square, the adapter too; you, a diamond. No name on the adapter, none on the lines. On the
+ *   adapter, the icon of Poesis; on the port, the point on the edge of the plugin where the agent runtime's lines meet,
+ *   the plug, in a square larger than a node and smaller than the adapter.
  * - A command has one place: its name; once it has answered, its status; then its name again.
  * - The three products of the plugin are named without "SAF". The plugin and the agent runtime are named in a pill on
  *   the edge of their frame, and no room is kept for their names inside.
@@ -58,7 +61,7 @@ const named = (product: string) => {
 const lastOf = (uri: string) => uri.replace(/\/+$/, '').split('/').pop() ?? uri;
 const hooks = runtime.nodes.filter((node) => node.kind === 'hook');
 const told = [
-  'The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime.',
+  'The AI assistant holds one plugin, SAF as nerve plugin, and under it its agent runtime.',
   `In the plugin, the adapter stands at the centre. At its left, the constituents of the ${named(organization.product).whole}: ${list(organization.features.map((feature) => feature.name))}; they are declared to it. At its right, the ${named(harness.product).whole}, as the sequence of its commands: ${list(commands.map((command) => command.slug))}. Behind it, the ${named(workspace.product).whole}: your context tools, ${list(contextTools.map((tool) => `${tool.name} (${tool.kind})`))}, each with its newest artifact.`,
   `Under the plugin, the process of the agent runtime: you ask; its hooks fire in turn, ${list([...new Set(hooks.map((node) => node.name.join('')))])}, those of a tool call before and after each tool call of the agent and of its subagent; the tool a call runs; and the result comes back to you, who decide.`,
   `Every hook reaches the adapter, which calls the commands bound to it: ${hooks.map((node) => `${node.name.join('')} calls ${list(binding[node.slug] ?? [])}`).join('; ')}. The hooks of a read call none.`,
@@ -74,7 +77,8 @@ const told = [
       <span class="app-window__title"><strong>{assistant.name}</strong> {assistant.plugged}</span>
     </div>
     <div class="plugin">
-      <span class="lv__pill">SAF as plugin</span>
+      {/* Its name (Clément Cazaud, 6 December 2026: « label: SAF as nerf plugin (if english) »: nerve, in English). */}
+      <span class="lv__pill">SAF as nerve plugin</span>
       {/* The line of the plugin: the organization, the adapter, the harness; over the adapter, your context tools. */}
       <div class="lv__line">
         <div class="lv__part lv__part--org" data-part="organization">
@@ -98,7 +102,7 @@ const told = [
           <span class="sr-only">{adapter.name}</span>
           <span class="lv__hub-node" data-hub-at aria-hidden="true">
             <svg class="lv__hub-ring" viewBox="-21 -21 42 42" focusable="false"><rect class="lv__hub-halo" x="-20" y="-20" width="40" height="40" rx="2.5" /><rect class="lv__hub-disc" x="-20" y="-20" width="40" height="40" rx="2.5" /></svg>
-            <svg class="lv__hub-icon" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5V7M6.5 16v-5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v5zM9.5 16v5.5M14.5 16v5.5" /></svg>
+            <span class="lv__hub-logo"></span>
           </span>
         </p>
         <div class="lv__part lv__part--harness" data-part="harness">

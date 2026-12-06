@@ -948,9 +948,10 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i, \.app-window--float\),\n/);
   assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(:focus-visible, :focus, \.app-window--float\) \{\n  box-shadow: none !important;/);
   // One plugin, its name and the agent runtime's in pills on the edge of their frames (Clément Cazaud, 6 December 2026:
-  // "Agent runtime et SAF as plugin: met les en pastille sur le bord de leur cadre respectif").
+  // "Agent runtime et SAF as plugin: met les en pastille sur le bord de leur cadre respectif"); the plugin "SAF as nerve
+  // plugin" since that evening (« label: SAF as nerf plugin (if english) »: nerf, in English, is nerve).
   assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'plugin')).length, 1);
-  assert.deepEqual(elements(runtimeFrame, (node) => hasClass(node, 'lv__pill')).map((node) => clean(text(node))), ['SAF as plugin', 'Agent Runtime']);
+  assert.deepEqual(elements(runtimeFrame, (node) => hasClass(node, 'lv__pill')).map((node) => clean(text(node))), ['SAF as nerve plugin', 'Agent Runtime']);
   // The three products of SAF, without their prefix (the same day: "Enlève SAF en tant que prefix des 3 composants du
   // plugin"), each a title, each with what it shows of itself.
   const products = elements(runtimeFrame, (node) => hasClass(node, 'lv__product'));
@@ -1024,13 +1025,26 @@ builtTest('the home page states the offer with its category, opens on getting st
   // what they show is said in words. No label is laid over them any more.
   assert.equal(elements(solution, (node) => node.tagName === 'svg' && hasAttr(node, 'data-flows') && attr(node, 'aria-hidden') === 'true').length, 1);
   assert.equal(elements(solution, (node) => hasAttr(node, 'data-flow-labels')).length, 0);
-  assert.ok(clean(text(elements(levels[0], (node) => hasClass(node, 'sr-only'))[0])).startsWith('The AI assistant holds one plugin, SAF as plugin, and under it its agent runtime.'));
+  assert.ok(clean(text(elements(levels[0], (node) => hasClass(node, 'sr-only'))[0])).startsWith('The AI assistant holds one plugin, SAF as nerve plugin, and under it its agent runtime.'));
   assert.ok(read('../src/pages/index.astro').includes("import '../scripts/solution-levels.ts';"));
   // The lines of your context tools keep together longer from the adapter (6 December 2026: "les flows du workspace se
   // rejoignent trop tard, ce qui enlève de la finesse aux courbes"); a refused write turns its line coral, and is reverted.
   assert.ok(replay.includes('const JOIN = [.85, .42] as const;'));
   assert.ok(replay.includes("{ command: 'check-step-artifact', status: 'reverted', refused: true }"));
   assert.ok(replay.includes("wire.group.classList.toggle('is-no', refused);"));
+  // The icon of Poesis on the adapter; the plug, which stood there, on the port, on the edge of the plugin where the
+  // lines of the agent runtime meet: a square larger than a node, smaller than the adapter (Clément Cazaud, the evening
+  // of 6 December 2026: « dans ce carré au centre, à la place de l'icone de prise, intègre lui l'icone de Poesis.
+  // Agrandit un peu le carré du port, pas trop, pas tant que celui du l'icone du logo Poesis »).
+  const hubOf = elements(runtimeFrame, (node) => hasAttr(node, 'data-hub'))[0];
+  assert.equal(elements(hubOf, (node) => hasClass(node, 'lv__hub-logo')).length, 1);
+  assert.equal(elements(hubOf, (node) => node.tagName === 'path').length, 0);
+  const levelStyles = read('../src/styles/solution-levels.css');
+  assert.match(levelStyles, /\n\.lv__hub-logo \{[^}]*background: var\(--accent-ink\);[^}]*\n  mask: url\('\/poesis-logo\.png'\) center \/ contain no-repeat;\n\}/);
+  assert.ok(replay.includes("const PLUG = 'M12 2.5V7M6.5 16v-5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v5zM9.5 16v5.5M14.5 16v5.5';"));
+  assert.ok(replay.includes("plugIn('port', port, tenth(radius * PORT));"));
+  assert.ok(replay.includes('const PORT = .4;'));
+  assert.doesNotMatch(levelStyles + replay, /lv-joint|lv__hub-icon/);
   // The drawing lives on the home page alone: no lab page, no former drawing.
   for (const gone of ['../src/pages/lab', '../src/components/lab', '../src/scripts/lab', '../src/styles/lab', '../src/scripts/solution-flow.ts', '../src/components/SolutionCard.astro']) assert.ok(!existsSync(here(gone)), gone);
   // The window drawn with what the rest of the site is drawn with (Clément Cazaud, 30 November 2026: "make the style of

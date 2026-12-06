@@ -14,6 +14,7 @@
  * pastille sur le bord de leur cadre respectif, ce qui permettra de gagner de l'espace. les commandes du harness sont
  * auto descriptives, pas besoin de les alterner à l'interaction avec une description! seulement leur statut. » Then:
  * « enlève les labels adapter et artifact i/o. rend l'adapter carré aussi. les flows du worspace se rejoignent trop tard, ce qui enlève de la finesse aux courbes. renomme artifacts schemas & templates: artifact schemas. Enlève le (ACL) à la suite de Access Control List. Renomme reference framework: ref framework. »
+ * And, that evening: « au bord du cadre de plugin, là ou ce trouve le carré "port" des flows entre le runtime et le plugin, intègre lui l'icone de la prise du carré au centre actuellement des flows du plugin. dans ce carré au centre, à la place de l'icone de prise, intègre lui l'icone de Poesis. Agrandit un peu le carré du port, pas trop, pas tant que celui du l'icone du logo Poesis »
  *
  * The markup places the names and, for each node, an empty mark; this script reads where the marks stand and draws
  * over them. Every node is a square, the adapter too; you, a diamond. Three fans leave the adapter, each from one side and
@@ -23,8 +24,8 @@
  * - At its right, the calls: a line to each command.
  * - Over it, your context tools: a line to each. The line of the tool of the agent runtime reaches them behind the
  *   disc of the adapter.
- * - Under it, the agent runtime: a line from each of its hooks, and from its tool, up to one point on the edge of the
- *   plugin, and from there one line up to the adapter.
+ * - Under it, the agent runtime: a line from each of its hooks, and from its tool, up to the port on the edge of the
+ *   plugin, a square with the plug on it, and from there one line up to the adapter.
  * - The agent runtime has its own line, from node to node, without its loops: where it goes back, it goes back along
  *   that line.
  *
@@ -86,6 +87,11 @@ const BEND = .58;
 /** Your context tools stand closer to the adapter than the lists at its sides are long: their lines keep together from
  * the adapter longer, and part nearer the tools, so that they meet early, as the lines of the other fans do. */
 const JOIN = [.85, .42] as const;
+/** The plug, on the port where the agent runtime meets the plugin (it stood on the adapter until 6 December 2026), on a
+ * square of 24; the port's side, by the adapter's; the plug's, by the port's. */
+const PLUG = 'M12 2.5V7M6.5 16v-5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v5zM9.5 16v5.5M14.5 16v5.5';
+const PORT = .4;
+const PLUGGED = .78;
 /** How long the result stays with you as the replay ends, before it is replayed. */
 const HOLD = 3200;
 /** How long a write the harness reverted stays, marked so, before the artifact it replaced is back. */
@@ -322,8 +328,13 @@ function setUp(root: HTMLElement) {
       class: name, x: tenth(at.x - half), y: tenth(at.y - half), width: tenth(half * 2), height: tenth(half * 2), rx: half > 3 ? 1 : .6,
     }, dots);
     const node = (key: string, at: Mark) => nodes.set(key, square('lv-node', at, at.r));
-    /** A point where lines meet: a smaller square, their ends under it. */
-    const meet = (key: string, at: Point) => nodes.set(key, square('lv-joint', at, 2.6));
+    /** The port, where the lines of the agent runtime meet: a square, their ends under it, the plug on it. */
+    const plugIn = (key: string, at: Point, half: number) => {
+      const port = make('g', { class: 'lv-port' }, make('g', { transform: `translate(${at.x} ${at.y})` }, dots));
+      make('rect', { class: 'lv-port__square', x: -half, y: -half, width: half * 2, height: half * 2, rx: 1 }, port);
+      make('path', { class: 'lv-port__plug', d: PLUG, 'vector-effect': 'non-scaling-stroke', transform: `scale(${Math.round((half * 2 * PLUGGED * 100) / 24) / 100}) translate(-12 -12)` }, port);
+      nodes.set(key, port);
+    };
 
     // The adapter, at the centre of the plugin: where its square stands, and its four sides.
     const at = box(disc);
@@ -404,11 +415,12 @@ function setUp(root: HTMLElement) {
     }
 
     // The nodes, over the lines: a constituent, a command, a context tool, a hook, each a square; the tool of the agent
-    // runtime, a larger one; the point where its lines meet on the edge of the plugin, a smaller one; you, a diamond.
+    // runtime, a larger one; the port where its lines meet on the edge of the plugin, larger still, the plug on it; you,
+    // a diamond.
     constituents.forEach((item, index) => node(`constituent:${nameOf(item)}`, from[index]));
     commandItems.forEach((item, index) => node(`command:${slugOf(item)}`, heads[index]));
     tools.forEach((item, index) => node(`tool:${toolOf(item)}`, shelvesAt[index]));
-    meet('joint:edge', port);
+    plugIn('port', port, tenth(radius * PORT));
     gates.forEach((mark, index) => {
       const slug = gateItems[index].dataset.gate ?? '';
       if (kindOf(index) === 'you') {
@@ -468,7 +480,7 @@ function setUp(root: HTMLElement) {
       dot?.classList.toggle('is-no', no);
       rise.get(index)?.group.classList.toggle('is-lit', lit.risen.has(index));
     });
-    nodes.get('joint:edge')?.classList.toggle('is-on', lit.risen.size > 0 || lit.tools.size > 0);
+    nodes.get('port')?.classList.toggle('is-on', lit.risen.size > 0 || lit.tools.size > 0);
     youNode?.classList.toggle('is-home', home);
     for (const item of yours) {
       const mine = (item.dataset.does === '1') === home;
@@ -622,7 +634,7 @@ function setUp(root: HTMLElement) {
     later(() => {
       firing = gate;
       paint();
-      swell(nodes.get('joint:edge'), 1.8);
+      swell(nodes.get('port'), 1.3);
     }, Math.max(0, up - 60));
     let t = up;
     let held = 0;

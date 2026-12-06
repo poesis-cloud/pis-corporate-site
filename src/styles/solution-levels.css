@@ -224,7 +224,7 @@
   display: none;
 }
 
-/* The adapter, at the centre of the plugin: a square, as every node, its plug on it, no name. Over the lines the script
+/* The adapter, at the centre of the plugin: a square, as every node, the icon of Poesis on it, no name. Over the lines the script
    draws: what passes behind it is not seen. */
 .lv .lv__hub {
   position: relative;
@@ -272,21 +272,17 @@
   transform-origin: center;
 }
 
-/* Its plug over the disc, whose glow would otherwise paint it above. */
-.lv__hub-icon {
+/* The icon of Poesis over the disc, whose glow would otherwise paint it above (Clément Cazaud, 6 December 2026: « dans
+   ce carré au centre, à la place de l'icone de prise, intègre lui l'icone de Poesis »): the shape of the logo of the
+   site, in the ink of the drawing. */
+.lv__hub-logo {
   position: relative;
   z-index: 1;
-  width: 46%;
-  height: 46%;
-  color: var(--accent-ink);
-}
-
-.lv__hub-icon path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 64%;
+  height: 64%;
+  background: var(--accent-ink);
+  -webkit-mask: url('/poesis-logo.png') center / contain no-repeat;
+  mask: url('/poesis-logo.png') center / contain no-repeat;
 }
 
 /* While a hook of the agent runtime has it call the harness. */
@@ -420,21 +416,43 @@
   filter: drop-shadow(0 0 4px var(--verdict-no));
 }
 
-/* The point where the lines of the agent runtime meet, on the edge of the plugin: a smaller square; full while
-   something passes. */
-.lv-joint {
-  fill: var(--bg);
-  stroke: var(--accent);
-  stroke-width: 1;
+/* The port, where the lines of the agent runtime meet on the edge of the plugin: a square larger than a node, smaller
+   than the adapter, the plug on it (Clément Cazaud, 6 December 2026: « au bord du cadre de plugin, là ou ce trouve le
+   carré "port" […] intègre lui l'icone de la prise […] Agrandit un peu le carré du port, pas trop, pas tant que celui
+   du l'icone du logo Poesis »). Full while something passes, the plug then in the colour of the ground. */
+.lv-port {
   transform-box: fill-box;
   transform-origin: center;
-  transition: fill var(--duration) var(--ease), transform var(--duration) var(--ease);
+  transition: transform var(--duration) var(--ease);
 }
 
-.lv-joint.is-on {
-  fill: var(--accent);
-  transform: scale(1.3);
+.lv-port__square {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  transition: fill var(--duration) var(--ease);
+}
+
+.lv-port__plug {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--duration) var(--ease);
+}
+
+.lv-port.is-on {
+  transform: scale(1.12);
   filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.lv-port.is-on .lv-port__square {
+  fill: var(--accent);
+}
+
+.lv-port.is-on .lv-port__plug {
+  stroke: var(--bg);
 }
 
 /* You: a diamond, lit while the agent runtime works for you, full once the result has come back to you. While it
