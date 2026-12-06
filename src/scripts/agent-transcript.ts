@@ -9,8 +9,11 @@
  * visitor goes on to the next workflow when they choose. The same evening: no note of what the harness checked, the
  * harness shown denying a write; and one form for every message but the person's. On 5 December 2026: at the gate,
  * reviewing first, accepting beside it, the feedback given in the input; and the steps, each played again on request.
+ * On 6 December 2026: every agent but the orchestrator under it, as its subagent; then the harness, which does not
+ * speak, in notifications (one line per step before that); and, that evening, each notification one line that relays
+ * what the harness runs, a command and its status, the rest folded under it (a card of sentences until then).
  */
-import { agentName, artifactOf, layers, linesOf, loopSteps, nextOf, profileOf, profiles, scenes, transitionSteps, workflowName, type ProfileKey, type ReviewRow, type SessionLine } from '../data/agent-sessions.ts';
+import { agentName, artifactOf, layers, linesOf, loopSteps, nextOf, profileOf, profiles, scenes, shownOf, transitionSteps, workflowName, type HarnessCall, type ProfileKey, type ReviewRow, type SessionLine } from '../data/agent-sessions.ts';
 import { safWorkflows } from '../data/saf-workflows.ts';
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,18 +48,57 @@ function subagents(rows: ReviewRow[]) {
   return `<ul class="prompt__subagents">${rows.map((row) => `<li class="prompt__msg prompt__sub" data-row><p class="prompt__who">${bot}${escape(agentName(row.expert))} <span class="prompt__role">subagent</span></p>${row.finding ? `<p><span class="prompt__found">1 finding:</span> ${escape(row.finding)}</p>` : '<p class="prompt__clear">No finding.</p>'}</li>`).join('')}</ul>`;
 }
 
+/** How a status reads: a check that passes, a refusal, or neither (a session started, a step resolved, no next step). */
+const toneOf: { [status: string]: string } = { pass: 'ok', allowed: 'ok', valid: 'ok', denied: 'no' };
+
+/**
+ * The harness, in a notification (Clément Cazaud, 6 December 2026: "Il ne parle pas. Présente ses retours comme des
+ * notifications bien mises en avant dans le chat au fil des messages"; and, that evening, of a card of sentences that
+ * filled the chat: "Elles doivent simplement retranscrire à l'utilisateur, sans prendre toute la place du chat, ce
+ * qu'il fait au fil de la discussion, par des notifs mises en valeur... Elles ne parlent pas directement à
+ * l'utilisateur pour se vendre ! Elles disent ce qu'est en train de faire le harness, comme dans une telle réelle
+ * application"). One line, as an AI assistant shows what a tool did: the shield, then an entry of the harness's log,
+ * the command by the name of its function and its status, as the log holds them. A notification of several commands
+ * shows the entry that concludes it (see `shownOf`) and folds the others under it, each a row: the command, its status,
+ * what it bore on. While it runs, the replay shows each command in the line in its turn, by its name then with its
+ * status, in the place of the entry shown (`data-shown`). No sentence anywhere: what a command bore on is named, never
+ * told.
+ */
+function notice(item: Extract<SessionLine, { kind: 'harness' }>) {
+  const command = (call: HarnessCall) => `<code class="prompt__cmd">${call.command}${call.times ? ` <span class="prompt__times">×${call.times}</span>` : ''}</code>`;
+  const status = (call: HarnessCall) => `<span class="prompt__status${toneOf[call.status] ? ` prompt__status--${toneOf[call.status]}` : ''}">${call.status}</span>`;
+  const by = (call: HarnessCall) => (call.by ? `<span class="prompt__by">${escape(call.by)}</span>` : '');
+  const fact = (call: HarnessCall) => (call.fact ? `<span class="prompt__fact">${escape(call.fact)}</span>` : '');
+  const names = (call: HarnessCall) => (call.names?.length ? `<span class="prompt__names">${escape(call.names.join(', '))}</span>` : '');
+  // The parts of an entry, a space between them: read aloud or copied, each stays a word of its own.
+  const parts = (...written: string[]) => written.filter(Boolean).join(' ');
+  const shown = shownOf(item.calls);
+  const line = `${shield}<span class="prompt__notice-from">Harness</span> <span data-shown>${parts(command(shown), status(shown), by(shown), fact(shown))}</span>`;
+  const tone = toneOf[shown.status] === 'no' ? ' prompt__notice--no' : '';
+  if (item.calls.length === 1) return `<div class="prompt__notice${tone} prompt__body"><p class="prompt__notice-line">${line}</p></div>`;
+  const about = (call: HarnessCall) => { const said = parts(by(call), fact(call), names(call)); return said ? ` <span class="prompt__about">${said}</span>` : ''; };
+  const rows = item.calls.map((call) => `<li data-row>${parts(command(call), status(call))}${about(call)}</li>`).join('');
+  return `<details class="prompt__notice${tone} prompt__body"><summary class="prompt__notice-line">${line} <span class="prompt__more">${item.calls.length}<span class="prompt__more-word"> commands</span></span></summary><ol class="prompt__trace">${rows}</ol></details>`;
+}
+
 /**
  * One line of the chat (Clément Cazaud, 26 November 2026: who writes, the person or an agent, must be plain): the
- * person's messages on the right, in their own bubble; everything else on the left, in one form (the evening of
- * 4 December 2026: "give the same style to reviews and gates: fewer formats read more simply"): an icon, a name and
- * its part, what it says, then what it carries: the experts, as its subagents, at a review; the artifact in a card and
- * the choices, at the gate. An agent writes under the agent icon of the hero, the harness under its shield, and a hand-off
- * between people under the person of the hero.
+ * person's messages on the right, in their own bubble; the agents on the left, in one form (the evening of 4 December
+ * 2026: "give the same style to reviews and gates: fewer formats read more simply"): an icon, a name and its part, what
+ * it says, then what it carries: the experts, as its subagents, at a review; the artifact in a card and the choices, at
+ * the gate. An agent writes under the agent icon of the hero, and a hand-off between people under the person of the
+ * hero. The harness, which does not speak, in its notifications (see `notice`).
+ *
+ * Every agent but the orchestrator is its subagent (Clément Cazaud, 6 December 2026: "All agents should be indented
+ * under the orchestrator, not just reviewers"): the owner's agent stands where the experts of a review stand, its words
+ * where theirs start, the hairline of the subagents beside it.
  */
 function line(item: SessionLine, you: string, end: string) {
   const part = item.part ? ` data-part="${item.part}"` : '';
   const round = item.kind === 'gate' ? ` data-round="${item.round}"` : '';
-  const open = `<li class="prompt__line prompt__line--${item.kind}" data-line data-kind="${item.kind}" data-step="${item.step}"${part}${round}>`;
+  const act = item.kind === 'harness' ? ` data-act="${item.act}"${item.brief ? ' data-brief' : ''}` : '';
+  const sub = item.kind === 'agent' && item.nested ? ' prompt__line--sub' : '';
+  const open = `<li class="prompt__line prompt__line--${item.kind}${sub}" data-line data-kind="${item.kind}" data-step="${item.step}"${part}${round}${act}>`;
   const message = (icon: string, who: string, role: string, text: string, carried = '') => `${open}<div class="prompt__msg prompt__body"><p class="prompt__who">${icon}${who}${role ? ` <span class="prompt__role">${role}</span>` : ''}</p><p>${escape(text)}</p>${carried}</div></li>`;
   switch (item.kind) {
     case 'you':
@@ -77,7 +119,7 @@ function line(item: SessionLine, you: string, end: string) {
       return message(bot, escape(item.name), 'your decision', item.text, `${card}<p class="prompt__acts">${accept}${review}</p>`);
     }
     case 'harness':
-      return message(shield, 'Harness', 'write denied', item.text);
+      return `${open}${notice(item)}</li>`;
     case 'from':
       return message(person, `Handed to you by the ${escape(profileOf(item.profile).name)}`, '', item.text);
     case 'to':

@@ -25,7 +25,8 @@ import { currentPath, forwardedPrefixes, milestonesPath } from '../src/data/addr
 import { showsTargetAsDone } from '../src/data/target.ts';
 import { actorHref, painHref, poesisUsage, useCases, useCasesForSolution, usageValues, valueHasPage, valueHref } from '../src/data/usage.ts';
 import { safFullName, aiAssistants, prerequisites, cliVersionNote, claudeCodeFirstRunCommand, claudeCodeInstallCommands, claudeCodePreviewSettings, firstRunCommand, harness, installCommands, installOneLiner, knownLimits, latestPreRelease, marketplace, maturity, maturityLabel, orchestrators, organization, organizationCatalog, preReleases, safLinks, safProducts, claudeCodeHost, copilotHost, supportedHosts, verifiedOn } from '../src/data/saf.ts';
-import { agentName, artifactOf, domainOpening, followOf, layers, linesOf, loopSteps, nextOf, openingProfile, orchestratorOf, profiles, scenes, transitionSteps, workflowName } from '../src/data/agent-sessions.ts';
+import { agentName, artifactOf, domainOpening, followOf, harnessCommands, harnessStatus, layers, linesOf, loopSteps, nextOf, openingProfile, orchestratorOf, profiles, roleName, scenes, shownOf, transitionSteps, workflowName } from '../src/data/agent-sessions.ts';
+import { commands as solutionCommands } from '../src/data/solution.ts';
 import { feedbackHtml, panelHtml, sidebarHtml, stepsHtml } from '../src/scripts/agent-transcript.ts';
 import { safWorkflows } from '../src/data/saf-workflows.ts';
 import { homeFaq, pilotFaq, faqLd } from '../src/data/faq.ts';
@@ -933,14 +934,19 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.ok(hasClass(runtimeFrame, 'app-window') && hasClass(runtimeFrame, 'app-window--behind'));
   const behind = elements(runtimeFrame, (node) => hasClass(node, 'app-window__bar'))[0];
   assert.equal(elements(behind, (node) => hasClass(node, 'app-window__dots')).length, 1);
-  assert.equal(clean(text(elements(behind, (node) => hasClass(node, 'app-window__title'))[0])), 'Your AI Assistant augmented by the Poesis SAF plugin');
+  // Its title, its name bold (Clément Cazaud, 6 December 2026: "your AI assistant with SAF plugged in", and « Met en gras
+  // Your AI Assistant que l'utilisateur comprenne dès le premier coup d'oeil qu'est ce qu'il a à l'écran »; "Your AI
+  // Assistant augmented by the Poesis SAF plugin" until then).
+  const behindTitle = elements(behind, (node) => hasClass(node, 'app-window__title'))[0];
+  assert.deepEqual([clean(text(behindTitle)), elements(behindTitle, (node) => node.tagName === 'strong').map((node) => clean(text(node)))], ['Your AI Assistant with SAF plugged in', ['Your AI Assistant']]);
   const system = read('../src/styles/site.css');
   assert.match(system, /\n\.app-window--behind > \.app-window__bar \{\n  transform: scaleX\(-1\);\n\}/);
   // The dots of its bar, as of every window, round in the skin too, as on a Mac (5 December 2026: "Make Apple OS windows
   // like buttons: circle, not square").
   assert.match(system, /\n\.app-window__dots i \{\n  width: \.55rem;\n  height: \.55rem;\n  border-radius: 50%;/);
   const drawn = read('../src/styles/designs/instrument.css');
-  assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i\),\n/);
+  assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(\.author-avatar, \.ins-byline__avatar, \.app-window__dots > i, \.app-window--float\),\n/);
+  assert.match(drawn, /\n:root\[data-design="instrument"\] \*:not\(:focus-visible, :focus, \.app-window--float\) \{\n  box-shadow: none !important;/);
   // One plugin, its name and the agent runtime's in pills on the edge of their frames (Clément Cazaud, 6 December 2026:
   // "Agent runtime et SAF as plugin: met les en pastille sur le bord de leur cadre respectif").
   assert.equal(elements(runtimeFrame, (node) => hasClass(node, 'plugin')).length, 1);
@@ -1184,7 +1190,12 @@ builtTest('the home page states the offer with its category, opens on getting st
   // The path guide is gone (28 November 2026).
   // The community is a deck since 28 November 2026.
   // The use cases' window, and the same window seen from behind in the solution (30 November 2026).
-  assert.deepEqual(windows.map((node) => elements(node, (child) => hasClass(child, 'app-window__title'))[0]).map((node) => clean(text(node))), ['Your AI Assistant augmented by the Poesis SAF plugin', 'Your AI Assistant augmented by the Poesis SAF plugin']);
+  assert.deepEqual(windows.map((node) => elements(node, (child) => hasClass(child, 'app-window__title'))[0]).map((node) => clean(text(node))), ['Your AI Assistant with SAF plugged in', 'Your AI Assistant with SAF plugged in']);
+  // Both float over the page, as an application one has opened over it (Clément Cazaud, 6 December 2026, of the use
+  // cases: "Make it look less integrated into the site, looking out, with special shadow"; of the solution, the same day:
+  // « fait ressortir également le cadre de l'application dans solution comme tu l'as fait dans use cases »).
+  assert.deepEqual(windows.map((node) => hasClass(node, 'app-window--float')), [true, true]);
+  assert.match(system, /\n:root \.app-window\.app-window--float \{\n  border-radius: 12px;\n  background: var\(--window-ground\);\n  box-shadow: var\(--window-lift\);\n\}/);
   for (const node of windows) assert.equal(elements(node, (child) => hasClass(child, 'app-window__dots')).length, 1);
   // No case studies section on the home page (Clément Cazaud, 28 November 2026): the cases are in Knowledge.
   assert.equal(elements(main, (node) => attr(node, 'id') === 'case' || hasClass(node, 'case-feature')).length, 0);
@@ -1573,14 +1584,20 @@ builtTest('the home page states the offer with its category, opens on getting st
   const html = read('../dist/index.html');
   assert.ok(html.includes("fetch('/knowledge/platform/')"));
   assert.ok(html.includes("location.replace('/knowledge/platform/#' + hash)"));
-  // The home page stays light: 155 kB since the solution is drawn around the adapter, each command, hook and constituent
+  // The home page stays light: 190 kB since the harness reports in notifications what it does around each step of the
+  // use case, command by command (Clément Cazaud, 6 December 2026: "Source toi bien des specs pour précisément faire
+  // remonter ce qu'il fait à chaque commande, à chaque étape du workflow!"; 186.7 kB then, 35.8 kB compressed; 185.3 kB
+  // and 35.2 kB once each notification became one line, the same day: "sans prendre toute la place du chat"); 160 kB
+  // since the harness opens each step of the use case and the owner's agent is a
+  // subagent (Clément Cazaud, 6 December 2026: "Une ligne par étape"; 158.5 kB then); 155 kB since the solution is drawn
+  // around the adapter, each command, hook and constituent
   // with its hint and the whole said in words to a screen reader (6 December 2026; 154.3 kB then, 143.1 kB before);
   // 145 kB since each face of the grounding says more, what it counts and what it holds
   // (Clément Cazaud, the evening of 5 December 2026: "Add more content (pertinent content, think) in the full cards of
   // all grounding indicators"; 141.8 kB that evening); 140 kB since the grounding became a deck, each indicator a card
   // and a face, three more among them (5 December 2026); 135 kB since the concerns took their indicators and the outcomes the roadmap plans (4
   // December 2026); 125 kB since the pre-sale joined it, above the guide (2 December 2026); 120 kB until then.
-  assert.ok(statSync(here('../dist/index.html')).size < 155_000);
+  assert.ok(statSync(here('../dist/index.html')).size < 190_000);
 });
 
 builtTest('the home page replays every human profile of the organization, each with its own workflows, connected by hand-offs, the visitor deciding at each gate, and no other page repeats it', () => {
@@ -1615,8 +1632,16 @@ builtTest('the home page replays every human profile of the organization, each w
   // Every domain an organization covers opens on a profile that works in it.
   assert.deepEqual(Object.keys(domainOpening).sort(), organizationDomains.filter((entry) => entry.organizations.length).map((entry) => entry.key).sort());
   for (const [domain, key] of Object.entries(domainOpening)) assert.ok(profiles.find((profile) => profile.key === key)?.domains.includes(domain), domain);
-  /** Everything a line of a session says: its text, the review's title and findings, the gate's artifact and choices. */
-  const wordsOf = (line) => [line.text, line.title, ...(line.rows ?? []).map((row) => row.finding), line.artifact?.kind, line.artifact?.name, ...(line.artifact?.facts ?? []), ...(line.choices ?? [])].filter(Boolean);
+  /**
+   * Everything a line of a session says: its text, the review's title and findings, the gate's artifact and choices;
+   * a notification of the harness, what each command bore on: one thing, several, the agent refused.
+   */
+  const aboutOf = (call) => [call.fact, call.by, ...(call.names ?? [])].filter(Boolean);
+  const wordsOf = (line) => [line.text, line.title, ...(line.rows ?? []).map((row) => row.finding), line.artifact?.kind, line.artifact?.name, ...(line.artifact?.facts ?? []), ...(line.choices ?? []), ...(line.calls ?? []).flatMap(aboutOf)].filter(Boolean);
+  // The statuses of the harness, one source for the use case and the drawing of the solution: what each command answers
+  // when all is well, in the order of its specification.
+  assert.deepEqual(Object.entries(harnessStatus), solutionCommands.map((command) => [command.slug, command.status]));
+  assert.deepEqual(Object.keys(harnessStatus), [...harnessCommands]);
   const identifiers = [...Object.keys(safWorkflows), ...Object.values(safWorkflows).map((entry) => entry.orchestrator), ...Object.values(scenes).flat().map((entry) => entry.slug)].filter((slug) => slug.includes('-'));
   for (const [key, own] of Object.entries(scenes)) {
     for (const [index, scene] of own.entries()) {
@@ -1624,28 +1649,103 @@ builtTest('the home page replays every human profile of the organization, each w
       const lines = linesOf(scene);
       const label = `${key} ${scene.workflow}`;
       // In plain words, for a prospect (26 November 2026): the person asks, the agent proposes and waits for a yes;
-      // agents are named by their role, items by their name, and the harness says what it checked in one line, without its calls.
+      // agents are named by their role, items by their name. In between, the harness, which does not speak, opens the
+      // orchestrator's session (Clément Cazaud, 6 December 2026: "Il ne parle pas").
       const asked = lines.filter((line) => line.kind !== 'from');
-      assert.deepEqual(asked.slice(0, 3).map((line) => line.kind), ['you', 'agent', 'you'], label);
-      assert.equal(asked[1].name, agentName(workflow.orchestrator), label);
-      assert.match(asked[1].text, /Shall I (run .+ on|record that) “[^”]+”/, label);
+      assert.deepEqual(asked.slice(0, 4).map((line) => line.kind), ['you', 'harness', 'agent', 'you'], label);
+      assert.equal(asked[2].name, agentName(workflow.orchestrator), label);
+      assert.match(asked[2].text, /Shall I (run .+ on|record that) “[^”]+”/, label);
       // No identifier left: no workflow, agent or item slug, in anything the visitor reads, the artifact reviewed included.
       const reviewed = workflow.kind === 'loop' ? [artifactOf(scene, 2)].flatMap((artifact) => [...artifact.facts, ...artifact.fields.flatMap((field) => [field.label, ...field.entries.map((entry) => entry.text)])]) : [];
       const said = [...lines.flatMap(wordsOf), ...reviewed, ...(scene.findings ?? []).map((finding) => finding.answer)];
       for (const words of said) for (const slug of identifiers) assert.ok(!new RegExp(`(?<![\\w-])${slug}(?![\\w-])`).test(words), `${label}: ${slug} in ${words}`);
-      assert.ok(said.every((words) => !words.includes('resolve-step')), label);
+      // The harness names each command it ran in a place of its own, never inside what it answered.
+      assert.ok(said.every((words) => harnessCommands.every((command) => !words.includes(command))), label);
       // No note of what the harness checked (the evening of 4 December 2026: "the scenario must demonstrate these features
-      // concretely"); what is recorded, the orchestrator says.
+      // concretely"): what it does, command by command, in its notifications (below).
       assert.ok(lines.every((line) => ['from', 'you', 'agent', 'review', 'harness', 'gate', 'to'].includes(line.kind)), label);
       assert.ok(said.every((words) => !/Checked by the harness/.test(words)), label);
-      const records = lines.filter((line) => line.kind === 'agent' && line.text.startsWith('Recorded: '));
-      assert.deepEqual(records.map((line) => line.name), [agentName(workflow.orchestrator)], label);
       // Each line at a step of its workflow, the steps in order within the run, the run again and the decision.
       const steps = workflow.kind === 'loop' ? loopSteps : transitionSteps;
       for (const part of [undefined, 'feedback', 'decision']) {
         const at = lines.filter((line) => line.part === part).map((line) => line.step);
         assert.ok(at.every((step, rank) => step >= 1 && step <= steps.length && (rank === 0 || step >= at[rank - 1])), `${label} ${part ?? 'run'}`);
       }
+      // The harness does not speak (Clément Cazaud, 6 December 2026: "Il ne parle pas. Présente ses retours comme des
+      // notifications bien mises en avant dans le chat au fil des messages. Source toi bien des specs pour précisément
+      // faire remonter ce qu'il fait à chaque commande, à chaque étape du workflow!"). Its notifications name each command
+      // it ran as its specification names its functions (saf-agentic-harness, def/core/spec.md), in the order its adapter
+      // runs them (def/adapter/github-copilot/spec.md): the orchestrator's session at the person's first words (0 to 2);
+      // before a step's agent writes (3 and 4, 5 as the step is dispatched, 0, 6 and 7 as its session starts); once it
+      // has written (8 and 9 around each write, 11 as its session stops, 10 back in the orchestrator's); a write it
+      // denies (8); no next step (3). Every command, and no other, in every session.
+      const notes = lines.filter((line) => line.kind === 'harness');
+      const commandsOf = {
+        session: ['start-session', 'resolve-workflow-instructions', 'resolve-workflow-skills'],
+        opens: ['resolve-step', 'resolve-step-model', 'check-step-preconditions', 'start-session', 'resolve-step-instructions', 'resolve-step-skills'],
+        closes: ['check-step-authorization', 'check-step-artifact', 'end-session', 'check-step-postconditions'],
+        denied: ['check-step-authorization'],
+        returns: ['resolve-step'],
+      };
+      // They relay what the harness does, as an application would its log, and sell nothing (the same evening, of the
+      // sentences each command came with: "Elles doivent simplement retranscrire à l'utilisateur, sans prendre toute la
+      // place du chat, ce qu'il fait au fil de la discussion... Elles ne parlent pas directement à l'utilisateur pour se
+      // vendre ! Elles disent ce qu'est en train de faire le harness, comme dans une telle réelle application"): each
+      // command with its status, in the harness's own word, what it answers when all is well but for the write refused
+      // and no next step; then what it bore on, named in a few words: no sentence, and no word to the visitor. Folded,
+      // a notification shows the entry that concludes it: its last check, or, with none, its first command.
+      const unwell = { denied: 'denied', returns: 'no-next-step' };
+      const shownAt = { session: 'start-session', opens: 'check-step-preconditions', closes: 'check-step-postconditions', denied: 'check-step-authorization', returns: 'resolve-step' };
+      for (const note of notes) {
+        const where = `${label} ${note.part ?? 'run'} ${note.act} ${steps[note.step - 1].name}`;
+        assert.deepEqual(note.calls.map((call) => [call.command, call.status]), commandsOf[note.act].map((command) => [command, unwell[note.act] ?? harnessStatus[command]]), where);
+        assert.deepEqual(Object.keys(note).sort(), ['act', 'calls', 'kind', 'step', ...(note.brief ? ['brief'] : []), ...(note.part ? ['part'] : [])].sort(), where);
+        for (const call of note.calls) assert.ok(Object.keys(call).every((key) => ['command', 'status', 'fact', 'names', 'by', 'times'].includes(key)), where);
+        for (const words of note.calls.flatMap(aboutOf)) assert.ok(words.length <= 60 && !/[.!?;]|\b(you|your|yours|we|our)\b/i.test(words), `${where}: ${words}`);
+        assert.equal(shownOf(note.calls).command, shownAt[note.act], where);
+      }
+      assert.deepEqual([...new Set(notes.flatMap((note) => note.calls.map((call) => call.command)))].sort(), [...harnessCommands].sort(), label);
+      // Every step the agents act at opens with the harness, before any of them writes.
+      for (const [rank, line] of lines.entries()) {
+        const before = lines[rank - 1];
+        if (steps[line.step - 1].actor === 'agent' && (before.step !== line.step || before.part !== line.part)) assert.deepEqual([line.kind, line.act], ['harness', 'opens'], `${label} ${line.part ?? 'run'} ${line.step}`);
+      }
+      // In order: the session; for a loop, its run, the run again on the feedback, shown at once, its commands seen
+      // already, and what records the decision; for a transition, what records it. A record opens and closes as it runs,
+      // the next ones at once, each followed by its Kanban where its workflow re-renders one, at once too.
+      const shape = (note) => [note.part ?? 'run', note.act, steps[note.step - 1].name, Boolean(note.brief)];
+      const around = (name, part, brief) => [[part, 'opens', name, brief], [part, 'closes', name, brief]];
+      const recorded = workflow.kind === 'loop' ? scene.then ?? [] : [{ workflow: scene.workflow, to: scene.state }];
+      const recording = (part) => recorded.flatMap((record, rank) => [...around('Record', part, rank > 0), ...(safWorkflows[record.workflow].kanban ? around('Record', part, true) : [])]);
+      const runOf = (part, brief) => [...around('Draft', part, brief), [part, 'opens', 'Challenge', brief], ...(brief ? [] : [[part, 'denied', 'Challenge', false]]), [part, 'closes', 'Challenge', brief], ...around('Revise', part, brief), [part, 'returns', 'Decide', false]];
+      assert.deepEqual(notes.map(shape), [['run', 'session', 'Ask', false], ...(workflow.kind === 'loop' ? [...runOf('run', false), ...runOf('feedback', true), ...recording('decision')] : recording('run'))], label);
+      // The step the harness resolves, as the window names it; the first one of a run with its workflow, the one that
+      // records a decision among them; then, where the workflow re-renders one, its Kanban.
+      const firstOf = { transition: 'Record transition', gate: 'Record decision', event: 'Record', loop: 'Draft' };
+      const resolving = recorded.flatMap((record) => [`${workflowName(record.workflow)}: ${firstOf[safWorkflows[record.workflow].kind]}`, ...(safWorkflows[record.workflow].kanban ? ['Update kanban'] : [])]);
+      const looping = workflow.kind === 'loop' ? [`${workflowName(scene.workflow)}: Draft`, 'Challenge', 'Revise'] : [];
+      assert.deepEqual(notes.filter((note) => note.act === 'opens').map((note) => note.calls[0].fact), [...looping, ...looping, ...resolving], label);
+      // The orchestrator's session: its agent, the instructions every orchestrator of the organization is given and its
+      // own catalog (scripts/saf-workflows.mjs asserts them in every workflow), and no skill at its level.
+      assert.deepEqual(notes[0].calls, [
+        { command: 'start-session', status: 'started', fact: agentName(workflow.orchestrator) },
+        { command: 'resolve-workflow-instructions', status: 'resolved', names: ['workflow selection handling', 'step resolution handling', 'no next step handling', 'reports handling', `${roleName(workflow.orchestrator)} catalog`] },
+        { command: 'resolve-workflow-skills', status: 'resolved' },
+      ], label);
+      // What records the decision, the owner's agent of the workflow that records it records, as its first step declares:
+      // an orchestrator writes nothing outside a step (def/core/spec.md, function 8); the orchestrator re-renders the Kanban.
+      assert.deepEqual(lines.filter((line) => line.kind === 'agent' && /^Recorded(: | your decision on )/.test(line.text)).map((line) => line.name), recorded.map((record) => agentName(safWorkflows[record.workflow].owner)), label);
+      assert.deepEqual(lines.filter((line) => line.kind === 'agent' && /^Re-rendered the /.test(line.text)).map((line) => [line.name, Boolean(line.nested)]), recorded.filter((record) => safWorkflows[record.workflow].kanban).map(() => [agentName(workflow.orchestrator), false]), label);
+      // A subagent sits under the orchestrator, not under the harness: the orchestrator hands it the step first, at that
+      // step, as it hands the experts the review (Clément Cazaud, 6 December 2026: "All agents should be indented under
+      // the orchestrator, not just reviewers").
+      for (const line of lines.filter((entry) => entry.kind === 'agent' && entry.nested)) {
+        const before = lines[lines.indexOf(line) - 1];
+        assert.deepEqual([before.kind, before.role, before.name, before.step, before.part, Boolean(before.nested)], ['agent', 'orchestrator', agentName(workflow.orchestrator), line.step, line.part, false], label);
+        assert.match(before.text, new RegExp(`^Your ${line.name} (drafts|revises|records) `), label);
+      }
+      assert.ok(lines.filter((line) => line.kind === 'agent' && line.role === 'orchestrator').every((line) => !line.nested), label);
+      for (const line of lines.filter((entry) => entry.kind === 'agent' && entry.role === 'owner')) assert.equal(Boolean(line.nested), workflow.owner !== workflow.orchestrator, label);
       if (workflow.kind === 'loop') {
         // Your agent drafts and revises; every expert of the workflow challenges, each with its verdict, and the
         // findings are theirs; the person decides at the gate.
@@ -1658,14 +1758,46 @@ builtTest('the home page replays every human profile of the organization, each w
         assert.deepEqual(reviews[0].rows.filter((row) => row.finding).map((row) => row.expert), workflow.experts.filter((expert) => scene.findings.some((finding) => finding.by === expert)), label);
         // The run again, on the visitor's feedback, finds nothing new.
         assert.ok(reviews[1].rows.every((row) => !row.finding), label);
-        // The harness at work: an expert with a finding tries to edit the artifact itself, and the harness denies the
-        // write, since only the owner's agent may write it (docs/saf/agentic-harness/write-governance.md); then the
-        // owner's agent answers the findings.
-        const denials = lines.filter((line) => line.kind === 'harness');
+        // The harness at work: an expert with a finding tries to update the artifact itself, and the harness denies the
+        // write, since only the owner's agent may write it (docs/saf/agentic-harness/write-governance.md; the refusal as
+        // the harness words it, "missing privilege: update epic"); the step closes, Revise opens, and the owner's agent
+        // answers the findings.
+        const kind = scene.artifact.kind;
+        const denials = notes.filter((note) => note.act === 'denied');
         assert.equal(denials.length, 1, label);
-        assert.deepEqual([denials[0].part, denials[0].step, lines.indexOf(denials[0])], [undefined, loopSteps.findIndex((entry) => entry.name === 'Challenge') + 1, lines.indexOf(reviews[0]) + 1], label);
-        assert.ok(scene.findings.some((finding) => denials[0].text === `The ${agentName(finding.by)} tried to edit the ${scene.artifact.kind} directly: only your ${agentName(workflow.owner)} may. Its finding goes to your agent instead.`), label);
-        assert.deepEqual([lines[lines.indexOf(denials[0]) + 1].kind, lines[lines.indexOf(denials[0]) + 1].role], ['agent', 'owner'], label);
+        assert.equal(lines.indexOf(denials[0]), lines.indexOf(reviews[0]) + 1, label);
+        const overstep = scene.findings.find((finding) => !finding.deferred) ?? scene.findings[0];
+        const [refusal] = denials[0].calls;
+        assert.deepEqual([refusal.by, refusal.fact.toLowerCase(), refusal.names, refusal.times], [agentName(overstep.by), `missing privilege: update ${workflow.artifact.replace(/-/g, ' ')}`, undefined, undefined], label);
+        const handed = workflow.owner !== workflow.orchestrator ? [['agent', agentName(workflow.orchestrator)]] : [];
+        assert.deepEqual(lines.slice(lines.indexOf(denials[0]) + 1, lines.indexOf(denials[0]) + 4 + handed.length).map((line) => [line.kind, line.kind === 'harness' ? `${line.act} ${steps[line.step - 1].name}` : line.name]), [['harness', 'closes Challenge'], ['harness', 'opens Revise'], ...handed, ['agent', agentName(workflow.owner)]], label);
+        // What each entry bore on, from what the workflow declares (scripts/saf-workflows.mjs reads it): the agent of the
+        // step's session, the instructions and the skill resolved for it, the conditions checked, the privilege, the
+        // promotion; the same commands once for each expert around the challenges; and no next step at the gate,
+        // nothing more: the harness declares no work done.
+        const [, draft, drafted, challenge, , challenged, revise, revised, decide] = notes.filter((note) => !note.part);
+        const answer = (note, command) => note.calls.find((call) => call.command === command);
+        for (const note of [draft, revise]) {
+          assert.deepEqual([answer(note, 'start-session').fact, answer(note, 'resolve-step-skills').fact, answer(note, 'resolve-step-model').fact], [agentName(workflow.owner), roleName(workflow.owner), undefined], label);
+          assert.deepEqual(answer(note, 'resolve-step-instructions').names, ['step contract', note === draft ? 'draft' : 'revise', `${workflowName(scene.workflow)} brief`], label);
+        }
+        assert.deepEqual(answer(challenge, 'resolve-step-instructions').names, ['step contract', 'challenge', `${workflowName(scene.workflow)} brief`], label);
+        assert.deepEqual([answer(challenge, 'start-session').fact, answer(challenge, 'resolve-step-skills').fact], [undefined, undefined], label);
+        for (const note of [challenge, challenged]) assert.ok(note.calls.every((call) => call.times === workflow.experts.length), label);
+        for (const note of [draft, drafted, revise, revised, decide]) assert.ok(note.calls.every((call) => call.times === undefined), label);
+        assert.deepEqual([draft, challenge, revise].map((note) => answer(note, 'check-step-preconditions').names?.length ?? 0), [workflow.starts.length, 1, workflow.experts.length], label);
+        assert.deepEqual(answer(revise, 'check-step-preconditions').names, workflow.experts.map((expert) => `after challenge ${roleName(expert)}`), label);
+        assert.deepEqual([drafted, challenged, revised].map((note) => [answer(note, 'check-step-postconditions').fact, answer(note, 'check-step-postconditions').names?.length ?? 0]), [['promoted', workflow.checks.length + (workflow.authored ? 1 : 0)], ['promoted', 1], ['promoted', 2 + (workflow.authored ? 1 : 0)]], label);
+        const again = notes.filter((note) => note.part === 'feedback');
+        const privilege = (action) => `${action} ${workflow.artifact.replace(/-/g, ' ')}`;
+        assert.deepEqual([drafted, challenged, revised, again[1]].map((note) => answer(note, 'check-step-authorization').fact.toLowerCase()), [privilege('create'), 'create challenge', privilege('update'), privilege('update')], label);
+        assert.deepEqual(decide.calls, [{ command: 'resolve-step', status: 'no-next-step' }], label);
+        // The owner's agent drafts and revises in each run, and records the decision where its own workflow records it;
+        // the run again revises too, the harness resolving every step again, with no finding to answer.
+        const owners = lines.filter((line) => line.kind === 'agent' && line.role === 'owner');
+        assert.equal(owners.length, 4 + recorded.filter((record) => safWorkflows[record.workflow].owner === workflow.owner).length, label);
+        assert.deepEqual(owners.filter((line) => line.part === 'feedback').map((line) => steps[line.step - 1].name), ['Draft', 'Revise'], label);
+        assert.equal(owners.filter((line) => line.part === 'feedback')[1].text, 'No finding to answer.', label);
         // No reject: the visitor gives feedback to the orchestrator, and the same workflow runs again with it as its
         // subject (docs/saf/usage.md, "The user gate"), up to a second gate, where they accept.
         const gates = lines.filter((line) => line.kind === 'gate');
@@ -1673,8 +1805,7 @@ builtTest('the home page replays every human profile of the organization, each w
         assert.equal(gates[1].choices[0], gates[0].choices[0], label);
         assert.ok(gates.flatMap((gate) => gate.choices).every((choice) => !/reject/i.test(choice)), label);
         for (const gate of gates) assert.equal(lines[lines.indexOf(gate) + 1].kind, 'you', label);
-        const again = lines.filter((line) => line.part === 'feedback');
-        assert.deepEqual(again.slice(0, 2).map((line) => [line.kind, line.text]), [['you', scene.feedback.text], ['agent', `${workflowName(scene.workflow)} runs again, with your feedback as its subject.`]], label);
+        assert.deepEqual(lines.filter((line) => line.part === 'feedback').slice(0, 2).map((line) => [line.kind, line.text]), [['you', scene.feedback.text], ['agent', `${workflowName(scene.workflow)} runs again, with your feedback as its subject.`]], label);
         assert.equal(lines.filter((line) => line.part === 'decision')[0].kind, 'you', label);
         // The artifact at the gate, simplified; what the feedback adds, marked new once the workflow has run again.
         assert.ok(scene.artifact?.fields.length && scene.artifact.facts.length, label);
@@ -1691,7 +1822,9 @@ builtTest('the home page replays every human profile of the organization, each w
         }
       } else {
         assert.ok(scene.state, label);
-        assert.equal(lines.filter((line) => ['gate', 'review', 'harness'].includes(line.kind)).length, 0, label);
+        assert.equal(lines.filter((line) => ['gate', 'review'].includes(line.kind)).length, 0, label);
+        // Once confirmed, the owner's agent records the move, as the first step of the transition declares.
+        assert.deepEqual(lines.filter((line) => line.kind === 'agent' && line.role === 'owner').map((line) => [steps[line.step - 1].name, Boolean(line.nested), line.text]), [['Record', workflow.owner !== workflow.orchestrator, `Recorded: “${workflowName(scene.slug)}” is now ${scene.state}.`]], label);
       }
       // The way on is the visitor's to take: where a hand-off leads, else the person's next workflow, else the next person.
       const next = nextOf(key, index);
@@ -1727,12 +1860,14 @@ builtTest('the home page replays every human profile of the organization, each w
     const words = clean(text(prompt));
     // No host and no brand in the window: a prompt, with the SAF plugins, replayed.
     // Any AI assistant, with the SAF plugins of Poesis (27 November 2026).
-    assert.equal(clean(text(elements(prompt, (node) => hasClass(node, 'prompt__where'))[0])), 'Your AI Assistant augmented by the Poesis SAF plugin', route);
+    const where = elements(prompt, (node) => hasClass(node, 'prompt__where'))[0];
+    assert.deepEqual([clean(text(where)), elements(where, (node) => node.tagName === 'strong').map((node) => clean(text(node)))], ['Your AI Assistant with SAF plugged in', ['Your AI Assistant']], route);
     // No session line: the conversation is the chat alone; the person's messages are typed in the input first.
     assert.equal(elements(prompt, (node) => hasClass(node, 'prompt__session')).length, 0, route);
     assert.equal(elements(prompt, (node) => hasAttr(node, 'data-prompt-draft')).length, 1, route);
-    // Poesis is named by the window's title only, as the maker of its plugins (27 November 2026); never in the conversation.
-    assert.doesNotMatch(words.replace('Your AI Assistant augmented by the Poesis SAF plugin', ''), /Poesis|Copilot|Claude|GPT|Ask Poesis/, route);
+    // Poesis is named nowhere in the window (6 December 2026: "your AI assistant with SAF plugged in"; by its title only,
+    // as the maker of its plugins, from 27 November 2026); never in the conversation.
+    assert.doesNotMatch(words, /Poesis|Copilot|Claude|GPT|Ask Poesis/, route);
     assert.doesNotMatch(words, /\bexample\b/i, route);
     assert.doesNotMatch(words, /\breject\b/i, route);
     assert.equal(elements(prompt, (node) => ['img', 'video', 'picture', 'canvas', 'iframe', 'input', 'textarea', 'form'].includes(node.tagName)).length, 0, route);
@@ -1744,7 +1879,17 @@ builtTest('the home page replays every human profile of the organization, each w
     assert.deepEqual(selects.map((node) => ['data-prompt-domain', 'data-prompt-organization'].find((name) => hasAttr(node, name))), ['data-prompt-domain', 'data-prompt-organization'], route);
     for (const node of selects) assert.equal(elements(prompt, (label) => label.tagName === 'label' && attr(label, 'for') === attr(node, 'id')).length, 1, route);
     const [, organizationSelect] = selects;
-    assert.deepEqual(elements(organizationSelect, (node) => node.tagName === 'option').map((node) => [attr(node, 'value'), clean(text(node))]), [['scaled-agile', organization.name], ['own', 'Your own organization…']], route);
+    // The organization model by its name, SAFe®, the ready-made organization runs it (Clément Cazaud, 6 December 2026:
+    // "your organization model in use case: SAFe (with copyright if needed)"; the organization's own name until then);
+    // under the window, the notice of its trademark, as the insight on SAFe gives it, Poesis named there.
+    const ready = runnableOrganizations.find((entry) => entry.key === 'scaled-agile');
+    assert.deepEqual([ready.name, ready.model], [organization.name, 'SAFe®'], route);
+    assert.deepEqual(elements(organizationSelect, (node) => node.tagName === 'option').map((node) => [attr(node, 'value'), clean(text(node))]), [['scaled-agile', 'SAFe®'], ['own', 'Your own organization…']], route);
+    const notice = 'SAFe® and Scaled Agile Framework® are registered trademarks of Scaled Agile, Inc. Poesis applies the framework and is not affiliated with or endorsed by Scaled Agile, Inc.';
+    assert.equal(ready.trademarkNote, notice, route);
+    assert.ok(read('../src/content/insights/agentic-safe.md').includes(`*${notice}*`), route);
+    const band = prompt.parentNode.childNodes.filter((node) => node.tagName && !['script', 'style'].includes(node.tagName));
+    assert.deepEqual(band.slice(band.indexOf(prompt) + 1, band.indexOf(prompt) + 2).map((node) => [attr(node, 'class'), clean(text(node))]), [['demo-note', notice]], route);
     const coverage = JSON.parse(attr(organizationSelect, 'data-coverage'));
     for (const domain of [...organizationDomainGroups, ...organizationDomains]) assert.deepEqual(coverage[domain.key].map(([key]) => key), domain.organizations.map((entry) => entry.organization), domain.key);
     const side = elements(prompt, (node) => hasAttr(node, 'data-prompt-side'))[0];
@@ -1790,11 +1935,11 @@ builtTest('the home page replays every human profile of the organization, each w
     assert.equal(attr(logs[0], 'aria-label'), `${openingPerson.name}: ${workflowName(scene.workflow)}`, route);
     assert.deepEqual(elements(logs[0], (node) => hasAttr(node, 'data-line')).map((node) => attr(node, 'data-kind')), [...linesOf(scene).map((line) => line.kind), ...(scene.to ? [] : ['next'])], route);
     // An agent is shown by the agent icon of the hero, beside its name, no longer by an "AI" avatar (4 December 2026);
-    // the harness by its shield, a person handing work over by the person of the hero. Every line but the person's in
-    // one form (the same evening: "the same style for reviews and gates"): a message, its icon, its name, what it says,
-    // and what it carries in one card; no note in the middle.
+    // a person handing work over by the person of the hero. Every line but the person's and the harness's in one form
+    // (the same evening: "the same style for reviews and gates"): a message, its icon, its name, what it says, and what
+    // it carries in one card; no note of what the harness checked in the middle (the same evening).
     assert.equal(elements(prompt, (node) => hasClass(node, 'prompt__avatar') || hasClass(node, 'prompt__note') || hasClass(node, 'prompt__handoff-card') || hasClass(node, 'prompt__review')).length, 0, route);
-    const iconOf = { agent: 'prompt__bot', review: 'prompt__bot', gate: 'prompt__bot', harness: 'prompt__shield', from: 'prompt__human', to: 'prompt__human' };
+    const iconOf = { agent: 'prompt__bot', review: 'prompt__bot', gate: 'prompt__bot', from: 'prompt__human', to: 'prompt__human' };
     const told = elements(logs[0], (node) => hasAttr(node, 'data-line') && iconOf[attr(node, 'data-kind')]);
     assert.ok(told.length, route);
     for (const node of told) {
@@ -1804,6 +1949,50 @@ builtTest('the home page replays every human profile of the organization, each w
       assert.deepEqual(elements(who, (child) => ['prompt__bot', 'prompt__shield', 'prompt__human'].some((name) => hasClass(child, name))).map((child) => attr(child, 'class')), [iconOf[attr(node, 'data-kind')]], route);
     }
     assert.deepEqual(told.filter((node) => ['review', 'gate'].includes(attr(node, 'data-kind'))).map((node) => elements(node, (child) => hasClass(child, 'prompt__card')).length), [0, 1, 0, 1], route);
+    // Every agent but the orchestrator under it, as its subagent (Clément Cazaud, 6 December 2026: "All agents should be
+    // indented under the orchestrator, not just reviewers").
+    const rendered = elements(logs[0], (node) => hasAttr(node, 'data-line'));
+    const written = linesOf(scene);
+    assert.deepEqual(rendered.map((node) => hasClass(node, 'prompt__line--sub')), [...written.map((line) => Boolean(line.kind === 'agent' && line.nested)), ...(scene.to ? [] : [false])], route);
+    assert.ok(rendered.some((node) => hasClass(node, 'prompt__line--sub')), route);
+    // The harness, which does not speak (the same day: "Il ne parle pas. Présente ses retours comme des notifications
+    // bien mises en avant dans le chat au fil des messages"): no message, but a notification; and, since that evening
+    // ("sans prendre toute la place du chat... comme dans une telle réelle application"), one line: its shield, then the
+    // entry that concludes it, a command and its status, the agent refused and what it bore on. Where it ran several
+    // commands, the line is the summary of a disclosure, their count on it, and each command a row under it, the
+    // replay's to run in its turn in the line, in the place of the entry shown. A card, the step and an outcome in its
+    // head, a sentence beside each command, until then.
+    assert.equal(elements(prompt, (node) => ['prompt__said', 'prompt__calls', 'prompt__hold', 'prompt__notice-head', 'prompt__notice-step', 'prompt__notice-status', 'prompt__notice-label'].some((name) => hasClass(node, name))).length, 0, route);
+    const said = (root, name) => elements(root, (child) => hasClass(child, name)).map((child) => clean(text(child)));
+    const named = (call) => `${call.command}${call.times ? ` ×${call.times}` : ''}`;
+    assert.deepEqual(rendered.filter((node) => attr(node, 'data-kind') === 'harness').map((node) => {
+      const [notice, ...more] = node.childNodes.filter((child) => child.tagName);
+      const [line, ...under] = notice.childNodes.filter((child) => child.tagName);
+      const shown = elements(line, (child) => hasAttr(child, 'data-shown'));
+      return {
+        line: [attr(node, 'data-act'), hasAttr(node, 'data-brief'), more.length, notice.tagName, hasClass(notice, 'prompt__notice'), hasClass(notice, 'prompt__notice--no'), hasClass(notice, 'prompt__msg'), hasAttr(notice, 'open'), line.tagName, elements(line, (child) => hasClass(child, 'prompt__shield')).length, said(line, 'prompt__notice-from')],
+        shown: shown.map((entry) => [said(entry, 'prompt__cmd'), said(entry, 'prompt__status'), said(entry, 'prompt__by'), said(entry, 'prompt__fact'), said(entry, 'prompt__names')]),
+        tick: elements(notice, (child) => hasAttr(child, 'data-tick')).length,
+        more: said(line, 'prompt__more'),
+        under: under.map((list) => [list.tagName, attr(list, 'class'), list.childNodes.filter((child) => child.tagName).length]),
+        rows: elements(notice, (child) => hasAttr(child, 'data-row')).map((row) => [row.tagName, said(row, 'prompt__cmd'), said(row, 'prompt__status'), said(row, 'prompt__about')]),
+      };
+    }), written.filter((line) => line.kind === 'harness').map((line) => {
+      const several = line.calls.length > 1;
+      const shown = shownOf(line.calls);
+      const refused = shown.status === 'denied';
+      return {
+        line: [line.act, Boolean(line.brief), 0, several ? 'details' : 'div', true, refused, false, false, several ? 'summary' : 'p', 1, ['Harness']],
+        shown: [[[named(shown)], [shown.status], shown.by ? [shown.by] : [], shown.fact ? [shown.fact] : [], []]],
+        tick: 0,
+        more: several ? [`${line.calls.length} commands`] : [],
+        under: several ? [['ol', 'prompt__trace', line.calls.length]] : [],
+        rows: several ? line.calls.map((call) => ['li', [named(call)], [call.status], aboutOf(call).length ? [[call.by, call.fact, call.names?.join(', ')].filter(Boolean).join(' ')] : []]) : [],
+      };
+    }), route);
+    // A status reads as what it is: a check that passes, a refusal, or neither.
+    const tones = { pass: 'ok', allowed: 'ok', valid: 'ok', denied: 'no' };
+    for (const status of elements(logs[0], (node) => hasClass(node, 'prompt__status'))) assert.equal(attr(status, 'class'), ['prompt__status', tones[clean(text(status))] ? `prompt__status--${tones[clean(text(status))]}` : ''].filter(Boolean).join(' '), route);
     // The expert agents of a review, as the orchestrator's subagents (Clément Cazaud, 4 December 2026: "present their
     // line as if they were subagents, the same form of output as the parent's, not in a frame"): each a message in its
     // form, its icon, its name and its part, then what it returns, no finding or the one it found; each shown by the

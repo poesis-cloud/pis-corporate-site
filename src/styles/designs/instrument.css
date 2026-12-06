@@ -75,15 +75,18 @@
 }
 
 /* Square, everywhere: a corner is a corner. Portraits keep their round, and the dots of a window theirs, as on a Mac
-   (Clément Cazaud, 5 December 2026: "Make Apple OS windows like buttons: circle, not square"). */
-:root[data-design="instrument"] *:not(.author-avatar, .ins-byline__avatar, .app-window__dots > i),
+   (Clément Cazaud, 5 December 2026: "Make Apple OS windows like buttons: circle, not square"); a window that floats,
+   the corners of a window (6 December 2026, site.css, "app windows"). */
+:root[data-design="instrument"] *:not(.author-avatar, .ins-byline__avatar, .app-window__dots > i, .app-window--float),
 :root[data-design="instrument"] *::before,
 :root[data-design="instrument"] *::after {
   border-radius: 2px !important;
 }
 
-/* Nothing floats: depth is a line. A field keeps its halo of focus. What glows is said below, "The glow". */
-:root[data-design="instrument"] *:not(:focus-visible, :focus) {
+/* Nothing floats: depth is a line, but for the windows the visitor is shown as opened over the page, the use cases'
+   and the solution's (Clément Cazaud, 6 December 2026). A field keeps its halo of focus. What glows is said below,
+   "The glow". */
+:root[data-design="instrument"] *:not(:focus-visible, :focus, .app-window--float) {
   box-shadow: none !important;
 }
 

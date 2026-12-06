@@ -3288,6 +3288,48 @@ h3.stack-gap {
   color: var(--muted);
 }
 
+/* What is on the screen, at first sight (Clément Cazaud, 6 December 2026: « Met en gras Your AI Assistant que
+   l'utilisateur comprenne dès le premier coup d'oeil qu'est ce qu'il a à l'écran »): the name of the window, bold, in
+   the ink of the page. */
+.app-window__title strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* A window that floats over the page, as an application one has opened over it: a ground of its own, a little lighter
+   than the page's, the corners of a window, and a shadow in layers, close and sharp under its edge, wide and soft
+   further, with a breath of the teal of the site under it. The use cases' first (Clément Cazaud, 6 December 2026: "Make
+   it look less integrated into the site, looking out, with special shadow for example"), then the solution's (the same
+   day: « fait ressortir également le cadre de l'application dans solution comme tu l'as fait dans use cases »). The skin
+   leaves it its corners and its shadow (designs/instrument.css). */
+.app-window--float {
+  --window-ground: #0c1220;
+  --window-lift:
+    0 0 0 1px rgba(255, 255, 255, .04),
+    0 2px 4px rgba(0, 0, 0, .35),
+    0 14px 28px -8px rgba(0, 0, 0, .55),
+    0 44px 90px -24px rgba(0, 0, 0, .7),
+    0 60px 120px -50px rgba(45, 212, 191, .4);
+}
+
+/* On a light ground, a white window over the grey of the page, its shadow in the ink of the page. */
+:root[data-theme='light'] .app-window--float {
+  --window-ground: #fff;
+  --window-lift:
+    0 0 0 1px rgba(15, 23, 42, .05),
+    0 2px 4px rgba(15, 23, 42, .06),
+    0 14px 28px -8px rgba(15, 23, 42, .14),
+    0 44px 90px -24px rgba(15, 23, 42, .22),
+    0 60px 120px -50px rgba(13, 148, 136, .45);
+}
+
+/* As specific as the light theme's rule for every app window, and after it, which would otherwise keep its ground. */
+:root .app-window.app-window--float {
+  border-radius: 12px;
+  background: var(--window-ground);
+  box-shadow: var(--window-lift);
+}
+
 /* ---- outcomes: one class at a time ------------------------------------------ */
 /* The six classes as a bar of tabs; under it, the class chosen: its shift, from without to with
    Poesis, then its points, one line each (Clément Cazaud, 27 November 2026). Without the script,
@@ -4378,6 +4420,16 @@ h3.stack-gap {
 
 :is(.docs-edit, .docs-issue):hover { color: var(--accent-ink); }
 
+/* Under the use cases, the notice of the trademark of the organization model they run, as a footnote (Clément Cazaud,
+   6 December 2026: "SAFe (with copyright if needed)"); its room above, under the shadow of the window. */
+.demo-note {
+  max-width: 72ch;
+  margin: 1.5rem 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 /* Under the use cases, once the YouTube channel opens: more demos there. */
 .demo-more {
   margin: 0;
@@ -4439,11 +4491,6 @@ h3.stack-gap {
    the right of the other (Clément Cazaud, 29 November 2026; for a few hours the row sat at the right of the section). */
 .path-cta {
   margin: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem) 0 0;
-}
-
-/* The demonstration on the home page: the head, then the prompt at full width of the column. */
-.intro--demo-band .prompt {
-  max-width: 56rem;
 }
 
 /* ---- light theme ------------------------------------------------------------------------

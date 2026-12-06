@@ -28,6 +28,14 @@ export interface OrganizationEntry {
   statusLabel: string;
   /** Who people talk to, when the organization is published. */
   orchestrators?: readonly string[];
+  /**
+   * The organization model it runs, as people name it, where it runs one: what the use case shows under "Your
+   * organization model" (Clément Cazaud, 6 December 2026: "your organization model in use case: SAFe (with copyright if
+   * needed)").
+   */
+  model?: string;
+  /** The notice of the trademark of its model, as the insight on SAFe gives it, on the page that names the model. */
+  trademarkNote?: string;
   links: { label: string; href: string; external?: boolean }[];
 }
 
@@ -40,6 +48,8 @@ export const organizations: OrganizationEntry[] = [
     status: 'available',
     statusLabel: maturityLabel,
     orchestrators,
+    model: 'SAFe®',
+    trademarkNote: 'SAFe® and Scaled Agile Framework® are registered trademarks of Scaled Agile, Inc. Poesis applies the framework and is not affiliated with or endorsed by Scaled Agile, Inc.',
     links: [
       { label: 'Roster and workflows', href: organizationCatalog, external: true },
       { label: 'Source code', href: organization.repository, external: true },

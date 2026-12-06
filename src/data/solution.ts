@@ -44,7 +44,13 @@ const featuresOf = (slug: string) => {
 export const organization = { icon: 'org-agents', product: 'SAF Agentic Organization', label: 'Constituents', features: featuresOf('safe-agentic-organization') } as const;
 export const harness = { icon: 'shield-check', product: 'SAF Agentic Harness' } as const;
 export const workspace = { icon: 'database', product: 'SAF Agentic Workspace', label: 'Your context tools' } as const;
-export const assistant = { window: 'Your AI Assistant augmented by the Poesis SAF plugin', runtime: 'Agent Runtime' };
+/**
+ * The AI assistant, as its window names it, the use cases' and the solution's (Clément Cazaud, 6 December 2026: "your AI
+ * assistant with SAF plugged in", and « Met en gras Your AI Assistant que l'utilisateur comprenne dès le premier coup
+ * d'oeil qu'est ce qu'il a à l'écran »): its name, bold, then SAF in it ("Your AI Assistant augmented by the Poesis SAF
+ * plugin" until then); under the plugin, its agent runtime.
+ */
+export const assistant = { name: 'Your AI Assistant', plugged: 'with SAF plugged in', runtime: 'Agent Runtime' };
 
 export const contextTools = [
   { slug: 'backlog', name: 'Backlog', kind: 'MCP server', artifacts: ['https://acme.atlassian.net/PAY-142', 'https://acme.atlassian.net/PAY-97'] },

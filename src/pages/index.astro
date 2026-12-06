@@ -103,6 +103,7 @@ import { serviceName, services } from '../data/services.ts';
 import { channels, contactEmail, externalLinkAttributes } from '../data/site.ts';
 import { entryOf, poesisOn, situations } from '../data/situations.ts';
 import { builds, delivery, runs, type Indicator } from '../data/grounding.ts';
+import { organizations } from '../data/organizations.ts';
 
 /** The title of the page and its H1: what Poesis offers, with the category a buyer searches for (Clément Cazaud,
  * 26 November 2026); "Become", not "Build": Poesis builds it with its clients (28 November 2026). */
@@ -335,7 +336,11 @@ const nextOf = (id: string) => aboveGuide[aboveGuide.findIndex((section) => sect
         <h2 id="use-case-title">A SAF agentic organization executing your expertise.</h2>
       </div>
       <AgentPrompt id="home-prompt" source="home" />
-      {youtube && <p class="demo-more"><a href={youtube.href} {...externalLinkAttributes} data-track="audience_follow_click" data-track-id="home-use-case-youtube"><Icon name="youtube" size={18} /> More demos on YouTube</a></p>}
+      {/* The organization model the use case runs, by its name, SAFe®, with the notice of its trademark as the insight on
+          SAFe gives it (Clément Cazaud, 6 December 2026: "your organization model in use case: SAFe (with copyright if
+          needed)"); under the window, which names no one but your AI assistant and SAF. */}
+      {organizations.filter((entry) => entry.trademarkNote).map((entry) => <p class="demo-note">{entry.trademarkNote}</p>)}
+      {youtube &&<p class="demo-more"><a href={youtube.href} {...externalLinkAttributes} data-track="audience_follow_click" data-track-id="home-use-case-youtube"><Icon name="youtube" size={18} /> More demos on YouTube</a></p>}
       <PathCta source="use-case" direction="down" next={nextOf('use-case')} />
     </div>
   </section>

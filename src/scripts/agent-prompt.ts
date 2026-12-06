@@ -3,7 +3,8 @@
  * "it goes too fast, the visitor can't follow; going from one workflow to the next must be their command").
  *
  * A session plays line by line while the window is in view: the person's messages typed in the input, then sent;
- * the agents' replies after the time to read the line before; the experts of a review one after the other. It stops
+ * the agents' replies after the time to read the line before; the experts of a review one after the other; what the
+ * harness runs, in its notification, a command after the other, each by its name then with its status. It stops
  * at the gate and waits for the visitor: Review, its main button, opens the artifact, simplified, in a panel; Accept,
  * beside it, records the decision; the feedback written for the scene waits in the input, ready to send, and once
  * sent the workflow runs again with it as its subject, up to a second gate (Clément Cazaud, 5 December 2026: "Make a
@@ -34,12 +35,16 @@ import { feedbackHtml, panelHtml, sessionHtml, sidebarHtml, stepsHtml } from './
 import { goToFinder, isFollowed } from './domain-choice.ts';
 
 /** The wait before a line, by kind, plus the time to read the line before it. */
-const pauses: { [kind: string]: number } = { from: 500, you: 800, agent: 1000, review: 900, harness: 1000, gate: 1000, to: 1000, next: 800 };
+const pauses: { [kind: string]: number } = { from: 500, you: 800, agent: 1000, review: 900, harness: 700, gate: 1000, to: 1000, next: 800 };
 const readingPerCharacter = 32;
 const typingStep = 32;
 /** From one expert of a review to the next, and after the last. */
 const rowStep = 650;
 const afterRows = 1000;
+/** A command of the harness: the time it runs, the time its status shows; and after the last, the notification as it stays. */
+const callRuns = 190;
+const callSaid = 260;
+const afterCalls = 600;
 /** Right after the visitor's choice, the next line comes at once. */
 const afterChoice = 250;
 
@@ -92,6 +97,8 @@ function setUp(root: HTMLElement) {
   let whole = false;
   /** The person's message being typed, and the button that opened the panel. */
   let typing: HTMLElement | null = null;
+  /** The notification of the harness whose commands are running. */
+  let relaying: HTMLElement | null = null;
   let opener: HTMLElement | null = null;
   let coverage: { [domain: string]: [string, string][] } = {};
   try { coverage = JSON.parse(organization?.dataset.coverage ?? '{}'); } catch { /* the organizations stay as written */ }
@@ -232,9 +239,11 @@ function setUp(root: HTMLElement) {
     whole = false;
     skipping = false;
     typing = null;
+    relaying = null;
     clear();
     suggesting(false);
     for (const item of screen!.querySelectorAll<HTMLElement>('[data-line], [data-row]')) item.classList.remove('is-on', 'is-waiting');
+    for (const line of screen!.querySelectorAll<HTMLElement>('[data-line][data-kind="harness"]')) settle(line);
     for (const line of screen!.querySelectorAll<HTMLElement>('[data-line][data-kind="gate"]')) undecide(line);
     state('running');
     step(0);
@@ -247,8 +256,9 @@ function setUp(root: HTMLElement) {
     if (chose) { chose = false; return afterChoice; }
     if (!last) return 600;
     const kind = last.dataset.kind;
-    // A line the person typed was read while it was typed; the experts of a review, as they came.
-    const reading = kind === 'you' || kind === 'review' ? 0 : (last.querySelector('.prompt__body')?.textContent?.length ?? 0) * readingPerCharacter;
+    // A line the person typed was read while it was typed; the experts of a review and the commands of the harness, as
+    // they came; a notification of the harness shown at once, at a glance.
+    const reading = kind === 'you' || kind === 'review' || kind === 'harness' ? 0 : (last.querySelector('.prompt__body')?.textContent?.length ?? 0) * readingPerCharacter;
     return (pauses[line.dataset.kind ?? 'agent'] ?? 1000) + reading;
   }
 
@@ -281,6 +291,7 @@ function setUp(root: HTMLElement) {
     if (kind === 'you') return type(line);
     reveal(line);
     if (kind === 'review') return review(line);
+    if (kind === 'harness') return relay(line);
     if (kind === 'gate') return hold(line);
     advance();
   }
@@ -330,6 +341,49 @@ function setUp(root: HTMLElement) {
       later(each, rowStep);
     };
     later(each, 400);
+  }
+
+  /** A notification of the harness as it stays: the entry it shows, every command it ran under it. */
+  function settle(line: HTMLElement, ran = false) {
+    if (relaying === line) relaying = null;
+    line.querySelector('.prompt__notice')?.classList.remove('is-ticking');
+    line.querySelector('[data-tick]')?.remove();
+    if (ran) for (const row of line.querySelectorAll<HTMLElement>('[data-row]')) row.classList.add('is-on');
+  }
+
+  /**
+   * A notification of the harness, as the harness runs (Clément Cazaud, 6 December 2026: "Elles disent ce qu'est en
+   * train de faire le harness, comme dans une telle réelle application"): each command in the line in its turn, by its
+   * name while it runs, then with its status; after the last, the line as it stays, the commands folded under it. A
+   * notification the visitor has seen run comes at once.
+   */
+  function relay(line: HTMLElement) {
+    const notice = line.querySelector<HTMLElement>('.prompt__notice');
+    const shown = line.querySelector<HTMLElement>('[data-shown]');
+    if (quick() || 'brief' in line.dataset || !notice || !shown) { settle(line, true); toBottom(); return advance(); }
+    relaying = line;
+    // What it ran: its rows, those not yet run when the replay comes back to it; or the one entry it shows.
+    const rows = [...line.querySelectorAll<HTMLElement>('[data-row]')];
+    const entries = rows.length ? rows.filter((row) => !row.classList.contains('is-on')) : [shown];
+    // The command running, in the place of the entry shown, for the eye alone: the rows say it all to a screen reader.
+    const tick = line.querySelector<HTMLElement>('[data-tick]') ?? document.createElement('span');
+    tick.dataset.tick = '';
+    tick.setAttribute('aria-hidden', 'true');
+    shown.after(tick);
+    notice.classList.add('is-ticking');
+    const each = () => {
+      const entry = entries.shift();
+      // The notification is done from here on: a pause while it is read never runs its commands again.
+      if (!entry) { settle(line, true); toBottom(); next += 1; return later(play, afterCalls); }
+      tick.replaceChildren(...['.prompt__cmd', '.prompt__status'].flatMap((part) => { const node = entry.querySelector(part); return node ? [node.cloneNode(true)] : []; }));
+      tick.classList.add('is-running');
+      later(() => {
+        tick.classList.remove('is-running');
+        if (entry !== shown) entry.classList.add('is-on');
+        later(each, callSaid);
+      }, callRuns);
+    };
+    each();
   }
 
   /** The gate: the replay waits for the visitor's decision. */
@@ -406,6 +460,7 @@ function setUp(root: HTMLElement) {
       const shown = index < target && onWay(line);
       line.classList.toggle('is-on', shown);
       for (const row of line.querySelectorAll<HTMLElement>('[data-row]')) row.classList.toggle('is-on', shown);
+      if (line.dataset.kind === 'harness') settle(line);
     });
     last = all.slice(0, target).reverse().find((line) => line.classList.contains('is-on')) ?? null;
     next = target;
@@ -454,8 +509,10 @@ function setUp(root: HTMLElement) {
     toggle?.setAttribute('aria-label', value ? 'Play the replay' : 'Pause the replay');
     toggle?.setAttribute('title', value ? 'Play the replay' : 'Pause the replay');
     stop();
-    // A message being typed is sent at once, so that a pause never leaves half a sentence.
+    // A message being typed is sent at once, so that a pause never leaves half a sentence; a notification of the
+    // harness stays as once all its commands ran, so that none is left running.
     if (typing) { sent(typing); next += 1; }
+    if (relaying) { settle(relaying, true); next += 1; }
     if (!value) play();
   }
 
@@ -574,10 +631,18 @@ function setUp(root: HTMLElement) {
     else play();
   });
 
+  // A notification of the harness the visitor unfolds stays in view: the chat scrolls to what it holds, never the page.
+  screen.addEventListener('toggle', (event) => {
+    const notice = event.target;
+    if (!(notice instanceof HTMLDetailsElement) || !notice.open) return;
+    const [box, own] = [screen.getBoundingClientRect(), notice.getBoundingClientRect()];
+    if (own.bottom > box.bottom) screen.scrollTop += Math.min(own.bottom - box.bottom + 8, own.top - box.top - 8);
+  }, true);
+
   new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
     if (visible) play();
-    else if (!typing) stop();
+    else if (!typing && !relaying) stop();
   }, { threshold: .35 }).observe(root);
 
   // The replay takes over the page's transcript: the sidebar, the controls, and the session from its start.

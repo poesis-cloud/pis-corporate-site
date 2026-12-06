@@ -778,8 +778,10 @@ export const scenes: { [key in ProfileKey]: Scene[] } = {
 
 /**
  * The steps of a workflow, as the window tracks them (Clément Cazaud, 4 December 2026: "show how the workflows are
- * articulated, with the agents' reviews"): who acts at each, a person or agents. The harness is no step: it checks every
- * write of every step, and the chat shows it when it denies one (a step "Check" until the evening of 4 December 2026).
+ * articulated, with the agents' reviews"): who acts at each, a person or agents. The harness is no step: it acts around
+ * each one, and the chat shows it in notifications, never as a speaker (Clément Cazaud, 6 December 2026: "Il ne parle
+ * pas. Présente ses retours comme des notifications bien mises en avant dans le chat"), each command it ran with its
+ * status (a step "Check" until the evening of 4 December 2026; one line per step earlier on 6 December).
  */
 export type Actor = 'person' | 'agent';
 export const loopSteps: { name: string; actor: Actor }[] = [
@@ -794,22 +796,71 @@ export const transitionSteps: { name: string; actor: Actor }[] = [
   { name: 'Ask', actor: 'person' },
   { name: 'Record', actor: 'agent' },
 ];
-/** A step of a loop, by its name, from 1. */
-const step = (name: string) => loopSteps.findIndex((entry) => entry.name === name) + 1;
 
 /** A line of the session, at its step; `part` sets apart what follows the gate: feedback, or the decision. */
 interface Placed { step: number; part?: 'feedback' | 'decision' }
 /** One expert of the workflow at the review: its finding, if any. */
 export interface ReviewRow { expert: string; finding?: string; deferred?: boolean }
 
+/**
+ * The twelve commands of the harness, numbered and ordered as its specification does (saf-agentic-harness,
+ * def/core/spec.md, "The harness functions"): every harness command is an entry point into one of these functions,
+ * and every one it completes appends one entry to the log of the session it ran in.
+ */
+export const harnessCommands = [
+  'start-session', 'resolve-workflow-instructions', 'resolve-workflow-skills', 'resolve-step', 'resolve-step-model',
+  'check-step-preconditions', 'resolve-step-instructions', 'resolve-step-skills', 'check-step-authorization',
+  'check-step-artifact', 'check-step-postconditions', 'end-session',
+] as const;
+export type HarnessCommand = (typeof harnessCommands)[number];
+/**
+ * What each command answers when all is well, in the harness's own word (def/core/spec.md, "The status rule": "The only
+ * status is the function's outcome"), as the drawing of the solution shows it (src/data/solution.ts). Besides, in the
+ * use case: a write refused, `denied` (8), and `no-next-step` (3).
+ */
+export const harnessStatus: { [command in HarnessCommand]: string } = {
+  'start-session': 'started', 'resolve-workflow-instructions': 'resolved', 'resolve-workflow-skills': 'resolved',
+  'resolve-step': 'step-resolution', 'resolve-step-model': 'resolved', 'check-step-preconditions': 'pass',
+  'resolve-step-instructions': 'resolved', 'resolve-step-skills': 'resolved', 'check-step-authorization': 'allowed',
+  'check-step-artifact': 'valid', 'check-step-postconditions': 'pass', 'end-session': 'ended',
+};
+/**
+ * An entry of the harness's log, as a notification relays it (Clément Cazaud, the evening of 6 December 2026: "Elles
+ * ne parlent pas directement à l'utilisateur pour se vendre ! Elles disent ce qu'est en train de faire le harness,
+ * comme dans une telle réelle application"): the command, by the name of its function, and its status, both as the log
+ * holds them ("1 invocation = 1 entry", its `function` and its `outcome.status`); then what its report carries that
+ * tells it apart, named as the chat names things, never in a sentence. `fact`, one thing: the step resolved, the agent
+ * of the session, the skill, the privilege, the promotion, or, for a refusal, the harness's own message ("missing
+ * privilege: update epic"); `names`, several: the instructions resolved, the conditions checked; `by`, the agent
+ * refused; `times`, the same command once for each of several steps. A sentence on what each command answered, until
+ * then.
+ */
+export interface HarnessCall { command: HarnessCommand; status: string; fact?: string; names?: string[]; by?: string; times?: number }
+/**
+ * What the harness does around a step, as a notification: `session`, the orchestrator's session opening (functions 0 to
+ * 2); `opens`, before the step's agent writes a word (3 to 7); `closes`, once it has written (8, 9, 11, then 10); `denied`,
+ * a write it refuses (8); `returns`, no next step (3). `brief`, for a step the visitor has already seen the harness open
+ * and close: the replay shows it at once, without running its commands one after the other.
+ */
+export type HarnessAct = 'session' | 'opens' | 'closes' | 'denied' | 'returns';
+/**
+ * The entry a notification shows while it is folded, in one line: its last check, which concludes it (may the step
+ * start, did it deliver, may this write run), or, with no check, its first command (a session started, a step resolved).
+ */
+export const shownOf = (calls: HarnessCall[]) => [...calls].reverse().find((call) => call.command.startsWith('check-')) ?? calls[0];
+
 export type SessionLine = Placed & (
   | { kind: 'you'; text: string }
-  /** An agent speaks: the orchestrator the person talks to, or the owner's agent, "your agent". */
-  | { kind: 'agent'; name: string; role: 'orchestrator' | 'owner'; text: string }
+  /**
+   * An agent speaks: the orchestrator the person talks to, or the owner's agent, "your agent"; `nested`, the owner's
+   * agent as a subagent of the orchestrator, where the orchestrator is not the owner itself (Clément Cazaud, 6 December
+   * 2026: "All agents should be indented under the orchestrator, not just reviewers").
+   */
+  | { kind: 'agent'; name: string; role: 'orchestrator' | 'owner'; text: string; nested?: boolean }
   /** The orchestrator reports the experts of the workflow challenging the draft, each with its verdict. */
   | { kind: 'review'; name: string; text: string; rows: ReviewRow[] }
-  /** The harness denies a write, and says why: what it does, shown as it does it, never a note that it checked. */
-  | { kind: 'harness'; text: string }
+  /** The harness, in a notification: what it ran around a step, command by command (see `HarnessAct`). */
+  | { kind: 'harness'; act: HarnessAct; calls: HarnessCall[]; brief?: boolean }
   /** The person's gate: the main artifact, and their choices, accepting first; a second run offers no feedback again. */
   | { kind: 'gate'; name: string; text: string; round: 1 | 2; artifact: { kind: string; name: string; facts: string[] }; choices: string[] }
   /** The work comes from, or goes to, another person of the organization. */
@@ -824,7 +875,8 @@ const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
  * The words a prospect reads (Clément Cazaud, 26 November 2026: the chat was far too complex for
  * a prospect). An agent is named by its role, "Release Train Engineer agent", never by its slug;
  * a workflow by a phrase, "Feature refinement"; an item by its name, “Invoice pdf export”. The
- * harness says what it denies in one plain line, without its calls.
+ * harness shows each command it ran by its name and its status, as its specification names both,
+ * and what the command bore on by the same names as the chat.
  */
 const acronyms: { [word: string]: string } = { pdf: 'PDF', api: 'API', ui: 'UI', sso: 'SSO', art: 'ART', pi: 'PI', mvp: 'MVP', nfr: 'NFR', adr: 'ADR', okr: 'OKR', wsjf: 'WSJF', ux: 'UX', ai: 'AI', devops: 'DevOps', finops: 'FinOps' };
 const word = (part: string) => acronyms[part] ?? part;
@@ -855,16 +907,77 @@ function answers(findings: Finding[]) {
   return out.join(' ') || 'No finding to answer.';
 }
 
+/** Words for the harness: a slug in words, "writing-quality" → "writing quality". */
+const words = (slug: string) => slug.split('-').map(word).join(' ');
+const many = (count: number, noun: string) => `${counts[count]} ${noun}${count === 1 ? '' : 's'}`;
+/**
+ * A condition, by the slug the harness logs it under (its audit handle), in words, the artifact named by its kind and
+ * an agent by its role: "packet-targets-the-drafted-artifact" → "packet targets the drafted Feature";
+ * "after-challenge-system-architect" → "after challenge System Architect".
+ */
+const conditionWords = (slug: string, kind: string) => {
+  const challenge = /^after-challenge-(.+)$/.exec(slug);
+  return challenge ? `after challenge ${roleName(challenge[1])}` : words(slug).replace(/\bartifact\b/, kind);
+};
+/**
+ * The instruction of a step besides the step contract and its workflow's brief, by the kind of the step, as every
+ * workflow of the organization declares it (scripts/saf-workflows.mjs asserts it).
+ */
+const instructionOf = { draft: 'draft', challenge: 'challenge', revise: 'revise', loop: 'draft', transition: 'record transition', gate: 'record gate decision', event: 'record event', kanban: 'update kanban' };
+/** The instructions of an orchestrator besides its catalog, the same in every workflow of the organization (asserted there too). */
+const handling = ['workflow-selection-handling', 'step-resolution-handling', 'no-next-step-handling', 'reports-handling'].map(words);
+/** An entry of the log for a command that answers as it does when all is well. */
+const ran = (command: HarnessCommand, more: Omit<HarnessCall, 'command' | 'status'> = {}): HarnessCall => ({ command, status: harnessStatus[command], ...more });
+
+/**
+ * What the harness does around a step (saf-agentic-harness, def/core/spec.md; the boundaries as the adapter of the
+ * harness binds them, def/adapter/github-copilot/spec.md): before the agent writes a word, it resolves the step (3), its
+ * model (4), checks its preconditions as the step is dispatched (5), then opens the agent's session (0) with the step's
+ * instructions (6) and skills (7); once the agent has written, it has checked each write before it ran (8) and after
+ * (9), closed the session (11), checked the postconditions and promoted the step into the workspace (10). Each entry
+ * with what its report carries: the step, the conditions checked, the agent, the instructions, the skill; the
+ * privilege, the promotion. `times`: the same around each of several steps, the challenges of the experts.
+ */
+function opening(at: { step: string; before: string[]; instruction: string; workflow: string; agent?: string; skill?: string; times?: number }): HarnessCall[] {
+  const times = at.times ? { times: at.times } : {};
+  return [
+    ran('resolve-step', { fact: at.step, ...times }),
+    ran('resolve-step-model', times),
+    ran('check-step-preconditions', { ...(at.before.length ? { names: at.before } : {}), ...times }),
+    ran('start-session', { ...(at.agent ? { fact: at.agent } : {}), ...times }),
+    ran('resolve-step-instructions', { names: ['step contract', at.instruction, `${workflowName(at.workflow)} brief`], ...times }),
+    ran('resolve-step-skills', { ...(at.skill ? { fact: at.skill } : {}), ...times }),
+  ];
+}
+function closing(at: { privilege: string; after: string[]; times?: number }): HarnessCall[] {
+  const times = at.times ? { times: at.times } : {};
+  return [
+    ran('check-step-authorization', { fact: at.privilege, ...times }),
+    ran('check-step-artifact', times),
+    ran('end-session', times),
+    ran('check-step-postconditions', { fact: 'promoted', ...(at.after.length ? { names: at.after } : {}), ...times }),
+  ];
+}
+
 /**
  * The lines of a scene, in the order of the page: what the person says, and the workflow, in plain words. A loop
  * stops at the gate. The person's feedback comes next, as the part "feedback": the workflow runs again, with it as its
  * subject, up to a second gate; then their decision, as the part "decision". Without the script, the page reads them
  * all, one after the other: feedback at the first gate, acceptance at the second.
  *
- * No note says what the harness checked (Clément Cazaud, 4 December 2026: "drop this kind of info bubble: the scenario
- * must demonstrate these features concretely"): in every loop, an expert agent tries to edit the artifact itself, and
- * the harness denies the write, since no role of an expert grants it (docs/saf/agentic-harness/write-governance.md); the
- * expert's finding goes to the owner's agent, which answers it. What is recorded, the orchestrator says.
+ * The harness at work (Clément Cazaud, 4 December 2026: "drop this kind of info bubble: the scenario must demonstrate
+ * these features concretely"): in every loop, an expert agent tries to edit the artifact itself, and the harness denies
+ * the write, since no role of an expert grants it (the organization's access control list); the expert's finding goes
+ * to the owner's agent, which answers it. And, since 6 December 2026, what the harness does around every step, in
+ * notifications ("Source toi bien des specs pour précisément faire remonter ce qu'il fait à chaque commande, à chaque
+ * étape du workflow!"): the orchestrator's session opening at the person's first words; then, for each step, before
+ * the agent writes and once it has written; the denied write; and no next step, at the person's decision. Each relays
+ * the entries of the harness's log, a command and its status, and no sentence to the visitor (the same evening:
+ * "Elles ne parlent pas directement à l'utilisateur pour se vendre ! Elles disent ce qu'est en train de faire le
+ * harness, comme dans une telle réelle application"; what each command answered, in a sentence, until then). The run
+ * again on the feedback shows the same, at once: the visitor has seen them run. Every step of the run again is there,
+ * the revision included, as the harness resolves them all again. What is recorded, the owner's agent records, as the
+ * workflow that records it declares: an orchestrator writes nothing outside a step (function 8).
  */
 export function linesOf(scene: Scene): SessionLine[] {
   const workflow = safWorkflows[scene.workflow];
@@ -872,46 +985,107 @@ export function linesOf(scene: Scene): SessionLine[] {
   const owner = agentName(workflow.owner);
   const item = itemName(scene.slug);
   const lines: SessionLine[] = [];
+  type Part = Placed['part'];
+  const track = workflow.kind === 'loop' ? loopSteps : transitionSteps;
+  const place = (name: string, part?: Part) => ({ step: track.findIndex((entry) => entry.name === name) + 1, ...(part ? { part } : {}) });
+  /** A notification of the harness, at a step of the window (see `HarnessAct`). */
+  const notify = (act: HarnessAct, name: string, calls: HarnessCall[], part?: Part, brief = false) => {
+    lines.push({ kind: 'harness', act, calls, ...(brief ? { brief } : {}), ...place(name, part) });
+  };
+  /** An artifact by its kind, as the scene names its own: "Feature". */
+  const kindOf = (slug: string) => (slug === workflow.artifact && scene.artifact ? scene.artifact.kind : workflowName(slug));
+  const kind = kindOf(workflow.artifact);
+  /**
+   * An agent at a step, by its role: where it is the orchestrator's subagent, the orchestrator hands it the step first,
+   * in one line, as it hands the experts the review, so that it sits under the orchestrator, not under the harness. It
+   * is "your agent" where it is the person's own, the owner of the scene's workflow.
+   */
+  const acts = (name: string, slug: string, hands: string, text: string, part?: Part) => {
+    const nested = slug !== workflow.orchestrator;
+    if (nested) lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: hands, ...place(name, part) });
+    lines.push({ kind: 'agent', name: agentName(slug), role: slug === workflow.owner ? 'owner' : 'orchestrator', nested, text, ...place(name, part) });
+  };
+  /** The orchestrator's session, at the person's first words (functions 0 to 2): its agent, its instructions. */
+  const opensSession = () => notify('session', 'Ask', [
+    ran('start-session', { fact: orchestrator }),
+    ran('resolve-workflow-instructions', { names: [...handling, `${roleName(workflow.orchestrator)} catalog`] }),
+    ran('resolve-workflow-skills'),
+  ]);
+  /** What records the person's decision: a workflow of its own, its first step acted by its owner, then its Kanban. */
+  const records = (record: Recorded, part?: Part, brief = false) => {
+    const by = safWorkflows[record.workflow];
+    const actor = agentName(by.owner);
+    const its = kindOf(by.artifact);
+    const what = itemName(record.slug ?? scene.slug);
+    const first = { transition: 'Record transition', gate: 'Record decision', event: 'Record', loop: 'Draft' }[by.kind];
+    notify('opens', 'Record', opening({ step: `${workflowName(record.workflow)}: ${first}`, before: by.starts.map((slug) => conditionWords(slug, its)), instruction: instructionOf[by.kind], workflow: record.workflow, agent: actor, skill: roleName(by.owner) }), part, brief);
+    const done = by.kind === 'transition' ? `Recorded: ${what} is now ${record.to ?? scene.state}.` : `Recorded your decision on ${what}.`;
+    acts('Record', by.owner, `Your ${actor} records your decision.`, done, part);
+    notify('closes', 'Record', closing({ privilege: `${by.kind === 'gate' ? 'create' : 'update'} ${words(by.artifact)}`, after: [...by.checks, ...(by.authored ? ['owner-is-the-author'] : [])].map((slug) => conditionWords(slug, its)) }), part, brief);
+    if (by.kanban) {
+      const board = layers.find((layer) => layer.key === by.layer)!.kanban;
+      notify('opens', 'Record', opening({ step: 'Update kanban', before: [conditionWords(`after-${first.toLowerCase().replace(/ /g, '-')}`, 'Kanban')], instruction: instructionOf.kanban, workflow: record.workflow, agent: orchestrator, skill: roleName(by.orchestrator) }), part, true);
+      lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Re-rendered the ${board}: ${what} is in ${record.to ?? scene.state}.`, ...place('Record', part) });
+      notify('closes', 'Record', closing({ privilege: 'update kanban', after: [] }), part, true);
+    }
+  };
   if (scene.from) lines.push({ kind: 'from', profile: scene.from.profile, text: plain(scene.from.text), step: 1 });
   lines.push({ kind: 'you', text: plain(scene.ask), step: 1 });
+  opensSession();
   if (workflow.kind === 'loop') {
     const experts = workflow.experts;
-    const many = `${counts[experts.length]} expert agent${experts.length === 1 ? '' : 's'}`;
-    const drafter = workflow.owner === workflow.orchestrator ? 'I draft it' : `your ${owner} drafts it`;
-    const proposal = `Shall I run ${workflowName(scene.workflow)} on ${item}? ${capital(drafter)}, ${many} challenge it, then it comes back to you.`;
+    const nested = workflow.owner !== workflow.orchestrator;
+    const team = many(experts.length, 'expert agent');
+    const drafter = nested ? `your ${owner} drafts it` : 'I draft it';
+    const proposal = `Shall I run ${workflowName(scene.workflow)} on ${item}? ${capital(drafter)}, ${team} challenge it, then it comes back to you.`;
     lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: scene.intro ? `${plain(scene.intro)} ${proposal}` : proposal, step: 1 });
     lines.push({ kind: 'you', text: 'Yes.', step: 1 });
-    lines.push({ kind: 'agent', name: owner, role: 'owner', text: `${capital(plain(scene.drafted ?? 'drafted it'))}.`, step: step('Draft') });
-    const findings = scene.findings ?? [];
-    const rows = experts.map((expert) => {
-      const finding = findings.find((entry) => entry.by === expert);
-      return finding ? { expert, finding: finding.text, deferred: finding.deferred } : { expert };
-    });
-    lines.push({ kind: 'review', name: orchestrator, text: `${capital(many)} challenge the draft.`, rows, step: step('Challenge') });
     const artifact = scene.artifact!;
-    const overstep = findings.find((entry) => !entry.deferred) ?? findings[0];
-    if (overstep) lines.push({ kind: 'harness', text: `The ${agentName(overstep.by)} tried to edit the ${artifact.kind} directly: only your ${owner} may. Its finding goes to your agent instead.`, step: step('Challenge') });
-    lines.push({ kind: 'agent', name: owner, role: 'owner', text: answers(findings), step: step('Revise') });
+    const findings = scene.findings ?? [];
+    const authored = workflow.authored ? ['owner-is-the-author'] : [];
+    const named = (slugs: string[]) => slugs.map((slug) => conditionWords(slug, kind));
+    const step = (name: 'Draft' | 'Revise', resolved: string, before: string[]) => ({ step: resolved, before: named(before), instruction: instructionOf[name === 'Draft' ? 'draft' : 'revise'], workflow: scene.workflow, agent: owner, skill: roleName(workflow.owner) });
+    /** A run of the loop: the first, or the run again on the person's feedback, whose notifications come at once. */
+    const run = (part: Part, drafted: { hands: string; text: string }, review: ReviewRow[], answered: string, what: 'draft' | 'revision') => {
+      const brief = part === 'feedback';
+      const times = experts.length;
+      notify('opens', 'Draft', opening(step('Draft', `${workflowName(scene.workflow)}: Draft`, workflow.starts)), part, brief);
+      acts('Draft', workflow.owner, drafted.hands, drafted.text, part);
+      notify('closes', 'Draft', closing({ privilege: `${brief ? 'update' : 'create'} ${words(workflow.artifact)}`, after: named([...workflow.checks, ...authored]) }), part, brief);
+      // The challenges, a step for each expert, one after the other: the same commands around each, in one notification.
+      notify('opens', 'Challenge', opening({ step: 'Challenge', before: named(['after-draft']), instruction: instructionOf.challenge, workflow: scene.workflow, times }), part, brief);
+      lines.push({ kind: 'review', name: orchestrator, text: `${capital(team)} challenge the ${what}.`, rows: review, ...place('Challenge', part) });
+      const overstep = brief ? undefined : findings.find((entry) => !entry.deferred) ?? findings[0];
+      if (overstep) notify('denied', 'Challenge', [{ command: 'check-step-authorization', status: 'denied', by: agentName(overstep.by), fact: `missing privilege: update ${words(workflow.artifact)}` }], part);
+      notify('closes', 'Challenge', closing({ privilege: 'create challenge', after: named(['packet-targets-the-drafted-artifact']), times }), part, brief);
+      notify('opens', 'Revise', opening(step('Revise', 'Revise', experts.map((expert) => `after-challenge-${expert}`))), part, brief);
+      acts('Revise', workflow.owner, `Your ${owner} revises the ${what === 'draft' ? 'draft' : kind}.`, answered, part);
+      notify('closes', 'Revise', closing({ privilege: `update ${words(workflow.artifact)}`, after: named(['revises-the-drafted-artifact', 'every-packet-is-answered', ...authored]) }), part, brief);
+      // Every step of the run has delivered: the harness observes that there is no next step, and declares nothing done.
+      notify('returns', 'Decide', [{ command: 'resolve-step', status: 'no-next-step' }], part);
+    };
     const [accept, feedback] = scene.choices ?? ['Accept', 'Feedback'];
     const card = (facts: string[]) => ({ kind: artifact.kind, name: workflowName(scene.slug), facts });
-    lines.push({ kind: 'gate', name: orchestrator, text: plain(scene.gate ?? ''), round: 1, artifact: card(artifact.facts), choices: [accept, feedback], step: step('Decide') });
+    run(undefined, { hands: `Your ${owner} drafts the ${kind}.`, text: `${capital(plain(scene.drafted ?? 'drafted it'))}.` }, experts.map((expert) => {
+      const finding = findings.find((entry) => entry.by === expert);
+      return finding ? { expert, finding: finding.text, deferred: finding.deferred } : { expert };
+    }), answers(findings), 'draft');
+    lines.push({ kind: 'gate', name: orchestrator, text: plain(scene.gate ?? ''), round: 1, artifact: card(artifact.facts), choices: [accept, feedback], ...place('Decide') });
     // The visitor's feedback: the same workflow runs again, with it as its subject (docs/saf/usage.md, "The user gate").
     const given = scene.feedback!;
     lines.push({ kind: 'you', text: given.text, step: 1, part: 'feedback' });
     lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `${workflowName(scene.workflow)} runs again, with your feedback as its subject.`, step: 1, part: 'feedback' });
-    lines.push({ kind: 'agent', name: owner, role: 'owner', text: `${capital(given.revised)}.`, step: step('Draft'), part: 'feedback' });
-    lines.push({ kind: 'review', name: orchestrator, text: `${capital(many)} challenge the revision.`, rows: experts.map((expert) => ({ expert })), step: step('Challenge'), part: 'feedback' });
-    lines.push({ kind: 'gate', name: orchestrator, text: `Revised with your feedback, and challenged again. ${plain(scene.gate ?? '')}`, round: 2, artifact: card(given.facts ?? artifact.facts), choices: [accept], step: step('Decide'), part: 'feedback' });
+    run('feedback', { hands: `Your ${owner} revises the ${kind} with your feedback.`, text: `${capital(given.revised)}.` }, experts.map((expert) => ({ expert })), answers([]), 'revision');
+    lines.push({ kind: 'gate', name: orchestrator, text: `Revised with your feedback, and challenged again. ${plain(scene.gate ?? '')}`, round: 2, artifact: card(given.facts ?? artifact.facts), choices: [accept], ...place('Decide', 'feedback') });
     // The decision, and what records it.
-    lines.push({ kind: 'you', text: plain(scene.decision ?? `${accept}.`), step: step('Decide'), part: 'decision' });
-    const recorded = (scene.then ?? []).map((record) => (safWorkflows[record.workflow].kind === 'transition' ? `${itemName(record.slug ?? scene.slug)} is now ${record.to}.` : `your decision on ${itemName(record.slug ?? scene.slug)}.`));
-    if (recorded.length) lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Recorded: ${recorded.join(' ')}`, step: step('Record'), part: 'decision' });
-    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), step: step('Record'), part: 'decision' });
+    lines.push({ kind: 'you', text: plain(scene.decision ?? `${accept}.`), ...place('Decide', 'decision') });
+    (scene.then ?? []).forEach((record, index) => records(record, 'decision', index > 0));
+    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), ...place('Record', 'decision') });
   } else if (workflow.kind === 'transition') {
     lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Shall I record that ${item} is ${scene.state}?`, step: 1 });
     lines.push({ kind: 'you', text: 'Yes.', step: 1 });
-    lines.push({ kind: 'agent', name: orchestrator, role: 'orchestrator', text: `Recorded: ${item} is now ${scene.state}.`, step: 2 });
-    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), step: 2 });
+    records({ workflow: scene.workflow, to: scene.state });
+    if (scene.to) lines.push({ kind: 'to', profile: scene.to.profile, text: plain(scene.to.text), ...place('Record') });
   }
   return lines;
 }
