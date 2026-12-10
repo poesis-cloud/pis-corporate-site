@@ -12,6 +12,11 @@
  * drawn by a stand-in of the card (only its box and its opacity change), so the face itself never
  * distorts; with reduced motion, the card is simply on the table. Without this script every face
  * shows, one under the other, and the hand stays hidden.
+ *
+ * A face of the concerns opens on its synthesis; its points unfold under the button beneath its name, and fold again
+ * (Clément Cazaud, 10 December 2026: « Pour chaque carte sur laquelle on clique, on a la synthèse [...] il faudrait un
+ * moyen pour l'utilisateur, s'il souhaite encore en savoir davantage, de lui afficher le reste »). Each card picked
+ * opens folded.
  */
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -28,6 +33,20 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
   // Poesis" compares with, Clément Cazaud, 2 December 2026).
   const footnote = root.querySelector<HTMLElement>('[data-deck-footnote]');
   if (hands.length === 0 || !table || cards.length === 0 || cards.length !== faces.length) return;
+
+  // What unfolds the points of a face, where it has one: shown by the script, which alone can fold them.
+  const toggles = faces.map((face) => face.querySelector<HTMLButtonElement>('[data-deck-more]'));
+  const unfold = (index: number, open: boolean) => {
+    const toggle = toggles[index];
+    if (!toggle) return;
+    faces[index].classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggles.forEach((toggle, i) => {
+    if (!toggle) return;
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => unfold(i, toggle.getAttribute('aria-expanded') !== 'true'));
+  });
 
   for (const hand of hands) hand.setAttribute('role', 'tablist');
   cards.forEach((card, i) => {
@@ -120,6 +139,8 @@ document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
     const back = previous >= 0 ? boxOf(faces[previous]) : null;
     // The table takes the height of the card picked: eased from the height it had, so that the page slides.
     const before = table.offsetHeight;
+    // The card picked opens on its synthesis.
+    faces.forEach((_, i) => unfold(i, false));
     current = index;
     root.classList.add('has-card');
     cards.forEach((card, i) => {

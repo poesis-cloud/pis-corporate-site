@@ -12,14 +12,22 @@
  * which also moves the card from the row to the table. Without the script every face
  * shows, one under the other, and the hand stays hidden. The page has a weight budget, so the markup is
  * lean: each icon is in the page once, on its card of the hand, and the script copies it onto the face;
- * the marks come from the styles. The table of points writes its roles out (1 December 2026): laid out as a grid, it
- * lost its headers in Chromium, which read them as plain cells.
+ * the marks come from the styles.
  *
  * What "without Poesis" compares with is written once, after the faces, and the script moves it to the foot of the card
  * that is open (Clément Cazaud, 2 December 2026); without the script, it closes the faces shown one under the other.
  *
- * Each table holds the outcomes of the roadmap as well, said as done (Clément Cazaud, 4 December 2026: "the site of the
+ * Each card holds the outcomes of the roadmap as well, said as done (Clément Cazaud, 4 December 2026: "the site of the
  * target"; "I said to act as if it were done!"; src/data/outcomes.ts): no indicator row, no mark of a planned status.
+ *
+ * A card opens on its synthesis alone, its pain point and its outcome; its points unfold on demand, under a button
+ * beneath its name, and fold again (Clément Cazaud, 10 December 2026: « c'est un petit peu trop chargé [...] Pour chaque
+ * carte sur laquelle on clique, on a la synthèse, paint et outcome en synthèse. Et puis ensuite, il faudrait un moyen
+ * pour l'utilisateur, s'il souhaite encore en savoir davantage, de lui afficher le reste [...] Avec une animation quand
+ * on développe la synthèse. »). Without the script the points show, and the button stays hidden. The points are tiles,
+ * not the rows of a table (the same day: « serait-il possible et pertinent de présenter cela différemment que dans un
+ * tel tableau ? De manière plus sexy du moins ? »): a list, each point a tile under its name, what it is without Poesis
+ * and with it each read with its label, which the styles hide from the screen, where the marks say it.
  */
 import Icon from './Icon.astro';
 import { outcomeSuits, withoutPoesis } from '../data/outcomes.ts';
@@ -45,16 +53,18 @@ const fit = Math.max(...outcomeSuits.flatMap((suit) => suit.name.split(/\s+/).ma
           <p class="deck__no"><b>Pain points without Poesis</b> <strong>{suit.pain}</strong> {suit.painText}</p>
           <p class="deck__ok"><b>Outcomes with Poesis</b> {suit.gain}{suit.gainExample && <span class="deck__example">{suit.gainExample}</span>}</p>
         </div>
-        {/* The points, a table laid out as a grid (src/styles/site.css), which can make a browser forget it is one:
-            Chromium read its headers as plain cells (1 December 2026). Its roles are written out, so that a screen
-            reader hears each point with its sub-concern and its column; the first column is named "Concern", as on the
-            screen (Clément Cazaud, the same day: "Yes, fix them"). */}
-        <table class="deck__points" role="table">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">Concern</th><th role="columnheader">Pain points without Poesis</th><th role="columnheader">Outcomes with Poesis</th></tr></thead>
-          <tbody role="rowgroup">
-            {suit.points.map((point) => <tr role="row"><th role="rowheader">{point.name}</th><td role="cell">{point.without}</td><td role="cell">{point.with}</td></tr>)}
-          </tbody>
-        </table>
+        {/* What unfolds the points, and folds them again. */}
+        <button class="deck__more-toggle" type="button" data-deck-more aria-expanded="false" aria-controls={`outcome-${suit.key}-points`} hidden>
+          <span class="deck__more-label"><span class="deck__more-see">See</span><span class="deck__more-hide">Hide</span> details</span>
+        </button>
+        {/* The points, a tile each; how many there are lays the tiles out (src/styles/site.css). */}
+        <div class="deck__more" id={`outcome-${suit.key}-points`}>
+          <div class="deck__fold">
+            <ul class="deck__points" data-count={suit.points.length}>
+              {suit.points.map((point) => <li><h4>{point.name}</h4><p><b>Without Poesis:</b> {point.without}</p><p><b>With Poesis:</b> {point.with}</p></li>)}
+            </ul>
+          </div>
+        </div>
       </article>
     ))}
     <p class="deck__note" data-deck-footnote>{withoutPoesis}</p>

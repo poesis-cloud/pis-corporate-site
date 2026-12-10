@@ -23,9 +23,10 @@
   --flow-2: var(--accent-2);
   --flow-ink: var(--accent-ink);
   /* What a table of the site is drawn with (the face of an outcome, the cards of the solution): the band of a
-     heading, and the chevron behind which a property is indented, a drawing used as a mask. */
+     heading, and the chevron of a button that unfolds, a drawing used as a mask (down, once unfolded). */
   --band: rgba(255, 255, 255, .04);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
   --gov: #a5b4fc;
   --gov-soft: rgba(165, 180, 252, .12);
   --gov-line: rgba(165, 180, 252, .38);
@@ -2080,18 +2081,12 @@ h3.stack-gap {
   color: var(--muted);
 }
 
-/* A face of the outcomes is one table (Clément Cazaud, 30 November 2026: the attributes under the title of the card,
-   where the synthesis was; the synthesis over the columns it sums up): three columns, the title of the card over its
-   points, the pain point over what each point is without Poesis, the outcome over what it is with Poesis. The rows
-   of the points are laid on the same columns (--face-columns), so that each lines up under its head; the last one is
-   a little wider, what is had with Poesis being the longer to say, so that most points hold on a line. On a phone
-   (below) it is one column, as it was. */
+/* A face: all a card holds, on the table. Those of the community and of the grounding are cards of their own (--plain,
+   below); one of the concerns is laid on the table itself (below). */
 .deck__face {
-  --face-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 1.2fr);
-  --face-gap: 1.5rem;
   display: grid;
-  grid-template-columns: var(--face-columns);
-  gap: 1rem var(--face-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   align-items: start;
   padding: clamp(1.1rem, 2vw, 1.6rem);
   border: 1px solid color-mix(in srgb, var(--suit) 50%, transparent);
@@ -2107,9 +2102,31 @@ h3.stack-gap {
   outline-offset: 3px;
 }
 
-/* The title, the pain point and the outcome are the heads of the three columns: their block lets them through. */
+/* A face of the concerns (Clément Cazaud, 10 December 2026, seeing it as a table: « la synthèse est toujours un
+   tableau... Elle n'a pas à l'être... Le concern en question en titre, et 2 cartes pain point et outcome. See the
+   details non en CTA. les tuiles = des cartes comme les autres, comme celle du tableau global actuellement. Adapte bien
+   ergonomiquement le layer résultant »; then: « title the card with the concern or subconcern, in each card the pain
+   point and the outcome »): one card, titled with the concern, holding its pain point and its outcome side by side;
+   under it, a link that unfolds its points, a card each, titled with its sub-concern, holding its own (below); at its
+   foot, what "without Poesis" compares with. Cards in a card would be one frame too many: the face has none of its
+   own. Its blocks set their own spaces, so that the folded points take none. */
+.deck__face:not(.deck__face--plain) {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .deck__sum {
-  display: contents;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem 2rem;
+  padding: 1.1rem 1.25rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
 }
 
 /* The title of a face, of the size of the concerns' (Clément Cazaud, 5 December 2026: "The DNA section content cards
@@ -2122,12 +2139,100 @@ h3.stack-gap {
   font-size: var(--text-xl);
 }
 
-.deck__no {
-  grid-column: 2;
+.deck__sum .deck__title {
+  grid-column: 1 / -1;
 }
 
-.deck__ok {
-  grid-column: 3;
+/* The link that unfolds the points: words in the colour of a link, not a button; its chevron points down while the
+   points are unfolded (another drawing: nothing in a deck is turned). As tall as a finger needs. */
+.deck__more-toggle {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  margin: .3rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 var(--text-sm)/1.2 var(--font-sans);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.deck__more-toggle[hidden] {
+  display: none;
+}
+
+.deck__more-toggle::before {
+  content: "";
+  flex: none;
+  width: .7rem;
+  height: .7rem;
+  background: currentColor;
+  -webkit-mask: var(--chevron) center / contain no-repeat;
+  mask: var(--chevron) center / contain no-repeat;
+}
+
+.deck__more-toggle[aria-expanded='true']::before {
+  -webkit-mask-image: var(--chevron-down);
+  mask-image: var(--chevron-down);
+}
+
+.deck__more-toggle:hover .deck__more-label {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.deck__more-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.deck__more-toggle[aria-expanded='true'] .deck__more-see,
+.deck__more-toggle:not([aria-expanded='true']) .deck__more-hide {
+  display: none;
+}
+
+/* The points, folded: their room opens as they unfold, the page sliding with it, and they come in one after the
+   other; folded, they are out of reach. Without the script they show. */
+.deck__more {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+}
+
+.deck__fold {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.deck.is-enhanced .deck__more {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.deck.is-enhanced .deck__fold {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .25s ease, visibility 0s .5s;
+}
+
+.deck.is-enhanced .deck__face.is-open .deck__more {
+  grid-template-rows: 1fr;
+}
+
+.deck.is-enhanced .deck__face.is-open .deck__fold {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .2s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck.is-enhanced .deck__more,
+  .deck.is-enhanced .deck__fold {
+    transition: none;
+  }
 }
 
 .deck__suit {
@@ -2150,17 +2255,14 @@ h3.stack-gap {
   height: 1.35rem;
 }
 
-/* The pain point and the outcome, as the former outcomes drew them: a tinted box each, its mark
-   (the glyph of .outcomes__mark, as a mask) and its label over the words. */
+/* The pain point and the outcome of a concern, in its card: each behind its mark (the glyph of .outcomes__mark, as a
+   mask), its label over its words; no box of its own, the card being one (tinted boxes until 10 December 2026). */
 .deck__no,
 .deck__ok {
   --tone: var(--verdict-no);
   position: relative;
   margin: 0;
-  padding: .7rem .85rem .75rem 2.6rem;
-  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--tone) 5%, transparent);
+  padding-left: 2.1rem;
   font-size: var(--text-md);
   line-height: 1.5;
   color: var(--ink-soft);
@@ -2168,26 +2270,26 @@ h3.stack-gap {
 
 .deck__ok {
   --tone: var(--verdict-ok);
-  border-color: color-mix(in srgb, var(--tone) 28%, transparent);
-  background: color-mix(in srgb, var(--tone) 7%, transparent);
   color: var(--ink);
 }
 
-.deck__no {
+.deck__no,
+.deck__points p {
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E");
 }
 
-.deck__ok {
+.deck__ok,
+.deck__points p + p {
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8.2'/%3E%3C/svg%3E");
 }
 
-/* The disc of the mark, then its glyph in the tone of the box. */
+/* The disc of the mark, at the height of the label, then its glyph in its tone. */
 .deck__no::before,
 .deck__ok::before {
   content: "";
   position: absolute;
-  top: .72rem;
-  left: .8rem;
+  top: -.18rem;
+  left: 0;
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 50%;
@@ -2198,8 +2300,8 @@ h3.stack-gap {
 .deck__ok::after {
   content: "";
   position: absolute;
-  top: .93rem;
-  left: 1.01rem;
+  top: .03rem;
+  left: .21rem;
   width: .88rem;
   height: .88rem;
   background: var(--tone);
@@ -2233,12 +2335,10 @@ h3.stack-gap {
   color: var(--muted);
 }
 
-/* What every card compares with, at the foot of the card that is open (src/scripts/outcome-deck.ts moves it there):
-   under the columns it qualifies. Before a card is open it waits; without the script it closes the faces. */
+/* What every card compares with, at the foot of the card that is open (src/scripts/outcome-deck.ts moves it there).
+   Before a card is open it waits; without the script it closes the faces. */
 .deck__note {
-  grid-column: 2 / -1;
-  grid-row: 3;
-  margin: 0;
+  margin: .9rem 0 0;
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--muted);
@@ -2254,33 +2354,83 @@ h3.stack-gap {
   display: none;
 }
 
+/* The details of a concern as tiles, not as the rows of a table (Clément Cazaud, 10 December 2026: « serait-il
+   possible et pertinent de présenter cela différemment que dans un tel tableau ? De manière plus sexy du moins ? »).
+   A tile is one point: its name, then what it is without Poesis and what it is with it, each behind the mark of its
+   card above, the two marks joined by a line that runs from the one to the other. The tiles fill their rows
+   (below). "Without Poesis" and "With Poesis" are read by a screen reader; on the screen the marks say them. */
 .deck__points {
-  display: block;
-  grid-column: 1 / -1;
-  grid-row: 2;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.deck__points tbody {
-  display: block;
-}
-
-.deck__points tbody tr {
+  --mark: 1.2rem;
   display: grid;
-  grid-template-columns: var(--face-columns);
-  column-gap: var(--face-gap);
-  border-top: 1px solid var(--line);
+  gap: .6rem;
+  margin: 0;
+  padding: .35rem 0 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
-.deck__points th,
-.deck__points td {
-  padding: .5rem 0;
-  text-align: left;
+/* A tile is a card as every card of the site is (the same day: « des cartes comme les autres »; the skin draws it). */
+.deck__points > li {
+  min-width: 0;
+  padding: .85rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
 }
 
-/* The names of the columns are read by a screen reader; on the screen the heads above say them. */
-.deck__points thead {
+.deck__points h4 {
+  margin: 0 0 .55rem;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.deck__points p {
+  --tone: var(--verdict-no);
+  position: relative;
+  margin: 0;
+  padding-left: calc(var(--mark) + .6rem);
+  color: var(--ink-soft);
+}
+
+/* The way from the one to the other: a line from under the mark of "without" down to the mark of "with", turning from
+   the tone of the one to the tone of the other. */
+.deck__points p:first-of-type {
+  padding-bottom: .6rem;
+  background: linear-gradient(color-mix(in srgb, var(--verdict-no) 40%, transparent), color-mix(in srgb, var(--verdict-ok) 65%, transparent)) no-repeat calc(var(--mark) / 2 - .5px) calc(var(--mark) + .2rem) / 1px calc(100% - var(--mark) - .2rem);
+}
+
+.deck__points p + p {
+  --tone: var(--verdict-ok);
+  color: var(--ink);
+}
+
+.deck__points p::before {
+  content: "";
+  position: absolute;
+  top: .05rem;
+  left: 0;
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.deck__points p::after {
+  content: "";
+  position: absolute;
+  top: calc(.05rem + var(--mark) * .2);
+  left: calc(var(--mark) * .2);
+  width: calc(var(--mark) * .6);
+  height: calc(var(--mark) * .6);
+  background: var(--tone);
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+
+.deck__points b {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2289,158 +2439,22 @@ h3.stack-gap {
   white-space: nowrap;
 }
 
-.deck__points tbody th {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.deck__points td:nth-child(2) {
-  color: var(--ink-soft);
-}
-
-.deck__points td:nth-child(3) {
-  color: var(--ink);
-}
-
-/* From a tablet up, a face of the outcomes is one table, edge to edge of its card (Clément Cazaud, 30 November 2026:
-   the whole of the "without" and "with" columns in their colour, under their heading; the properties indented under
-   the name of the card, behind an indent mark; the synthesis, the first row, the one noticed first; then: the lines
-   running on from left to right, the first column with its heading too, no icon, the whole consistent).
-   - Three columns side by side, each under a heading in a band of the same height and the same letters: "Outcome",
-     "Without Poesis", "With Poesis". The first has no tint, the two others theirs, from the band to the last row.
-   - Every row is ruled by one hairline that runs across the three columns, and the columns are set apart by one
-     hairline each: the same line everywhere, a firmer one under the headings and under the synthesis.
-   - The first row is the synthesis: the name of the card, then what it is without and with Poesis, in the size and
-     the ink of a sentence one reads. The rows under it are its properties, indented behind a chevron, smaller and
-     softer.
-   The heading of the first column is drawn by the styles; a screen reader has the names of the columns of the table
-   itself. */
+/* From a tablet up, the tiles fill their rows: three to a row, two where a row would hold fewer, so that each row is
+   full (four points: two and two; five: two, then three). A face of the concerns was one table from 30 November to
+   10 December 2026: its name, its pain point and its outcome the heads of three columns, its points the rows. */
 @media (min-width: 760px) {
-  .deck__face:not(.deck__face--plain) {
-    --face-pad: 1rem;
-    gap: 0;
-    padding: 0;
-    overflow: hidden;
+  .deck__points {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .75rem;
   }
 
-  /* The first cell of the first row: the heading of the column, then the name of the card. */
-  .deck__face:not(.deck__face--plain) .deck__title {
-    display: block;
-    align-self: stretch;
-    margin: 0;
-    padding: 0 var(--face-pad) .85rem;
-    font-size: var(--text-xl);
-    line-height: 1.5rem;
+  .deck__points > li {
+    grid-column: span 2;
   }
 
-  .deck__face:not(.deck__face--plain) .deck__title::before {
-    content: "Concern";
-    content: "Concern" / "";
-    display: block;
-    margin: 0 calc(-1 * var(--face-pad)) .7rem;
-    padding: .6rem var(--face-pad) .55rem;
-    border-bottom: 1px solid var(--line-strong);
-    background: var(--band);
-    font: 600 var(--text-xs)/1.3 var(--font-mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  /* The two other cells of the first row: the heading of the column, with its mark, then its synthesis. (Written
-     under the face, so that it also holds in the light theme, whose rules for these boxes weigh more than a class.) */
-  .deck__face:not(.deck__face--plain) .deck__no,
-  .deck__face:not(.deck__face--plain) .deck__ok {
-    align-self: stretch;
-    padding: 0 var(--face-pad) .85rem;
-    border: 0;
-    border-left: 1px solid var(--line);
-    border-radius: 0;
-    font-size: var(--text-base);
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .deck__no b,
-  .deck__ok b {
-    margin: 0 calc(-1 * var(--face-pad)) .7rem;
-    padding: .6rem var(--face-pad) .55rem 2.75rem;
-    border-bottom: 1px solid var(--line-strong);
-    background: color-mix(in srgb, var(--tone) 9%, transparent);
-    font-size: var(--text-xs);
-    font-weight: 600;
-  }
-
-  .deck__ok b {
-    background: color-mix(in srgb, var(--tone) 10%, transparent);
-  }
-
-  /* The mark of a column, in the band of its heading. */
-  .deck__no::before,
-  .deck__ok::before {
-    top: .42rem;
-    left: var(--face-pad);
-  }
-
-  .deck__no::after,
-  .deck__ok::after {
-    top: .63rem;
-    left: calc(var(--face-pad) + .21rem);
-  }
-
-  /* A row: one hairline from the left edge of the card to the right; the first, under the synthesis, firmer. */
-  .deck__points tbody tr {
-    column-gap: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .deck__points tbody tr:first-child {
-    border-top-color: var(--line-strong);
-  }
-
-  .deck__points tbody th,
-  .deck__points tbody td {
-    padding: .5rem var(--face-pad);
-  }
-
-  /* A point, in its column: the tint of the column, behind the hairline that sets the column apart. */
-  .deck__points tbody td {
-    border-left: 1px solid var(--line);
-    background: color-mix(in srgb, var(--verdict-no) 5%, transparent);
-    color: var(--ink-soft);
-  }
-
-  .deck__points tbody td:nth-child(3) {
-    background: color-mix(in srgb, var(--verdict-ok) 7%, transparent);
-  }
-
-  /* A property: under the name of the card, indented behind a chevron (Clément Cazaud, 30 November 2026), drawn by
-     the styles at the height of its first line. */
-  .deck__points tbody th {
-    position: relative;
-    padding-left: calc(var(--face-pad) + 1.3rem);
-    font-weight: 500;
-    color: var(--ink-soft);
-  }
-
-  /* The chevron is a drawing used as a mask (--chevron), in the ink of a label: nothing in a deck is turned. */
-  .deck__points tbody th::before {
-    content: "";
-    position: absolute;
-    top: calc(.5rem + .725em - .4rem);
-    left: var(--face-pad);
-    width: .8rem;
-    height: .8rem;
-    background: var(--muted);
-    -webkit-mask: var(--chevron) center / contain no-repeat;
-    mask: var(--chevron) center / contain no-repeat;
-  }
-
-  /* What qualifies an outcome: a last row, across the card. */
-  .deck__note {
-    grid-column: 1 / -1;
-    padding: .6rem var(--face-pad) .7rem;
-    border-top: 1px solid var(--line);
+  .deck__points[data-count='4'] > li,
+  .deck__points[data-count='5'] > li:nth-child(-n + 2) {
+    grid-column: span 3;
   }
 }
 
@@ -2496,22 +2510,36 @@ h3.stack-gap {
   gap: .9rem;
 }
 
-/* Once turned over, the face shows what it holds, line after line. */
+/* Once turned over, the face shows what it holds, line after line; its points, folded, wait for the button. */
 @media (prefers-reduced-motion: no-preference) {
-  .deck__face.is-dealt .deck__sum > *,
-  .deck__face.is-dealt tbody tr {
+  .deck__face.is-dealt .deck__sum > * {
     animation: deck-in .38s cubic-bezier(.2, .8, .2, 1) both;
   }
 
   .deck__face.is-dealt .deck__sum > :nth-child(2) { animation-delay: .06s; }
   .deck__face.is-dealt .deck__sum > :nth-child(3) { animation-delay: .12s; }
   .deck__face.is-dealt .deck__sum > :nth-child(4) { animation-delay: .18s; }
-  .deck__face.is-dealt tbody tr:nth-child(1) { animation-delay: .14s; }
-  .deck__face.is-dealt tbody tr:nth-child(2) { animation-delay: .2s; }
-  .deck__face.is-dealt tbody tr:nth-child(3) { animation-delay: .26s; }
-  .deck__face.is-dealt tbody tr:nth-child(4) { animation-delay: .32s; }
-  .deck__face.is-dealt tbody tr:nth-child(5) { animation-delay: .38s; }
-  .deck__face.is-dealt tbody tr:nth-child(n+6) { animation-delay: .44s; }
+
+  .deck__face.is-dealt .deck__more-toggle {
+    animation: deck-in .38s .16s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  /* Unfolded, the points come in one after the other, as the room opens. */
+  .deck.is-enhanced .deck__face.is-open .deck__points > li {
+    animation: deck-unfold .42s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(1) { animation-delay: .06s; }
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(2) { animation-delay: .11s; }
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(3) { animation-delay: .16s; }
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(4) { animation-delay: .21s; }
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(5) { animation-delay: .26s; }
+  .deck.is-enhanced .deck__face.is-open .deck__points > li:nth-child(n+6) { animation-delay: .31s; }
+}
+
+@keyframes deck-unfold {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes deck-in {
@@ -2522,7 +2550,7 @@ h3.stack-gap {
 /* Between a phone and a laptop, four columns: the outcomes' eight cards are two rows of four (in one row, their
    names would not fit whole, 28 November 2026); the community's hands, one under the other, a row of five each, with
    no card alone on a second row (Clément Cazaud, 2 December 2026). The cards are then as tall as their content needs.
-   The first column of a face is narrower. */
+   The tiles of the points two to a row. */
 @media (min-width: 760px) and (max-width: 959px) {
   .deck__hand {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2537,9 +2565,13 @@ h3.stack-gap {
     min-height: 7.5rem;
   }
 
-  .deck__face {
-    --face-columns: minmax(0, 9.5rem) minmax(0, 1fr) minmax(0, 1fr);
-    --face-gap: 1rem;
+  /* The tiles two to a row; of five, the first across the two. */
+  .deck__points > li {
+    grid-column: span 3;
+  }
+
+  .deck__points[data-count='5'] > li:first-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2590,47 +2622,20 @@ h3.stack-gap {
     letter-spacing: .02em;
   }
 
-  .deck__face {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  /* The name over the pain point, over the outcome, their marks joined as in a card of the points. */
   .deck__sum {
-    display: grid;
-    gap: .7rem;
-  }
-
-  .deck__title {
-    margin-bottom: .2rem;
-  }
-
-  .deck__no,
-  .deck__ok,
-  .deck__note,
-  .deck__points {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .deck__points tbody tr {
     grid-template-columns: minmax(0, 1fr);
-    gap: .3rem;
-    padding: .7rem 0;
+    row-gap: 0;
+    padding: 1rem 1rem 1.1rem;
   }
 
-  .deck__points th,
-  .deck__points td {
-    display: block;
-    padding: 0;
+  .deck__sum .deck__title {
+    margin-bottom: .9rem;
   }
 
-  .deck__points td::before {
-    content: "✗  ";
-    color: var(--verdict-no);
-  }
-
-  .deck__points td:nth-child(3)::before {
-    content: "✓  ";
-    color: var(--verdict-ok);
+  .deck__sum .deck__no {
+    padding-bottom: .9rem;
+    background: linear-gradient(color-mix(in srgb, var(--verdict-no) 40%, transparent), color-mix(in srgb, var(--verdict-ok) 65%, transparent)) no-repeat calc(.65rem - .5px) 1.25rem / 1px calc(100% - 1.45rem);
   }
 }
 

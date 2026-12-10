@@ -221,10 +221,14 @@
 }
 
 /* Panels: a hairline, crop marks at the corners, the ground showing through. */
-:root[data-design="instrument"] :is(.kc-entry, .path5, .offer-card, .ins-feature, .ins-thesis, .ins-pager__link, .think-therapy__grid > li, .deck__face, .card) {
+:root[data-design="instrument"] :is(.kc-entry, .path5, .offer-card, .ins-feature, .ins-thesis, .ins-pager__link, .think-therapy__grid > li, .deck__face--plain, .deck--concerns .deck__sum, .deck__points > li, .card) {
   border: 1px solid var(--line-strong);
   background: var(--ticks), var(--card-bg);
 }
+
+/* The concerns (Clément Cazaud, 10 December 2026: « des cartes comme les autres »; « title the card with the concern
+   or subconcern, in each card the pain point and the outcome »): the concern open is no panel of its own (site.css);
+   its card, titled with the concern, and those of its points, titled with theirs, are panels as every panel is (above). */
 
 :root[data-design="instrument"] :is(.kc-entry, .ins-thesis, .ins-pager__link):hover {
   border-color: var(--accent);

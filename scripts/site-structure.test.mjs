@@ -1127,8 +1127,9 @@ builtTest('the home page states the offer with its category, opens on getting st
   assert.deepEqual(handCards.map((node) => [node.tagName, attr(node, 'type'), clean(text(node)), attr(node, 'class'), elements(node, (child) => child.tagName === 'svg').length]), suitNames.map((name) => ['button', 'button', name, 'deck__card', 1]));
   assert.match(read('../src/styles/site.css'), /\.deck \{\n  --suit: var\(--accent\);/);
   assert.doesNotMatch(read('../src/styles/site.css'), /\.s-[a-z]+ \{ --suit/);
-  // Only the table of each face writes roles in the page (below).
-  assert.equal(elements(deck, (node) => hasAttr(node, 'role') && !['table', 'thead', 'tbody', 'tr', 'th', 'td'].includes(node.tagName)).length, 0);
+  // No role is written in the page: the script gives the cards and the faces theirs, and the points are a list, not a
+  // table whose roles a browser could forget (Clément Cazaud, 10 December 2026: tiles instead of the table).
+  assert.equal(elements(deck, (node) => hasAttr(node, 'role')).length, 0);
   // The table: a face per class, its pain point (the CRO's words) and its outcome, then its points, each without and with
   // Poesis. Each icon is in the page once, on its card: the script copies it onto the face.
   const deckFaces = elements(deck, (node) => hasAttr(node, 'data-deck-face'));
@@ -1137,24 +1138,26 @@ builtTest('the home page states the offer with its category, opens on getting st
   for (const face of deckFaces) {
     // The two columns headed for what they hold (Clément Cazaud, 1 December 2026).
     assert.deepEqual(['deck__no', 'deck__ok'].map((name) => clean(text(first(elements(face, (node) => hasClass(node, name))[0], 'b')))), ['Pain points without Poesis', 'Outcomes with Poesis'], attr(face, 'id'));
-    assert.deepEqual(elements(first(face, 'thead'), (node) => node.tagName === 'th').map((node) => clean(text(node))), ['Concern', 'Pain points without Poesis', 'Outcomes with Poesis']);
-    // The table's roles written out (Clément Cazaud, 1 December 2026: "Yes, fix them"): laid out as a grid, it lost its
-    // headers in Chromium, which read them as plain cells; a screen reader hears each point with its sub-concern and its
-    // column.
-    const points = first(face, 'table');
-    assert.equal(attr(points, 'role'), 'table', attr(face, 'id'));
-    assert.deepEqual(elements(points, (node) => node.tagName === 'thead' || node.tagName === 'tbody').map((node) => attr(node, 'role')), ['rowgroup', 'rowgroup'], attr(face, 'id'));
-    assert.ok(elements(points, (node) => node.tagName === 'tr').every((row) => attr(row, 'role') === 'row'), attr(face, 'id'));
-    assert.ok(elements(first(face, 'thead'), (node) => node.tagName === 'th').every((cell) => attr(cell, 'role') === 'columnheader'), attr(face, 'id'));
-    assert.ok(elements(first(face, 'tbody'), (node) => node.tagName === 'th').every((cell) => attr(cell, 'role') === 'rowheader'), attr(face, 'id'));
-    assert.ok(elements(points, (node) => node.tagName === 'td').every((cell) => attr(cell, 'role') === 'cell'), attr(face, 'id'));
-    for (const row of elements(first(face, 'tbody'), (node) => node.tagName === 'tr')) assert.ok(elements(row, (node) => node.tagName === 'td').every((cell) => clean(text(cell)).length > 10), attr(face, 'id'));
+    // The points, a tile each (10 December 2026): its name a heading under the card's, then what it is without Poesis and
+    // what it is with it, each read with its label, which the styles hide from the screen, where the marks say it.
+    const points = first(face, 'ul');
+    assert.ok(hasClass(points, 'deck__points'), attr(face, 'id'));
+    const tiles = elements(points, (node) => node.tagName === 'li');
+    assert.equal(attr(points, 'data-count'), String(tiles.length), attr(face, 'id'));
+    // The styles fill the rows of four, five or six tiles; another count would leave a row with a hole.
+    assert.ok([4, 5, 6].includes(tiles.length), attr(face, 'id'));
+    for (const tile of tiles) {
+      assert.deepEqual(tile.childNodes.filter((node) => node.tagName).map((node) => node.tagName), ['h4', 'p', 'p'], attr(face, 'id'));
+      const [no, ok] = elements(tile, (node) => node.tagName === 'p');
+      assert.deepEqual([no, ok].map((part) => clean(text(first(part, 'b')))), ['Without Poesis:', 'With Poesis:'], attr(face, 'id'));
+      assert.ok([no, ok].every((part) => clean(text(part)).length > 25), attr(face, 'id'));
+    }
     assert.equal(elements(face, (node) => node.tagName === 'svg').length, 0, attr(face, 'id'));
   }
   // Each table lists the points of its concern, the outcomes of the roadmap among them, said as done (Clément Cazaud,
   // 4 December 2026: "the site of the target"; that evening: "why write things as planned? I said to act as if it were
   // done!"): no indicator row and no mark of a planned status. Sovereignty says the AI assistants the organization runs in.
-  assert.deepEqual(deckFaces.map((face) => elements(first(face, 'tbody'), (node) => node.tagName === 'th').map((node) => clean(text(node)))), [
+  assert.deepEqual(deckFaces.map((face) => elements(first(face, 'ul'), (node) => node.tagName === 'h4').map((node) => clean(text(node)))), [
     ['Drafting', 'Reviewing', 'Handing over', 'Your tools', 'Your method', 'Improvement'],
     ['Context size', 'Failed runs', 'Rework', 'Context budget', 'Model choice'],
     ['Structure', 'Standards', 'Challenge', 'Records in your tools', 'Contracts'],
@@ -2703,7 +2706,7 @@ builtTest('every section of the main pages has an eyebrow for orientation and a 
   assert.ok(elements(mainOf(built('/')), (node) => node.tagName === 'h2' && clean(text(node)).includes('agentic framework')).length + elements(mainOf(built('/')), (node) => node.tagName === 'h2' && clean(text(node)).includes(safFullName)).length >= 1);
 });
 
-test('a card is as tall in the two decks, the concerns filling their row, and a face of the outcomes is one table of three columns', () => {
+test('a card is as tall in the two decks, the concerns filling their row, and a concern open is a card titled with it', () => {
   const css = read('../src/styles/site.css');
   // Clément Cazaud, 30 November 2026: the cards of the outcomes and of the community the same size, those of the
   // community having been too big. A card is one of the columns the screen gives a deck: ten on a wide screen, where
@@ -2724,56 +2727,97 @@ test('a card is as tall in the two decks, the concerns filling their row, and a 
   assert.match(css, /@media \(min-width: 1200px\) \{\n  \.deck--concerns \.deck__hand \{\n    container-type: inline-size;\n    grid-template-columns: repeat\(8, minmax\(0, 1fr\)\);\n  \}\n\n  \.deck--concerns \.deck__card \{\n    aspect-ratio: auto;\n    height: calc\(\(100cqw - 8 \* \.75rem - 1\.5rem\) \/ 10 \* 1\.25\);/);
   assert.match(read('../src/components/OutcomeDeck.astro'), /<div class="deck deck--concerns" data-deck /);
 
-  // The same day: the attributes under the title of the card, where the synthesis was; the synthesis over the columns
-  // it sums up. The rows of the points are laid on the columns of the face, so that each lines up under its head.
-  assert.match(css, /\n\.deck__face \{\n  --face-columns: minmax\(0, 13rem\) minmax\(0, 1fr\) minmax\(0, 1\.2fr\);\n  --face-gap: 1\.5rem;\n  display: grid;\n  grid-template-columns: var\(--face-columns\);/);
-  assert.match(css, /\n\.deck__sum \{\n  display: contents;\n\}/);
-  assert.match(css, /\n\.deck__no \{\n  grid-column: 2;\n\}\n\n\.deck__ok \{\n  grid-column: 3;\n\}/);
-  assert.match(css, /\n\.deck__points \{\n  display: block;\n  grid-column: 1 \/ -1;\n  grid-row: 2;/);
-  assert.match(css, /\n\.deck__points tbody tr \{\n  display: grid;\n  grid-template-columns: var\(--face-columns\);\n  column-gap: var\(--face-gap\);/);
-  // The names of the columns stay for a screen reader; on the screen the heads say them.
-  assert.match(css, /\n\.deck__points thead \{\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;/);
-  // The same day, seeing it: the whole of the "without" and "with" columns in their colour, under their heading; the
-  // properties indented under the name of the card, behind an indent mark; the synthesis, the first row, noticed first.
-  // Then: the lines running on from left to right, the first column with its heading too, no icon, the whole consistent.
-  const table = css.slice(css.indexOf('/* From a tablet up, a face of the outcomes is one table'), css.indexOf('/* The community as a deck'));
-  // One table, edge to edge of its card, its columns side by side.
-  assert.match(table, /@media \(min-width: 760px\) \{\n  \.deck__face:not\(\.deck__face--plain\) \{[^}]*gap: 0;\n    padding: 0;/);
-  // Three headings in bands of the same letters and the same height: the first drawn by the styles over the name of
-  // the card, the two others the labels of the boxes.
-  const band = (rule) => ['padding: .6rem var(--face-pad) .55rem', 'border-bottom: 1px solid var(--line-strong);'].every((part) => rule.includes(part));
-  const heading = table.match(/\.deck__title::before \{([^}]*)\}/)[1];
-  // The first column is headed by what the section is now named for (Clément Cazaud, 1 December 2026: "the concerns").
-  assert.ok(heading.includes('content: "Concern" / "";') && band(heading) && heading.includes('font: 600 var(--text-xs)/1.3 var(--font-mono);'));
-  const labels = table.match(/\.deck__no b,\n  \.deck__ok b \{([^}]*)\}/)[1];
-  assert.ok(band(labels) && labels.includes('font-size: var(--text-xs);') && labels.includes('font-weight: 600;'));
-  // The first row is the synthesis, in the size and the ink of a sentence; the points under it are smaller and softer.
-  assert.match(table, /\.deck__face:not\(\.deck__face--plain\) \.deck__no,\n  \.deck__face:not\(\.deck__face--plain\) \.deck__ok \{[^}]*border: 0;\n    border-left: 1px solid var\(--line\);[^}]*font-size: var\(--text-base\);[^}]*color: var\(--ink\);/);
+  // A face of the concerns was one table of three columns from 30 November 2026 (the name, the pain point and the
+  // outcome its heads, the points its rows). On 10 December, seeing it: « la synthèse est toujours un tableau... Elle
+  // n'a pas à l'être... Le concern en question en titre, et 2 cartes pain point et outcome. See the details non en CTA.
+  // les tuiles = des cartes comme les autres, comme celle du tableau global actuellement. »; then: « title the card with
+  // the concern or subconcern, in each card the pain point and the outcome »
+  assert.doesNotMatch(css, /--face-columns|--face-gap|--face-pad|\.deck__title::before|\.deck__points (tbody|thead|th|td)\b/);
+  // The face has no frame of its own, that would hold cards in a card; its blocks set their spaces.
+  assert.match(css, /\n\.deck__face:not\(\.deck__face--plain\) \{\n  gap: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: none;\n  box-shadow: none;\n\}/);
+  // One card, titled with the concern, holding its pain point and its outcome side by side; they have no box of their
+  // own, the card being one.
+  assert.match(css, /\n\.deck__sum \{\n  display: grid;\n  grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\n  gap: \.9rem 2rem;\n  padding: 1\.1rem 1\.25rem 1\.3rem;\n  border: 1px solid var\(--line\);\n  border-radius: var\(--radius-md\);\n  background: var\(--card-bg\);\n\}/);
+  assert.match(css, /\n\.deck__sum \.deck__title \{\n  grid-column: 1 \/ -1;\n\}/);
+  assert.match(css, /\n\.deck__no,\n\.deck__ok \{\n  --tone: var\(--verdict-no\);\n  position: relative;\n  margin: 0;\n  padding-left: 2\.1rem;/);
+  assert.doesNotMatch(css.match(/\n\.deck__no,\n\.deck__ok \{([^}]*)\}/)[1], /border|background/);
+  const skin = read('../src/styles/designs/instrument.css');
+  // In the skin, the card of the concern and those of its points are panels as every panel is; a face of the community
+  // or of the grounding stays a panel, one of the concerns does not.
+  assert.match(skin, /:is\([^)]*\.deck__face--plain, \.deck--concerns \.deck__sum, \.deck__points > li, \.card\) \{\n  border: 1px solid var\(--line-strong\);\n  background: var\(--ticks\), var\(--card-bg\);/);
+  assert.doesNotMatch(skin, /:is\([^)]*\.deck__face,|--tone-wash/);
   assert.match(css, /\n\.deck__points \{[^}]*font-size: var\(--text-sm\);/);
-  // One hairline rules a row from the left edge of the card to the right, across the three columns; one sets a column
-  // apart; the columns keep their tint down to the last row.
-  assert.match(table, /\.deck__points tbody tr \{\n    column-gap: 0;\n    border-top: 1px solid var\(--line\);/);
-  assert.match(table, /\.deck__points tbody td \{\n    border-left: 1px solid var\(--line\);\n    background: color-mix\(in srgb, var\(--verdict-no\) 5%, transparent\);\n    color: var\(--ink-soft\);/);
-  assert.match(table, /\.deck__points tbody td:nth-child\(3\) \{\n    background: color-mix\(in srgb, var\(--verdict-ok\) 7%, transparent\);/);
-  assert.doesNotMatch(table, /border-(top|bottom|left|inline)[a-z-]*: 1px solid rgba/);
-  // A property is indented behind a chevron drawn by the styles, under the name of the card.
-  assert.match(table, /\.deck__points tbody th \{[^}]*padding-left: calc\(var\(--face-pad\) \+ 1\.3rem\);/);
+  // The chevron, a drawing used as a mask, now that of the link which unfolds the points.
   assert.match(css, /\n  --chevron: url\("data:image\/svg\+xml,[^"]*M9 5l7 7-7 7[^"]*"\);/);
-  assert.match(table, /\.deck__points tbody th::before \{[^}]*background: var\(--muted\);[^}]*mask: var\(--chevron\) center \/ contain no-repeat;/);
   // No icon on a face of the outcomes: only a face of the community wears the icon of its card.
   assert.ok(read('../src/scripts/outcome-deck.ts').includes("if (glyph && title && faces[i].classList.contains('deck__face--plain')) {"));
-  // On a phone a face is one column, as it was.
-  assert.match(css, /\n  \.deck__face \{\n    grid-template-columns: minmax\(0, 1fr\);\n  \}\n\n  \.deck__sum \{\n    display: grid;/);
-  // In the page: the title, the pain point and the outcome, in that order, then the points under three named columns.
+  // On a phone the name, the pain point and the outcome are one under the other, their marks joined as in a card of
+  // the points.
+  assert.match(css, /\n  \.deck__sum \{\n    grid-template-columns: minmax\(0, 1fr\);\n    row-gap: 0;/);
+  assert.match(css, /\n  \.deck__sum \.deck__no \{\n    padding-bottom: \.9rem;\n    background: linear-gradient\(color-mix\(in srgb, var\(--verdict-no\) 40%, transparent\), color-mix\(in srgb, var\(--verdict-ok\) 65%, transparent\)\)/);
+  // In the page: the title, the pain point and the outcome, in that order, then the points.
   const deck = read('../src/components/OutcomeDeck.astro');
   assert.ok(deck.indexOf('class="deck__title"') < deck.indexOf('class="deck__no"') && deck.indexOf('class="deck__no"') < deck.indexOf('class="deck__ok"') && deck.indexOf('class="deck__ok"') < deck.indexOf('class="deck__points"'));
-  assert.ok(deck.includes('<thead role="rowgroup"><tr role="row"><th role="columnheader">Concern</th><th role="columnheader">Pain points without Poesis</th><th role="columnheader">Outcomes with Poesis</th></tr></thead>'));
   // The table as tall as the card picked, the section with it (Clément Cazaud, 1 December 2026: "adjust the section
   // height to the height of the active open card"): the other faces take no room, and the table eases from one height
   // to the next.
   const deckStyles = read('../src/styles/site.css');
   assert.match(deckStyles, /\n\.deck\.is-enhanced \.deck__face:not\(\.is-on\) \{\n  display: none;\n\}/);
   assert.ok(read('../src/scripts/outcome-deck.ts').includes("table.animate([{ height: `${before}px` }, { height: `${after}px` }]"));
+});
+
+test('a card of the concerns opens on its synthesis, its details unfolding on demand', () => {
+  // Clément Cazaud, 10 December 2026: « c'est un petit peu trop chargé [...] Pour chaque carte sur laquelle on clique, on a
+  // la synthèse, paint et outcome en synthèse. Et puis ensuite, il faudrait un moyen pour l'utilisateur, s'il souhaite
+  // encore en savoir davantage, de lui afficher le reste [...] Avec une animation quand on développe la synthèse. »
+  const deck = read('../src/components/OutcomeDeck.astro');
+  // Under the synthesis, a control that names what it does, hidden until the script can fold the details again, and
+  // the details it controls, whole.
+  assert.ok(deck.includes('<button class="deck__more-toggle" type="button" data-deck-more aria-expanded="false" aria-controls={`outcome-${suit.key}-points`} hidden>'));
+  assert.ok(deck.includes('<span class="deck__more-label"><span class="deck__more-see">See</span><span class="deck__more-hide">Hide</span> details</span>'));
+  assert.ok(deck.includes('<div class="deck__more" id={`outcome-${suit.key}-points`}>\n          <div class="deck__fold">\n            <ul class="deck__points" data-count={suit.points.length}>'));
+  // Each point a tile (the same day: « serait-il possible et pertinent de présenter cela différemment que dans un tel
+  // tableau ? De manière plus sexy du moins ? »): its name, then what it is without and with Poesis, each with its label.
+  assert.ok(deck.includes('<li><h4>{point.name}</h4><p><b>Without Poesis:</b> {point.without}</p><p><b>With Poesis:</b> {point.with}</p></li>'));
+  assert.ok(deck.indexOf('class="deck__ok"') < deck.indexOf('class="deck__more-toggle"') && deck.indexOf('class="deck__more-toggle"') < deck.indexOf('class="deck__more"'));
+  const script = read('../src/scripts/outcome-deck.ts');
+  // The script shows the button, which unfolds and folds the details; each card picked opens folded.
+  assert.ok(script.includes("toggle.hidden = false;"));
+  assert.ok(script.includes("toggle.addEventListener('click', () => unfold(i, toggle.getAttribute('aria-expanded') !== 'true'));"));
+  assert.ok(script.includes("faces[index].classList.toggle('is-open', open);\n    toggle.setAttribute('aria-expanded', String(open));"));
+  assert.ok(script.includes('faces.forEach((_, i) => unfold(i, false));\n    current = index;'));
+  const css = read('../src/styles/site.css');
+  // It sits under the two cards, a link and not a button (the same day: « See the details non en CTA »): no edge, no
+  // ground, the colour of a link, underlined under the pointer, as tall as a finger needs. Its chevron points down while
+  // the details are unfolded, another drawing, since nothing in a deck is turned.
+  const link = css.match(/\n\.deck__more-toggle \{([^}]*)\}/)[1];
+  assert.ok(['min-height: 2.75rem;', 'padding: 0;', 'border: 0;', 'background: none;', 'color: var(--accent-ink);'].every((part) => link.includes(part)), link);
+  assert.match(css, /\n\.deck__more-toggle:hover \.deck__more-label \{\n  text-decoration: underline;/);
+  assert.match(css, /\n  --chevron-down: url\("data:image\/svg\+xml,[^"]*M5 9l7 7 7-7[^"]*"\);/);
+  assert.match(css, /\n\.deck__more-toggle\[aria-expanded='true'\]::before \{\n  -webkit-mask-image: var\(--chevron-down\);\n  mask-image: var\(--chevron-down\);\n\}/);
+  // The details open their room and fade in, then fade out and close it; folded, they are out of reach; without the
+  // script they show; with reduced motion they are simply there or not.
+  assert.match(css, /\n\.deck\.is-enhanced \.deck__more \{\n  grid-template-rows: 0fr;\n  transition: grid-template-rows \.5s cubic-bezier\(\.2, \.8, \.2, 1\);\n\}/);
+  assert.match(css, /\n\.deck__fold \{\n  min-height: 0;\n  overflow: hidden;\n\}/);
+  assert.match(css, /\n\.deck\.is-enhanced \.deck__fold \{\n  visibility: hidden;\n  opacity: 0;/);
+  assert.match(css, /\n\.deck\.is-enhanced \.deck__face\.is-open \.deck__more \{\n  grid-template-rows: 1fr;\n\}/);
+  assert.match(css, /\n\.deck__more \{\n  display: grid;\n  grid-template-rows: 1fr;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.deck\.is-enhanced \.deck__more,\n  \.deck\.is-enhanced \.deck__fold \{\n    transition: none;/);
+  // The rows come in one after the other as they unfold, not when the card is dealt, which shows its synthesis alone.
+  assert.match(css, /\.deck\.is-enhanced \.deck__face\.is-open \.deck__points > li \{\n    animation: deck-unfold \.42s cubic-bezier\(\.2, \.8, \.2, 1\) both;/);
+  assert.doesNotMatch(css, /\.deck__face\.is-dealt (tbody tr|\.deck__points)/);
+  // A tile: a card as every card is, no edge of its own; its two marks those of the synthesis, joined by a line from the
+  // tone of the one to the tone of the other; its labels hidden from the screen.
+  assert.match(css, /\n\.deck__points > li \{\n  min-width: 0;\n  padding: \.85rem 1rem 1rem;\n  border: 1px solid var\(--line\);\n  border-radius: var\(--radius-md\);\n  background: var\(--card-bg\);\n\}/);
+  assert.match(css, /\n\.deck__no,\n\.deck__points p \{\n  --glyph: url\(/);
+  assert.match(css, /\n\.deck__ok,\n\.deck__points p \+ p \{\n  --glyph: url\(/);
+  assert.match(css, /\n\.deck__points p:first-of-type \{\n  padding-bottom: \.6rem;\n  background: linear-gradient\(color-mix\(in srgb, var\(--verdict-no\) 40%, transparent\), color-mix\(in srgb, var\(--verdict-ok\) 65%, transparent\)\)/);
+  assert.match(css, /\n\.deck__points b \{\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset\(50%\);/);
+  // The tiles fill their rows: three to a row on a wide screen, two where a row would hold fewer; two to a row on a
+  // tablet, the first of five across the two; one under the other on a phone.
+  assert.match(css, /@media \(min-width: 760px\) \{[\s\S]*?\n  \.deck__points \{\n    grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\n  \.deck__points\[data-count='4'\] > li,\n  \.deck__points\[data-count='5'\] > li:nth-child\(-n \+ 2\) \{\n    grid-column: span 3;\n  \}/);
+  assert.match(css, /\n  \.deck__points\[data-count='5'\] > li:first-child \{\n    grid-column: 1 \/ -1;\n  \}/);
 });
 
 test('the bar of the trail stays under the header, and a link stops under the two', () => {
