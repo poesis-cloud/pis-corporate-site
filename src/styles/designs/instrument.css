@@ -90,6 +90,13 @@
   box-shadow: none !important;
 }
 
+/* The decks lie flat under the focus as well (Clément Cazaud, 10 December 2026: « When we clic on cards, some shadow
+   appears and look disgracious »): a click gives the focus to the card picked, and a click inside the open face to the
+   face, and the rule above let their shadows through. An outline shows their focus to the keyboard. */
+:root[data-design="instrument"] :is(.deck__card, .deck__proxy, .deck__face) {
+  box-shadow: none !important;
+}
+
 /* The ground is one sheet: the grid is drawn on the page and moves with it, instead of standing still behind it. */
 :root[data-design="instrument"] body {
   position: relative;

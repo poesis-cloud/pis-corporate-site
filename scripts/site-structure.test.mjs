@@ -2746,6 +2746,10 @@ test('a card is as tall in the two decks, the concerns filling their row, and a 
   // or of the grounding stays a panel, one of the concerns does not.
   assert.match(skin, /:is\([^)]*\.deck__face--plain, \.deck--concerns \.deck__sum, \.deck__points > li, \.card\) \{\n  border: 1px solid var\(--line-strong\);\n  background: var\(--ticks\), var\(--card-bg\);/);
   assert.doesNotMatch(skin, /:is\([^)]*\.deck__face,|--tone-wash/);
+  // The decks lie flat even under the focus a click gives them, their focus an outline.
+  assert.match(skin, /\n:root\[data-design="instrument"\] :is\(\.deck__card, \.deck__proxy, \.deck__face\) \{\n  box-shadow: none !important;\n\}/);
+  assert.match(css, /\n\.deck__card:focus-visible \{\n  outline: 2px solid var\(--suit\);/);
+  assert.match(css, /\n\.deck__face:focus-visible \{\n  outline: 2px solid var\(--suit\);/);
   assert.match(css, /\n\.deck__points \{[^}]*font-size: var\(--text-sm\);/);
   // The chevron, a drawing used as a mask, now that of the link which unfolds the points.
   assert.match(css, /\n  --chevron: url\("data:image\/svg\+xml,[^"]*M9 5l7 7-7 7[^"]*"\);/);
